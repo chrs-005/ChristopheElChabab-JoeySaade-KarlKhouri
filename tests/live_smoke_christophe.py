@@ -65,7 +65,7 @@ def main():
                 for severity, type, value in [('High','Domain','phishing.example'),('Critical','IP Address','203.0.113.42')]:
                     threat = call('threats','POST','/threats',201,headers=admin,body=dict(type=type,value=value,description='Observed in investigation',severity=severity,source='SOC'))
                 call('threats','POST','/threats',409,headers=admin,body=dict(type='Domain',value='PHISHING.EXAMPLE.',description='Duplicate indicator',severity='High',source='SOC'))
-                call('threats','POST','/threats',422,headers=admin,body=dict(type='IP Address',value='invalid',description='Invalid indicator',severity='High',source='SOC'))
+                call('threats','POST','/threats',400,headers=admin,body=dict(type='IP Address',value='invalid',description='Invalid indicator',severity='High',source='SOC'))
                 call('threats','GET','/threats',401)
                 call('threats','DELETE',f'/threats/{threat["id"]}',403,headers=employee_h)
                 vuln = call('vulnerabilities','POST','/vulnerabilities',201,headers=admin,body=dict(title='Unpatched gateway',description='Scan finding',cve_id='CVE-2026-12345',cvss_score=8.1,severity='High',asset_id=asset['id'],source='Scanner'))

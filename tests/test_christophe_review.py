@@ -53,14 +53,14 @@ def test_domain_with_multiple_trailing_dots_is_rejected(system):
     c,h = system
     from christophe.common import PREFIX as current_prefix
     response = c['threats'].post(current_prefix+'/threats',json=dict(THREAT,value='evil.example..'),headers=h[1])
-    assert response.status_code == 422
+    assert response.status_code == 400
 
 
 def test_non_ascii_cve_digits_are_rejected(system):
     c,h = system
     from christophe.common import PREFIX as current_prefix
     response = c['vulnerabilities'].post(current_prefix+'/vulnerabilities',json=dict(VULN,cve_id='CVE-２０２６-１２３４５'),headers=h[1])
-    assert response.status_code == 422
+    assert response.status_code == 400
 
 
 def test_permission_denial_triggers_outbox_delivery(system, monkeypatch):
@@ -85,7 +85,7 @@ def test_openapi_documents_bearer_auth_outputs_and_errors():
                 assert operation.get('description')
                 success = operation['responses'].get('200') or operation['responses'].get('201')
                 assert success['content']['application/json']['schema']
-                assert {'401','403','404','409','422'} <= set(operation['responses'])
+                assert {'401','403','404','409','400'} <= set(operation['responses'])
 
 
 def test_collection_documents_requests_and_uses_correct_prefix():
@@ -109,7 +109,7 @@ def test_collection_documents_requests_and_uses_correct_prefix():
 def test_booleans_are_not_valid_numbers(system, service, body, field):
     c,h = system
     result = c[service].post(f'{PREFIX}/{service}',json=dict(body,**{field:True}),headers=h[1])
-    assert result.status_code == 422
+    assert result.status_code == 400
 
 
 @pytest.mark.parametrize('service', ['threats','vulnerabilities','incidents'])
@@ -153,11 +153,11 @@ def test_incident_trusted_author_and_inactive_assignee(system):
     path = f'{PREFIX}/incidents/{incident["id"]}'
     with db() as conn:
         conn.execute("UPDATE users SET status='Suspended' WHERE id=2")
-    assert c['incidents'].put(path+'/assign',json=dict(analyst_id=2),headers=h[1]).status_code == 422
+    assert c['incidents'].put(path+'/assign',json=dict(analyst_id=2),headers=h[1]).status_code == 400
     with db() as conn:
         conn.execute("UPDATE users SET status='Active' WHERE id=2")
     assert c['incidents'].put(path+'/assign',json=dict(analyst_id=2),headers=h[1]).status_code == 200
-    assert c['incidents'].post(path+'/notes',json=dict(content='Forged author',analyst_id=1),headers=h[2]).status_code == 422
+    assert c['incidents'].post(path+'/notes',json=dict(content='Forged author',analyst_id=1),headers=h[2]).status_code == 400
     note = c['incidents'].post(path+'/notes',json=dict(content='Actual analyst'),headers=h[2])
     assert note.status_code == 201 and note.json()['analyst_id'] == 2
     assert c['incidents'].get(path,headers=h[4]).json()['notes'] == []
