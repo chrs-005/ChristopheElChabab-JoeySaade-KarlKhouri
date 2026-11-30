@@ -40,7 +40,7 @@ def test_professor_incident_scope_ignores_query_identity(system, actor_id):
 
 def test_exact_brief_routes_and_owner_name():
     expected = {
-        'threats': {('post','/threats'),('get','/threats'),('get','/threats/{id}'),('get','/threats/search'),('put','/threats/{id}'),('delete','/threats/{id}')},
+        'threats': {('post','/threats/feed/import'),('post','/threats'),('get','/threats'),('get','/threats/{id}'),('get','/threats/search'),('put','/threats/{id}'),('delete','/threats/{id}')},
         'vulnerabilities': {('post','/vulnerabilities'),('get','/vulnerabilities'),('get','/vulnerabilities/{id}'),('put','/vulnerabilities/{id}'),('get','/vulnerabilities/search'),('delete','/vulnerabilities/{id}')},
         'incidents': {('post','/incidents'),('get','/incidents'),('get','/incidents/{id}'),('put','/incidents/{id}/assign'),('put','/incidents/{id}/status'),('post','/incidents/{id}/notes')},
     }

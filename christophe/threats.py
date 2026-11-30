@@ -4,9 +4,10 @@ import sqlite3
 from typing import Literal
 
 from fastapi import BackgroundTasks, Depends
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationError, model_validator
 
 from joey.common import db, error, now, require_role
+from .feed import retrieve
 from .common import ADMIN, ANALYST, AUDITOR, PREFIX, Input, Message, Severity, alert_admins, application, changed, current_user, dispatch, filter_records, find, nonempty_update
 
 ThreatType = Literal['IP Address', 'Domain', 'File Hash', 'Malware Signature', 'Other Indicators']
@@ -55,6 +56,36 @@ class ThreatRecord(ThreatCreate):
 
 
 app = application('Threat Intelligence')
+
+
+class FeedImportResult(Input):
+    source: str
+    imported: int
+    skipped: int
+
+
+@app.post(f'{PREFIX}/threats/feed/import', response_model=FeedImportResult,
+          summary='Import Threat Feed', description='Administrator imports the configured public or mock feed. All indicators are validated before writing; duplicates are skipped and source attribution is retained.')
+def import_feed(background_tasks: BackgroundTasks, actor=Depends(current_user)):
+    require_role(actor, ADMIN)
+    document = retrieve()
+    try:
+        records = [ThreatCreate.model_validate(dict(item, source=document.source)) for item in document.indicators]
+    except ValidationError:
+        error(503, 'Threat feed contains an invalid indicator')
+    imported = 0
+    with db() as conn:
+        conn.execute('BEGIN IMMEDIATE')
+        for data in records:
+            stamp = now()
+            cursor = conn.execute('INSERT OR IGNORE INTO threats(type,value,description,severity,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',
+                (data.type, data.value, data.description, data.severity, data.source, stamp, stamp))
+            if cursor.rowcount:
+                imported += 1
+                changed(conn, 'threats', 'threat_feed_imported', actor, cursor.lastrowid)
+                alert_admins(conn, 'Threat feed indicator added', f'Threat {cursor.lastrowid}: {data.value}', 'Threat Alert', data.severity)
+    dispatch(background_tasks)
+    return {'source': document.source, 'imported': imported, 'skipped': len(records) - imported}
 
 
 @app.post(f'{PREFIX}/threats', status_code=201, response_model=ThreatRecord,
