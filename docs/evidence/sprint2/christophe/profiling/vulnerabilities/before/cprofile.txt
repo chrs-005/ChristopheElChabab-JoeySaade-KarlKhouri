@@ -1,0 +1,43 @@
+         24702 function calls in 0.723 seconds
+
+   Ordered by: cumulative time
+   List reduced from 37 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.002    0.002    0.722    0.722 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py:70(work)
+      100    0.001    0.000    0.720    0.007 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py:64(<lambda>)
+      100    0.001    0.000    0.719    0.007 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\vulnerabilities.py:60(search_vulnerabilities)
+      100    0.563    0.006    0.631    0.006 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\common.py:120(filter_records)
+      200    0.000    0.000    0.086    0.000 {built-in method builtins.next}
+      200    0.001    0.000    0.085    0.000 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\joey\common.py:43(db)
+      100    0.000    0.000    0.044    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:132(__enter__)
+      100    0.000    0.000    0.042    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:141(__exit__)
+      200    0.041    0.000    0.041    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+      100    0.041    0.000    0.041    0.000 {method 'close' of 'sqlite3.Connection' objects}
+      100    0.038    0.000    0.040    0.000 {built-in method _sqlite3.connect}
+    10000    0.023    0.000    0.028    0.000 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\joey\common.py:80(row_dict)
+    10000    0.005    0.000    0.005    0.000 {method 'keys' of 'sqlite3.Row' objects}
+      100    0.001    0.000    0.002    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\functools.py:521(decorating_function)
+      100    0.001    0.000    0.002    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\functools.py:35(update_wrapper)
+      900    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      100    0.000    0.000    0.001    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:299(helper)
+      100    0.000    0.000    0.001    0.000 <frozen os>:808(getenv)
+      100    0.000    0.000    0.001    0.000 <frozen _collections_abc>:804(get)
+      100    0.000    0.000    0.001    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:104(__init__)
+      100    0.000    0.000    0.001    0.000 <frozen os>:709(__getitem__)
+      100    0.000    0.000    0.000    0.000 {method 'join' of 'str' objects}
+      100    0.000    0.000    0.000    0.000 <frozen os>:783(encodekey)
+      100    0.000    0.000    0.000    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\functools.py:482(lru_cache)
+      200    0.000    0.000    0.000    0.000 {built-in method builtins.setattr}
+      100    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+      200    0.000    0.000    0.000    0.000 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\common.py:122(<genexpr>)
+      100    0.000    0.000    0.000    0.000 {method 'update' of 'dict' objects}
+      100    0.000    0.000    0.000    0.000 <frozen os>:777(check_str)
+      100    0.000    0.000    0.000    0.000 {method 'commit' of 'sqlite3.Connection' objects}
+      200    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+      100    0.000    0.000    0.000    0.000 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\joey\common.py:158(require_role)
+      100    0.000    0.000    0.000    0.000 {method 'upper' of 'str' objects}
+      100    0.000    0.000    0.000    0.000 {method 'items' of 'dict' objects}
+      100    0.000    0.000    0.000    0.000 {method 'values' of 'dict' objects}
+
+
