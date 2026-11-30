@@ -1,0 +1,10 @@
+# Build context allowlist for this Dockerfile (BuildKit reads <Dockerfile>.dockerignore).
+*
+!joey/__init__.py
+!joey/common.py
+!joey/schema.sql
+!karl/__init__.py
+!karl/common.py
+!karl/audit_logs.py
+!karl/schema.sql
+!karl/services/audit-logs/requirements.txt

@@ -1,0 +1,96 @@
+# Karl Khouri | Security Audit Logging, Security Playbook and Response Automation, Security Reports | Compose (Sprint II)
+#
+# Karl Khouri's three service entries for the team's nine-service Compose deployment. Joey Saade integrates the
+# common file; it can pull these entries in with `include: [karl/services/compose.yaml]` or copy them unchanged.
+#
+# Run from this folder:
+#   copy compose.env.example .env      (then replace every placeholder; .env is git-ignored)
+#   docker compose up -d --build
+#
+# Service names, container ports and URLs follow docs/sprint2-plan.md. Containers reach each other by service name
+# and container port (http://audit-logs:8007), never through 127.0.0.1 or host ports. Upstream URLs for the other
+# owners' services (users, assets, notifications, threats, vulnerabilities, incidents) point at their planned
+# service names; until those containers join the network, Reports returns 503 for those sources by design.
+
+name: security-platform
+
+x-secrets: &secrets
+  DATABASE_PATH: /data/sprint2.db
+  AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+  SERVICE_AUTH_SECRET: ${SERVICE_AUTH_SECRET:?set SERVICE_AUTH_SECRET in .env}
+  AUDIT_SERVICE_AUTH_SECRET: ${AUDIT_SERVICE_AUTH_SECRET:?set AUDIT_SERVICE_AUTH_SECRET in .env}
+
+services:
+  audit-logs:
+    build:
+      context: ../..
+      dockerfile: karl/services/audit-logs/Dockerfile
+    image: karl-khouri/audit-logs:2.0.0
+    container_name: audit-logs
+    environment:
+      <<: *secrets
+    ports:
+      - "8107:8007"
+    volumes:
+      - sprint2-data:/data
+    networks:
+      - security-net
+    restart: unless-stopped
+
+  playbooks:
+    build:
+      context: ../..
+      dockerfile: karl/services/playbooks/Dockerfile
+    image: karl-khouri/playbooks:2.0.0
+    container_name: playbooks
+    environment:
+      <<: *secrets
+      NOTIFICATION_SERVICE_URL: http://notifications:8003
+      AUDIT_SERVICE_URL: http://audit-logs:8007
+    ports:
+      - "8108:8008"
+    volumes:
+      - sprint2-data:/data
+    networks:
+      - security-net
+    depends_on:
+      audit-logs:
+        condition: service_healthy
+    restart: unless-stopped
+
+  reports:
+    build:
+      context: ../..
+      dockerfile: karl/services/reports/Dockerfile
+    image: karl-khouri/reports:2.0.0
+    container_name: reports
+    environment:
+      <<: *secrets
+      AUDIT_SERVICE_URL: http://audit-logs:8007
+      NOTIFICATION_SERVICE_URL: http://notifications:8003
+      USER_REPORT_SOURCE: http://users:8001/api/Joey-Saade/users
+      ASSET_REPORT_SOURCE: http://assets:8002/api/Joey-Saade/assets
+      THREAT_REPORT_SOURCE: http://threats:8004/api/Christophe-ElChabab/threats
+      VULNERABILITY_REPORT_SOURCE: http://vulnerabilities:8005/api/Christophe-ElChabab/vulnerabilities
+      INCIDENT_REPORT_SOURCE: http://incidents:8006/api/Christophe-ElChabab/incidents
+      AUDIT_REPORT_SOURCE: http://audit-logs:8007/api/Karl-Khouri/logs
+      REPORT_UPSTREAM_TIMEOUT: "5"
+    ports:
+      - "8109:8009"
+    volumes:
+      - sprint2-data:/data
+    networks:
+      - security-net
+    depends_on:
+      audit-logs:
+        condition: service_healthy
+    restart: unless-stopped
+
+# Fixed names so the other owners' containers can join the same network and database volume.
+networks:
+  security-net:
+    name: security-net
+
+volumes:
+  sprint2-data:
+    name: sprint2-data

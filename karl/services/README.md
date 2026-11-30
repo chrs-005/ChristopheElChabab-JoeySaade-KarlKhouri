@@ -1,6 +1,6 @@
 # Karl Khouri: Sprint II service tooling
 
-Build, test and (later) deployment files for Karl Khouri's three services. The service code itself stays in the existing `karl/` and `joey/` packages; nothing here is a copy of it.
+Build, test and deployment files for Karl Khouri's three services. The service code itself stays in the existing `karl/` and `joey/` packages; nothing here is a copy of it.
 
 | Folder | Service | App | Local port |
 |---|---|---|---|
@@ -15,6 +15,9 @@ Each service folder holds:
 - `requirements.txt`: runtime dependencies, which also become the wheel's `install_requires`.
 - `requirements-dev.txt`: test and packaging tools.
 - `tests/`: the service's pytest suite.
+- `Dockerfile` and `Dockerfile.dockerignore`: the service image and its build-context allowlist.
+
+`compose.yaml` runs the three containers together, and `compose.env.example` lists the secrets it expects.
 
 Two helpers are shared by all three:
 
@@ -101,5 +104,46 @@ To check that the tests catch real defects, six rules were broken one at a time 
 - an exclusive report start date.
 
 The code was then restored.
+
+## Requirement 3: Docker and deployment
+
+**Images.** Each service has its own `Dockerfile`, built from the repository root so it uses the existing `karl/` and `joey/` packages:
+
+1. Start from `python:3.12-slim`.
+2. Install the service's `requirements.txt` first, so a code change does not reinstall dependencies.
+3. Copy only the modules the service imports.
+4. Switch to an unprivileged `app` user (uid 10001).
+5. Declare `/data` as a volume, with `DATABASE_PATH=/data/sprint2.db`.
+6. Expose the container port and add a health check that requests `/openapi.json`.
+7. Start uvicorn on `0.0.0.0`.
+
+`Dockerfile.dockerignore` is an allowlist. BuildKit uses it for that Dockerfile only, so the build context holds just the copied files (about 10 kB). Local databases, `.env` files and the other owners' code never reach the image.
+
+**Secrets** are not in the images or in tracked files. Compose reads `AUTH_SECRET`, `SERVICE_AUTH_SECRET` and `AUDIT_SERVICE_AUTH_SECRET` from a git-ignored `.env` in this folder and refuses to start if one is missing.
+
+**Compose** (`compose.yaml`) holds the three entries for the team's nine-service deployment:
+
+| Service | Image | Host → container port | Depends on |
+|---|---|---|---|
+| `audit-logs` | `karl-khouri/audit-logs:2.0.0` | 8107 → 8007 | — |
+| `playbooks` | `karl-khouri/playbooks:2.0.0` | 8108 → 8008 | `audit-logs` healthy |
+| `reports` | `karl-khouri/reports:2.0.0` | 8109 → 8009 | `audit-logs` healthy |
+
+- **Network and storage:** all three join the `security-net` bridge network and mount the `sprint2-data` volume at `/data`. Both have fixed names so the other owners' containers can join them.
+- **Container addresses:** containers call each other by service name and container port, for example `AUDIT_SERVICE_URL=http://audit-logs:8007`.
+- **Report sources:** Reports reads its upstream data from the other owners' planned addresses (`http://users:8001/...`, `http://threats:8004/...`). Until those containers join, those sources answer 503.
+- **Restarts:** every container uses `restart: unless-stopped`.
+
+```powershell
+cd karl\services
+copy compose.env.example .env      # then replace the three placeholders
+docker compose up -d --build --wait
+docker compose ps
+docker compose logs audit-logs
+docker compose stop reports; docker compose start reports; docker compose restart playbooks
+docker compose down                # keeps the sprint2-data volume; add --volumes for a fresh database
+```
+
+Joey Saade integrates the nine-service file. It can pull these entries in with `include: [karl/services/compose.yaml]` or copy them unchanged.
 
 Recorded output is in [`docs/evidence/sprint2/karl/`](../../docs/evidence/sprint2/karl/).

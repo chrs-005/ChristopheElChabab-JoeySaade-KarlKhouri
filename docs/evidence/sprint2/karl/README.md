@@ -1,6 +1,6 @@
 # Karl Khouri: Sprint II evidence
 
-Screenshots and recorded terminal output for Karl Khouri's three services. Each caption follows the report format `<student full name> | <service> | <requirement> | <operation demonstrated>` and can be pasted under the matching image in the Word report.
+Screenshots and recorded terminal output for Karl Khouri's three services (requirements 1–3 so far). Each caption follows the report format `<student full name> | <service> | <requirement> | <operation demonstrated>` and can be pasted under the matching image in the Word report.
 
 ## How the evidence was recorded
 
@@ -55,6 +55,26 @@ Recorded on 30 November 2026 on Windows 11 with Python 3.12.10, PyBuilder 0.13.2
 | `reports-2-make-test-end.png` | Karl Khouri \| Security Reports \| Requirement 2: Pytest \| make test (API tests and result) | Role matrix, invalid periods, 404, audit events, failed sources marked unavailable and reconciliation with the real services; 73 passed |
 
 The single warning in every run is a deprecation notice from `starlette`'s test client, not from the service code.
+
+## Requirement 3: Docker and deployment
+
+Run from `karl/services/` with Docker Desktop 29.9.2 (Compose v5.6.1). The three images come from the service Dockerfiles, and `compose.yaml` runs the three containers on the `security-net` network with the shared `sprint2-data` volume. Secrets came from a local `.env` that is git-ignored and never appears in these screenshots. Each command line reads `$key` from it without printing the value.
+
+These screenshots cover all three services at once, so each caption names all three.
+
+| File | Caption | What it shows |
+|---|---|---|
+| `karl-3-compose-build-start.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| docker compose build --no-cache (start) | One build per Dockerfile. Each context is 8–15 kB because the per-Dockerfile allowlist sends only the files the image copies. Dependencies install before the code is copied. |
+| `karl-3-compose-build-end.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| docker compose build --no-cache (result) | Non-root user created, images exported as `karl-khouri/<service>:2.0.0`; all three built. Playbooks reuses layers identical to Reports within the same build, hence its `CACHED` steps. |
+| `karl-3-images.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| image list and configuration | Image sizes, user `app`, exposed container ports 8007/8008/8009, the `/data` volume, the start command, and the full image environment, which holds no secret |
+| `karl-3-compose-up-ps.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| fresh compose up and status | `down --volumes` for a fresh `sprint2.db`, then `up -d --wait`; Playbooks and Reports wait until Audit Logging is healthy. Status, image and port mapping of each container; the volume and network. |
+| `karl-3-port-mappings.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| port mappings and host requests | Host ports 8107/8108/8109 map to container ports 8007/8008/8009. A request to each host port without a token gets the service's 401 reply. |
+| `karl-3-network-and-volume.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| service key, container DNS and shared volume | The host sends a security event to Audit Logging with the service key (201). Playbooks calls `http://audit-logs:8007` by service name. Reports reads the same row from the shared `/data/sprint2.db`. The network lists the three container addresses. |
+| `karl-3-logs.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| docker compose logs | Startup of each container, health-check requests (`/openapi.json`, 200) and the requests from the previous screenshots: 401 replies, the 201 event, and Playbooks' call from 172.18.0.4 |
+| `karl-3-stop-start-restart.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| stop, start and restart | Reports stopped (Exited, port 8109 does not answer, HTTP 000), then started; Playbooks restarted; all three healthy again and Reports answers again |
+| `karl-3-persistence.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| data kept across down and up | The stored event is read, then `docker compose down` removes the containers and network but keeps the `sprint2-data` volume. After `up`, the same row (same id and timestamp) is still there. |
+
+**Limitation.** Requests with a user token need a user account, and accounts are created by Joey Saade's Users service (login and the bootstrap administrator). That container is not part of these three entries. So these screenshots show token-free behaviour (401), service-key writes (201), networking and persistence. Signed-in flows can be shown once the Users container joins `security-net` in the nine-service deployment. Until the other owners' containers join, Reports also answers 503 for their sources by design.
 
 ## Text output
 
