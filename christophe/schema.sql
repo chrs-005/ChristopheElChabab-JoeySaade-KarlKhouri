@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS incidents (
  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, resolution_date TEXT
 );
 CREATE INDEX IF NOT EXISTS vulnerabilities_cve ON vulnerabilities(cve_id, id);
+CREATE INDEX IF NOT EXISTS threats_severity_source ON threats(severity, source, id);
+CREATE INDEX IF NOT EXISTS incidents_assigned_to ON incidents(assigned_to, id);
 CREATE TABLE IF NOT EXISTS investigation_notes (
  id INTEGER PRIMARY KEY, incident_id INTEGER NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
  analyst_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
