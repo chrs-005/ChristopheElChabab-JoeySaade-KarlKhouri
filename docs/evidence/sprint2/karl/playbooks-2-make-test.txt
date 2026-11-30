@@ -1,0 +1,103 @@
+Karl Khouri | playbooks | Sprint II requirements 1-2
+Recorded: 2026-11-30 19:37:01 +02:00
+Folder: karl/services/playbooks
+Python: Python 3.12.10
+PyBuilder: Version: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.9818, GNU Make 4.4.1
+
+PS> make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\user\Desktop\435L\.venv312\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\services\playbooks
+plugins: anyio-4.16.0, cov-7.1.0
+collecting ... collected 79 items
+
+tests/test_playbooks.py::test_action_model_rejects_invalid_bodies[fields0] PASSED [  1%]
+tests/test_playbooks.py::test_action_model_rejects_invalid_bodies[fields1] PASSED [  2%]
+tests/test_playbooks.py::test_action_model_rejects_invalid_bodies[fields2] PASSED [  3%]
+tests/test_playbooks.py::test_action_model_rejects_invalid_bodies[fields3] PASSED [  5%]
+tests/test_playbooks.py::test_action_model_rejects_invalid_bodies[fields4] PASSED [  6%]
+tests/test_playbooks.py::test_action_model_defaults_are_optional PASSED  [  7%]
+tests/test_playbooks.py::test_playbook_model_limits_steps_to_fifty PASSED [  8%]
+tests/test_playbooks.py::test_status_model_rejects_unknown_fields PASSED [ 10%]
+tests/test_playbooks.py::test_status_moves_only_forward[Pending-In Progress] PASSED [ 11%]
+tests/test_playbooks.py::test_status_moves_only_forward[In Progress-Completed] PASSED [ 12%]
+tests/test_playbooks.py::test_status_moves_only_forward[Completed-None] PASSED [ 13%]
+tests/test_playbooks.py::test_check_assignee_accepts_only_active_analysts_and_administrators PASSED [ 15%]
+tests/test_playbooks.py::test_playbook_detail_reports_execution_state PASSED [ 16%]
+tests/test_playbooks.py::test_only_administrators_create_playbooks[admin-201] PASSED [ 17%]
+tests/test_playbooks.py::test_only_administrators_create_playbooks[analyst-403] PASSED [ 18%]
+tests/test_playbooks.py::test_only_administrators_create_playbooks[auditor-403] PASSED [ 20%]
+tests/test_playbooks.py::test_only_administrators_create_playbooks[employee-403] PASSED [ 21%]
+tests/test_playbooks.py::test_creation_requires_a_token PASSED           [ 22%]
+tests/test_playbooks.py::test_creator_steps_and_timestamps_come_from_the_server PASSED [ 24%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change0] PASSED [ 25%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change1] PASSED [ 26%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change2] PASSED [ 27%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change3] PASSED [ 29%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change4] PASSED [ 30%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change5] PASSED [ 31%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change6] PASSED [ 32%]
+tests/test_playbooks.py::test_invalid_playbooks_are_rejected_and_nothing_is_stored[change7] PASSED [ 34%]
+tests/test_playbooks.py::test_employee_cannot_be_assigned_at_creation PASSED [ 35%]
+tests/test_playbooks.py::test_names_are_unique_ignoring_case PASSED      [ 36%]
+tests/test_playbooks.py::test_playbook_without_steps_is_allowed PASSED   [ 37%]
+tests/test_playbooks.py::test_read_permissions[admin-200] PASSED         [ 39%]
+tests/test_playbooks.py::test_read_permissions[analyst-200] PASSED       [ 40%]
+tests/test_playbooks.py::test_read_permissions[auditor-200] PASSED       [ 41%]
+tests/test_playbooks.py::test_read_permissions[employee-403] PASSED      [ 43%]
+tests/test_playbooks.py::test_list_filters[-1] PASSED                    [ 44%]
+tests/test_playbooks.py::test_list_filters[?category=Phishing-1] PASSED  [ 45%]
+tests/test_playbooks.py::test_list_filters[?category=Malware-0] PASSED   [ 46%]
+tests/test_playbooks.py::test_list_filters[?severity=High-1] PASSED      [ 48%]
+tests/test_playbooks.py::test_list_filters[?category=Phishing&severity=Low-0] PASSED [ 49%]
+tests/test_playbooks.py::test_missing_playbooks_return_404[/playbooks/999999] PASSED [ 50%]
+tests/test_playbooks.py::test_missing_playbooks_return_404[/playbooks/999999/history] PASSED [ 51%]
+tests/test_playbooks.py::test_add_action_permissions[admin-201] PASSED   [ 53%]
+tests/test_playbooks.py::test_add_action_permissions[analyst-201] PASSED [ 54%]
+tests/test_playbooks.py::test_add_action_permissions[auditor-403] PASSED [ 55%]
+tests/test_playbooks.py::test_add_action_permissions[employee-403] PASSED [ 56%]
+tests/test_playbooks.py::test_actions_must_use_the_next_step_number[2-409] PASSED [ 58%]
+tests/test_playbooks.py::test_actions_must_use_the_next_step_number[1-409] PASSED [ 59%]
+tests/test_playbooks.py::test_actions_must_use_the_next_step_number[4-422] PASSED [ 60%]
+tests/test_playbooks.py::test_actions_must_use_the_next_step_number[3-201] PASSED [ 62%]
+tests/test_playbooks.py::test_new_action_is_pending_unassigned_and_titled_from_its_description PASSED [ 63%]
+tests/test_playbooks.py::test_action_for_missing_playbook_returns_404 PASSED [ 64%]
+tests/test_playbooks.py::test_assigned_steps_queue_one_notification_each PASSED [ 65%]
+tests/test_playbooks.py::test_steps_run_in_order_without_skipping_or_going_back PASSED [ 67%]
+tests/test_playbooks.py::test_status_update_permissions[admin-200] PASSED [ 68%]
+tests/test_playbooks.py::test_status_update_permissions[analyst-200] PASSED [ 69%]
+tests/test_playbooks.py::test_status_update_permissions[auditor-403] PASSED [ 70%]
+tests/test_playbooks.py::test_status_update_permissions[employee-403] PASSED [ 72%]
+tests/test_playbooks.py::test_invalid_status_requests[fields0-422] PASSED [ 73%]
+tests/test_playbooks.py::test_invalid_status_requests[fields1-422] PASSED [ 74%]
+tests/test_playbooks.py::test_invalid_status_requests[fields2-422] PASSED [ 75%]
+tests/test_playbooks.py::test_invalid_status_requests[fields3-422] PASSED [ 77%]
+tests/test_playbooks.py::test_invalid_status_requests[fields4-422] PASSED [ 78%]
+tests/test_playbooks.py::test_missing_action_returns_404 PASSED          [ 79%]
+tests/test_playbooks.py::test_unassigned_action_cannot_change_status PASSED [ 81%]
+tests/test_playbooks.py::test_completion_date_rules[offset0-422] PASSED  [ 82%]
+tests/test_playbooks.py::test_completion_date_rules[offset1-422] PASSED  [ 83%]
+tests/test_playbooks.py::test_completion_date_rules[offset2-200] PASSED  [ 84%]
+tests/test_playbooks.py::test_completion_date_rules[offset3-200] PASSED  [ 86%]
+tests/test_playbooks.py::test_reassignment_records_history_notification_and_audit PASSED [ 87%]
+tests/test_playbooks.py::test_assignment_rules_on_update PASSED          [ 88%]
+tests/test_playbooks.py::test_every_change_is_written_to_history_and_audit_outbox PASSED [ 89%]
+tests/test_playbooks.py::test_playbook_with_action_in_progress_cannot_be_deleted PASSED [ 91%]
+tests/test_playbooks.py::test_only_administrators_delete[analyst] PASSED [ 92%]
+tests/test_playbooks.py::test_only_administrators_delete[auditor] PASSED [ 93%]
+tests/test_playbooks.py::test_only_administrators_delete[employee] PASSED [ 94%]
+tests/test_playbooks.py::test_deletion_removes_actions_but_keeps_history PASSED [ 96%]
+tests/test_playbooks.py::test_deleted_ids_are_never_reused PASSED        [ 97%]
+tests/test_playbooks.py::test_user_referenced_by_a_playbook_cannot_be_deleted PASSED [ 98%]
+tests/test_playbooks.py::test_older_database_is_upgraded_without_losing_rows PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\.venv312\Lib\site-packages\starlette\testclient.py:45
+  C:\Users\user\Desktop\435L\.venv312\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 79 passed, 1 warning in 3.83s ========================

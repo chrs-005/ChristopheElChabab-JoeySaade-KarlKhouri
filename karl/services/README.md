@@ -1,0 +1,105 @@
+# Karl Khouri: Sprint II service tooling
+
+Build, test and (later) deployment files for Karl Khouri's three services. The service code itself stays in the existing `karl/` and `joey/` packages; nothing here is a copy of it.
+
+| Folder | Service | App | Local port |
+|---|---|---|---|
+| `audit-logs/` | Security Audit Logging | `karl.audit_logs:app` | 8107 |
+| `playbooks/` | Security Playbook and Response Automation | `karl.playbooks:app` | 8108 |
+| `reports/` | Security Reports | `karl.reports:app` | 8109 |
+
+Each service folder holds:
+
+- `build.py`: the PyBuilder configuration.
+- `Makefile`: the build targets.
+- `requirements.txt`: runtime dependencies, which also become the wheel's `install_requires`.
+- `requirements-dev.txt`: test and packaging tools.
+- `tests/`: the service's pytest suite.
+
+Two helpers are shared by all three:
+
+- `buildsupport.py` holds plain functions that the three `build.py` files call.
+- `testkit.py` holds test fixtures support: a disposable database, test secrets and one user per role.
+
+## Setup
+
+Use Python 3.12. From the repository root, in PowerShell:
+
+```powershell
+py -3.12 -m venv ..\.venv312
+..\.venv312\Scripts\Activate.ps1
+cd karl\services\audit-logs
+make install
+```
+
+## Requirement 1: PyBuilder and Makefile
+
+`pyb` (or `make package`) runs these steps in order:
+
+1. **prepare**: creates two virtual environments under `target/venv`. `build` gets the runtime and test requirements; `test` gets the runtime requirements only.
+2. **stage**: copies only the modules this service imports into `target/staging`, which PyBuilder uses as its source folder. That is the service module, `karl/common.py`, both `schema.sql` files and the shared `joey/common.py` (plus `joey/outbox.py` for playbooks and reports).
+3. **run_unit_tests**: runs the service's pytest suite in the `build` venv. Any failure stops the build. It writes `target/reports/pytest-junit.xml` and `pytest-output.txt`.
+4. **package**: assembles `target/dist/<name>-2.0.0/` with a generated `setup.py` and `MANIFEST.in`.
+5. **publish**: builds the sdist (`.tar.gz`) and wheel (`.whl`) and runs `twine check`. Nothing is uploaded; PyBuilder's separate `upload` task is never used.
+6. **wheel check**: installs the wheel into the clean `test` venv, imports the service from that installed copy, creates the schema in a scratch database and lists the API routes.
+
+| Target | Command | Purpose |
+|---|---|---|
+| `make help` | — | List the targets |
+| `make install` | `pip install -r requirements.txt -r requirements-dev.txt pybuilder` | Prepare the active environment |
+| `make build` | `pyb package` | Steps 1–4: venvs, staging, tests, distribution folder |
+| `make test` | `pytest tests -v` | Run the suite directly, one line per test |
+| `make package` | `pyb publish` | Steps 1–6: adds the sdist, the wheel and the wheel check |
+| `make run` | `uvicorn <app> --app-dir ../../.. --port <port>` | Serve the service locally |
+| `make clean` | `pyb clean` + remove caches | Delete `target/` and the pytest cache |
+
+Each recipe is a single `python` or `pyb` command, so the targets behave the same from PowerShell/cmd and a POSIX shell. `make run` needs these values, either exported or in a `.env` file in the service folder:
+
+- `DATABASE_PATH`
+- `AUTH_SECRET`
+- `SERVICE_AUTH_SECRET`
+- `AUDIT_SERVICE_AUTH_SECRET`
+
+`.env` files are git-ignored.
+
+## Requirement 2: Pytest
+
+**Test isolation.** Every test runs against its own SQLite file under pytest's `tmp_path`, with test-only secrets. Queued outbox deliveries are disabled. The Sprint I database, the demonstration database and real `.env` values are never touched.
+
+**Unit tests** call the services' functions directly. They use `pytest.raises` for:
+
+- the time and date-range parser;
+- secret validation;
+- the Pydantic request models (boundaries and unknown fields);
+- assignee rules and execution-state calculation;
+- report grouping, period filtering and figure calculation;
+- the mapping of upstream failures to 503, 502, 401 and 403.
+
+**API tests** drive each FastAPI app through `TestClient`. They cover:
+
+- successful and failing requests;
+- missing records (404) and invalid input (422);
+- conflicts (409);
+- the handout's role matrix (200/201 against 401 and 403);
+- side effects, such as outbox rows, history rows and immutability.
+
+**Parametrization.** Role matrices and boundary values are parametrized, so each case is reported as its own test.
+
+| Service | Tests | Representative cases |
+|---|---|---|
+| Audit Logging | 95 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (422); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down |
+| Playbooks | 79 | Next-step-number rule (409/422); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration |
+| Reports | 73 | Grouping with `Unspecified`; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/502/401/403; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
+
+To check that the tests catch real defects, six rules were broken one at a time in the service code. Each break made its suite fail:
+
+- analysts losing search/detail access;
+- analysts reading user histories;
+- step-number gaps being allowed;
+- analysts creating playbooks;
+- upstream errors mapped to 503 instead of 502;
+- an exclusive report start date.
+
+The code was then restored.
+
+Recorded output is in [`docs/evidence/sprint2/karl/`](../../docs/evidence/sprint2/karl/).

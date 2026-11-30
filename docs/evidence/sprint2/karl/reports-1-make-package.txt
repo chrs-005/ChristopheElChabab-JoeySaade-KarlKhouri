@@ -1,0 +1,58 @@
+Karl Khouri | reports | Sprint II requirements 1-2
+Recorded: 2026-11-30 19:38:29 +02:00
+Folder: karl/services/reports
+Python: Python 3.12.10
+PyBuilder: Version: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.9818, GNU Make 4.4.1
+
+PS> make package   (clean start: creates venvs, stages modules, runs tests, builds sdist + wheel, checks the wheel)
+pyb publish
+PyBuilder version 0.13.25
+Build started at 2026-11-30 19:38:30
+------------------------------------------------------------
+[INFO]  Building karl-khouri-reports version 2.0.0
+[INFO]  Executing build in c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports
+[INFO]  Going to execute task publish
+[INFO]  Processing plugin packages 'build>=1.3.0' to be installed with {}
+[INFO]  Processing plugin packages 'pypandoc~=1.4' to be installed with {'upgrade': True}
+[INFO]  Processing plugin packages 'setuptools>=76.0' to be installed with {}
+[INFO]  Processing plugin packages 'twine>=1.15.0' to be installed with {'upgrade': True}
+[INFO]  Creating target 'build' VEnv in 'c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\venv\build\cpython-3.12.10.final.0'
+[INFO]  Processing dependency packages 'requirements-dev.txt' to be installed with {}
+[INFO]  Processing dependency packages 'requirements.txt' to be installed with {}
+[INFO]  Creating target 'test' VEnv in 'c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\venv\test\cpython-3.12.10.final.0'
+[INFO]  Processing dependency packages 'requirements.txt' to be installed with {}
+[INFO]  Staged karl: __init__.py, common.py, reports.py, schema.sql
+[INFO]  Staged joey: __init__.py, common.py, outbox.py, schema.sql
+[INFO]  Running the pytest suite: -m pytest tests -q -p no:cacheprovider --junitxml=c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\reports\pytest-junit.xml
+[INFO]  pytest: -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[INFO]  pytest: - generated xml file: c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\reports\pytest-junit.xml -
+[INFO]  pytest: 73 passed, 1 warning in 2.15s
+[INFO]  JUnit report written to c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\reports\pytest-junit.xml
+[INFO]  Building distribution in c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\dist\karl-khouri-reports-2.0.0
+[INFO]  Copying scripts to c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\dist\karl-khouri-reports-2.0.0\scripts
+[INFO]  Writing MANIFEST.in as c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\dist\karl-khouri-reports-2.0.0\manifest.in
+[INFO]  Writing setup.py as c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\dist\karl-khouri-reports-2.0.0\setup.py
+[INFO]  Building binary distribution in c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\dist\karl-khouri-reports-2.0.0
+[INFO]  Running Twine check for generated artifacts
+[INFO]  Installed karl_khouri_reports-2.0.0-py3-none-any.whl into the clean test venv
+[INFO]  wheel check: module c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\venv\test\cpython-3.12.10.final.0\Lib\site-packages\karl\reports.py
+[INFO]  wheel check: tables action_history, asset_history, assets, audit_logs, notifications, outbox, playbooks, response_actions, sqlite_sequence, user_id_allocations, users
+[INFO]  wheel check: routes 6
+[INFO]  wheel check:    GET /api/Karl-Khouri/reports/activity
+[INFO]  wheel check:    GET /api/Karl-Khouri/reports/assets
+[INFO]  wheel check:    GET /api/Karl-Khouri/reports/incidents
+[INFO]  wheel check:    GET /api/Karl-Khouri/reports/summary
+[INFO]  wheel check:    GET /api/Karl-Khouri/reports/threats
+[INFO]  wheel check:    GET /api/Karl-Khouri/reports/vulnerabilities
+------------------------------------------------------------
+BUILD SUCCESSFUL
+------------------------------------------------------------
+Build Summary
+             Project: karl-khouri-reports
+             Version: 2.0.0
+      Base directory: c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports
+        Environments: 
+               Tasks: prepare [44649 ms] compile_sources [0 ms] run_unit_tests [3510 ms] package [6 ms] run_integration_tests [0 ms] verify [0 ms] publish [13102 ms]
+Build finished at 2026-11-30 19:39:33
+Build took 62 seconds (62935 ms)

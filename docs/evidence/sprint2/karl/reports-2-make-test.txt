@@ -1,0 +1,97 @@
+Karl Khouri | reports | Sprint II requirements 1-2
+Recorded: 2026-11-30 19:38:29 +02:00
+Folder: karl/services/reports
+Python: Python 3.12.10
+PyBuilder: Version: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.9818, GNU Make 4.4.1
+
+PS> make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\user\Desktop\435L\.venv312\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\services\reports
+plugins: anyio-4.16.0, cov-7.1.0
+collecting ... collected 73 items
+
+tests/test_reports.py::test_group_counts_missing_values_as_unspecified_and_sorts_keys PASSED [  1%]
+tests/test_reports.py::test_within_filters_by_period_and_drops_unreadable_timestamps[None-None-ids0] PASSED [  2%]
+tests/test_reports.py::test_within_filters_by_period_and_drops_unreadable_timestamps[2026-10-02-None-ids1] PASSED [  4%]
+tests/test_reports.py::test_within_filters_by_period_and_drops_unreadable_timestamps[None-2026-10-02-ids2] PASSED [  5%]
+tests/test_reports.py::test_within_filters_by_period_and_drops_unreadable_timestamps[2026-10-01-2026-10-01-ids3] PASSED [  6%]
+tests/test_reports.py::test_within_filters_by_period_and_drops_unreadable_timestamps[2026-10-03T00:00:00Z-2026-10-03T00:00:00Z-ids4] PASSED [  8%]
+tests/test_reports.py::test_within_filters_by_period_and_drops_unreadable_timestamps[2026-11-01-None-ids5] PASSED [  9%]
+tests/test_reports.py::test_users_figures PASSED                         [ 10%]
+tests/test_reports.py::test_asset_figures_count_only_active_high_or_critical PASSED [ 12%]
+tests/test_reports.py::test_vulnerability_average_cvss_uses_numeric_scores_only[scores0-7.4] PASSED [ 13%]
+tests/test_reports.py::test_vulnerability_average_cvss_uses_numeric_scores_only[scores1-6.67] PASSED [ 15%]
+tests/test_reports.py::test_vulnerability_average_cvss_uses_numeric_scores_only[scores2-None] PASSED [ 16%]
+tests/test_reports.py::test_vulnerability_average_cvss_uses_numeric_scores_only[scores3-None] PASSED [ 17%]
+tests/test_reports.py::test_vulnerability_average_cvss_uses_numeric_scores_only[scores4-10.0] PASSED [ 19%]
+tests/test_reports.py::test_open_counts_exclude_resolved_and_closed PASSED [ 20%]
+tests/test_reports.py::test_activity_figures_and_recent_events PASSED    [ 21%]
+tests/test_reports.py::test_empty_sources_give_zero_counts_not_errors PASSED [ 23%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[reply0-503-unavailable (ConnectError)] PASSED [ 24%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[reply1-503-unavailable (ReadTimeout)] PASSED [ 26%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[401-401-denied access] PASSED [ 27%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[403-403-denied access] PASSED [ 28%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[404-502-returned HTTP 404] PASSED [ 30%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[500-502-returned HTTP 500] PASSED [ 31%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[reply6-502-invalid JSON] PASSED [ 32%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[reply7-502-unexpected format] PASSED [ 34%]
+tests/test_reports.py::test_fetch_maps_upstream_failures[reply8-502-unexpected format] PASSED [ 35%]
+tests/test_reports.py::test_fetch_accepts_lists_and_wrapped_lists[body0] PASSED [ 36%]
+tests/test_reports.py::test_fetch_accepts_lists_and_wrapped_lists[body1] PASSED [ 38%]
+tests/test_reports.py::test_fetch_accepts_lists_and_wrapped_lists[body2] PASSED [ 39%]
+tests/test_reports.py::test_fetch_uses_configured_url_and_forwards_the_callers_token PASSED [ 41%]
+tests/test_reports.py::test_unconfigured_source_is_unavailable PASSED    [ 42%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[admin-200-summary] PASSED [ 43%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[admin-200-incidents] PASSED [ 45%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[admin-200-assets] PASSED [ 46%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[admin-200-threats] PASSED [ 47%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[admin-200-vulnerabilities] PASSED [ 49%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[admin-200-activity] PASSED [ 50%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[auditor-200-summary] PASSED [ 52%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[auditor-200-incidents] PASSED [ 53%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[auditor-200-assets] PASSED [ 54%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[auditor-200-threats] PASSED [ 56%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[auditor-200-vulnerabilities] PASSED [ 57%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[auditor-200-activity] PASSED [ 58%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[analyst-403-summary] PASSED [ 60%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[analyst-403-incidents] PASSED [ 61%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[analyst-403-assets] PASSED [ 63%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[analyst-403-threats] PASSED [ 64%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[analyst-403-vulnerabilities] PASSED [ 65%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[analyst-403-activity] PASSED [ 67%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[employee-403-summary] PASSED [ 68%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[employee-403-incidents] PASSED [ 69%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[employee-403-assets] PASSED [ 71%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[employee-403-threats] PASSED [ 72%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[employee-403-vulnerabilities] PASSED [ 73%]
+tests/test_reports.py::test_only_administrators_and_auditors_generate_reports[employee-403-activity] PASSED [ 75%]
+tests/test_reports.py::test_reports_require_a_token[summary] PASSED      [ 76%]
+tests/test_reports.py::test_reports_require_a_token[incidents] PASSED    [ 78%]
+tests/test_reports.py::test_reports_require_a_token[assets] PASSED       [ 79%]
+tests/test_reports.py::test_reports_require_a_token[threats] PASSED      [ 80%]
+tests/test_reports.py::test_reports_require_a_token[vulnerabilities] PASSED [ 82%]
+tests/test_reports.py::test_reports_require_a_token[activity] PASSED     [ 83%]
+tests/test_reports.py::test_invalid_periods_are_rejected_before_any_upstream_call[?start_date=2026-12-01&end_date=2026-01-01] PASSED [ 84%]
+tests/test_reports.py::test_invalid_periods_are_rejected_before_any_upstream_call[?start_date=yesterday] PASSED [ 86%]
+tests/test_reports.py::test_invalid_periods_are_rejected_before_any_upstream_call[?end_date=31/12/2026] PASSED [ 87%]
+tests/test_reports.py::test_unknown_report_is_404 PASSED                 [ 89%]
+tests/test_reports.py::test_denied_request_is_queued_for_the_audit_log PASSED [ 90%]
+tests/test_reports.py::test_report_metadata_filters_and_audit_event PASSED [ 91%]
+tests/test_reports.py::test_single_report_returns_the_upstream_failure[reply0-503] PASSED [ 93%]
+tests/test_reports.py::test_single_report_returns_the_upstream_failure[500-502] PASSED [ 94%]
+tests/test_reports.py::test_single_report_returns_the_upstream_failure[403-403] PASSED [ 95%]
+tests/test_reports.py::test_summary_marks_failed_sources_as_unavailable_never_zero PASSED [ 97%]
+tests/test_reports.py::test_complete_summary_reads_all_six_sources PASSED [ 98%]
+tests/test_reports.py::test_users_and_activity_reports_reconcile_with_stored_records PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\.venv312\Lib\site-packages\starlette\testclient.py:45
+  C:\Users\user\Desktop\435L\.venv312\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 73 passed, 1 warning in 2.01s ========================

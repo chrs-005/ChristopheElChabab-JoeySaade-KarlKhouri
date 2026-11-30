@@ -5,3 +5,7 @@
 __pycache__/
 .pytest_cache/
 .venv/
+
+# Sprint II build output for Karl Khouri's services (PyBuilder)
+karl/services/*/target/
+karl/services/*/.pybuilder/

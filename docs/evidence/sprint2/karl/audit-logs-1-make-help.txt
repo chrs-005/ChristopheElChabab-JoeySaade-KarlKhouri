@@ -1,0 +1,15 @@
+Karl Khouri | audit-logs | Sprint II requirements 1-2
+Recorded: 2026-11-30 19:36:17 +02:00
+Folder: karl/services/audit-logs
+Python: Python 3.12.10
+PyBuilder: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.9818, GNU Make 4.4.1
+
+PS> make help
+Targets for Security Audit Logging:
+  install  - install runtime and test requirements plus PyBuilder into the active environment
+  build    - PyBuilder: create build/test venvs, stage this service's modules, run the tests, assemble target/dist
+  test     - run this service's pytest suite directly, one line per test
+  package  - PyBuilder: build the sdist and wheel, install the wheel in a clean venv and start the service from it
+  run      - serve karl.audit_logs:app on 127.0.0.1:8107; needs DATABASE_PATH and the three secrets set or in a local .env
+  clean    - delete target/ and the pytest cache
