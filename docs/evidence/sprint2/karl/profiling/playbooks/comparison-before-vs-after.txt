@@ -1,0 +1,31 @@
+Karl Khouri | Security Playbook and Response Automation | Requirement 4: Profiling | before vs after
+
+Median wall-clock time of 3 clean runs per phase (same workload, same seed, no profiler attached):
+
+Phase                                     before s   after s   change  speed-up
+create (40 POST, 5 steps each)               0.220     0.236      +7%      0.9x
+list (5 GET, 440 playbooks)                  0.427     0.069     -84%      6.2x
+filtered list (10 GET)                       0.128     0.039     -70%      3.3x
+detail (200 GET)                             0.401     0.364      -9%      1.1x
+history (200 GET)                            0.451     0.357     -21%      1.3x
+status/assign (100 PUT)                      0.564     0.540      -4%      1.0x
+add step (40 POST)                           0.251     0.215     -14%      1.2x
+Total                                        2.484     1.844     -26%      1.3x
+
+Isolated timings, single thread, best of 7 (no HTTP, no profiler):
+
+Measured part                                                           before ms   after ms   change  speed-up
+SQL history query x100 (4,841 history rows stored)                           16.2        4.9     -70%      3.3x
+
+Phase memory growth (RSS)                 before MiB   after MiB
+create (40 POST, 5 steps each)                   0.5         0.7
+list (5 GET, 440 playbooks)                      2.9         2.6
+filtered list (10 GET)                           0.1         0.5
+detail (200 GET)                                 0.0         0.1
+history (200 GET)                                0.1         0.1
+status/assign (100 PUT)                          0.0         0.0
+add step (40 POST)                               0.0         0.0
+
+cProfile total: 4.525 s -> 2.502 s
+Workload coverage of karl.playbooks: 52.7% -> 54.1%
+Test suite: passed -> passed

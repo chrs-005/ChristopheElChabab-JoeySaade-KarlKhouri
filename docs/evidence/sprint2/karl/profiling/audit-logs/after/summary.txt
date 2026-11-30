@@ -1,0 +1,42 @@
+Karl Khouri | Security Audit Logging | Requirement 4: Profiling | after measurements
+
+Command:  python karl/services/profiling/run_profile.py audit-logs --label after
+Machine:  Windows-11-10.0.26200-SP0, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 logical CPUs
+Memory:   15.7 GiB
+Python:   3.12.10 (C:\Users\user\Desktop\435L\.venv312\Scripts\python.exe)
+Packages: fastapi 0.122.0, starlette 0.50.0, pydantic 2.9.2, httpx 0.28.1, line_profiler 5.1.0, memory-profiler 0.61.0, psutil 7.2.2, coverage 7.18.0, pytest 8.3.4, pytest-cov 7.1.0
+CPU mode: power throttling disabled, priority high (harness process only)
+Code:     working tree at commit 868d9a6 with uncommitted changes to karl/audit_logs.py, karl/common.py, karl/playbooks.py, karl/reports.py, karl/schema.sql
+Database: SQLite file in a fresh temporary folder for every run (same seed, same rows)
+Workload: 20,000 stored entries (12 actions, 9 services, 4 severities, 20 actors, 90 days) inserted before timing; then 500 service-key POSTs plus 100 duplicate retries, 3 full listings, 60 searches (6 filter mixes), 60 user histories and 300 single-entry reads.
+          The real FastAPI app runs in-process through Starlette's TestClient: routing, validation, token check, SQLite and JSON.
+          Outbox delivery to other services is switched off, as in the pytest suites. Fixed seed 2026.
+
+Wall-clock time, 3 clean runs without profilers:
+Phase                                     median s     min s     max s
+create (600 POST)                            2.398     2.339     2.443
+list (3 GET, 20,500 rows)                    0.396     0.396     0.398
+search (60 GET)                              0.755     0.723     0.756
+user history (60 GET)                        0.501     0.492     0.520
+detail (300 GET)                             0.547     0.537     0.549
+Total                                        4.588     4.501     4.662
+
+Isolated timings, single thread, best of 7, no HTTP, no profiler:
+SQL search ?action=login_failed (1,649 rows)                                5.7 ms
+SQL search ?severity=Critical&start_date=2026-09-01&end_date=2026-09-30 (198 rows)     12.1 ms
+SQL search ?related_service=users&action=user_updated (164 rows)            4.2 ms
+SQL search ?actor_user_id=7 (979 rows)                                      3.4 ms
+SQL search ?start_date=2026-10-15 (3,287 rows)                             11.7 ms
+SQL search ?subject_id=123 (36 rows)                                        0.1 ms
+
+cProfile total (profiled run, includes profiler overhead): 6.460 s
+Memory per phase (separate run, process RSS):
+Phase                                     RSS before MiB   peak MiB  growth MiB
+create (600 POST)                                   76.9       77.2         0.3
+list (3 GET, 20,500 rows)                           77.2       99.7        22.5
+search (60 GET)                                     84.8       84.8         0.0
+user history (60 GET)                               80.2       80.2         0.0
+detail (300 GET)                                    77.0       77.0         0.0
+
+Coverage: the workload executed 47.5% of karl.audit_logs; the test suite passed (details in coverage.txt)
+Files: summary.txt, cprofile.prof, cprofile.txt, line-profile.txt, memory.txt, coverage.txt, query-plans.txt (51 s in all)

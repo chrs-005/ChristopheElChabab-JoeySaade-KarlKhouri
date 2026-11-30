@@ -8,17 +8,20 @@ PORT    ?= 8107
 ROOT    := ../../..
 PYTHON  ?= python
 PYB     ?= pyb
+LABEL   ?= before
 
 .DEFAULT_GOAL := help
-.PHONY: help install build test package run clean
+.PHONY: help install build test package run profile compare clean
 
 help:
 	@echo Targets for $(SERVICE):
 	@echo   install  - install runtime and test requirements plus PyBuilder into the active environment
-	@echo   build    - PyBuilder: create build/test venvs, stage this service's modules, run the tests, assemble target/dist
-	@echo   test     - run this service's pytest suite directly, one line per test
+	@echo   build    - PyBuilder: create build/test venvs, stage the modules this service imports, run the tests, assemble target/dist
+	@echo   test     - run the pytest suite of this service directly, one line per test
 	@echo   package  - PyBuilder: build the sdist and wheel, install the wheel in a clean venv and start the service from it
-	@echo   run      - serve $(APP) on 127.0.0.1:$(PORT); needs DATABASE_PATH and the three secrets set or in a local .env
+	@echo   run      - serve $(APP) on 127.0.0.1:$(PORT), needs DATABASE_PATH and the three secrets set or in a local .env
+	@echo   profile  - requirement 4: cProfile, line_profiler, memory_profiler and coverage over a fixed workload, LABEL=before or LABEL=after
+	@echo   compare  - requirement 4: compare the before and after measurements
 	@echo   clean    - delete target/ and the pytest cache
 
 install:
@@ -35,6 +38,12 @@ package:
 
 run:
 	$(PYTHON) -m uvicorn $(APP) --app-dir $(ROOT) --host 127.0.0.1 --port $(PORT)
+
+profile:
+	$(PYTHON) ../profiling/run_profile.py audit-logs --label $(LABEL)
+
+compare:
+	$(PYTHON) ../profiling/run_profile.py audit-logs --compare before after
 
 clean:
 	$(PYB) clean

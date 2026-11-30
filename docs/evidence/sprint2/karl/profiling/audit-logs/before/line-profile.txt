@@ -1,0 +1,121 @@
+line_profiler 5.1.0 over the full workload; functions: list_logs, search_logs, logs_for_user, read_log, create_log, write_log
+Timer unit: 0.001 s
+
+Total time: 0.342483 s
+File: C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py
+Function: list_logs at line 107
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   107                                           @app.get(f"{PREFIX}/logs")
+   108                                           def list_logs(actor=Depends(current_user)):
+   109         3          0.0      0.0      0.0      require_role(actor, *READERS)
+   110         6          1.2      0.2      0.3      with db() as conn:
+   111         3        341.3    113.8     99.7          return [row_dict(x) for x in conn.execute("SELECT * FROM audit_logs ORDER BY occurred_at DESC, id DESC")]
+
+Total time: 1.52324 s
+File: C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py
+Function: search_logs at line 114
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   114                                           @app.get(f"{PREFIX}/logs/search")
+   115                                           def search_logs(actor_user_id: int | None = None, action: str | None = None, severity: str | None = None, related_service: str | None = None, subject_id: str | None = None, start_date: str | None = None, end_date: str | None = None, actor=Depends(current_user)):
+   116        60          0.2      0.0      0.0      require_role(actor, *DETAIL_READERS)
+   117        60          0.0      0.0      0.0      if severity is not None and severity not in LOG_SEVERITIES:
+   118                                                   error(422, "Invalid severity")
+   119        60          0.3      0.0      0.0      start, end = date_range(start_date, end_date)
+   120        60          0.0      0.0      0.0      clauses, args = [], []
+   121       360          0.1      0.0      0.0      for column, value in (("original_actor_user_id", actor_user_id), ("action", action), ("severity", severity), ("related_service", related_service), ("subject_id", subject_id)):
+   122       300          0.0      0.0      0.0          if value is not None:
+   123        60          0.0      0.0      0.0              clauses.append(f"{column}=?")
+   124        60          0.0      0.0      0.0              args.append(value)
+   125        60          0.0      0.0      0.0      if start:
+   126        20          0.2      0.0      0.0          clauses.append("occurred_at>=?"); args.append(stored_time(start))
+   127        60          0.0      0.0      0.0      if end:
+   128        10          0.0      0.0      0.0          clauses.append("occurred_at<=?"); args.append(stored_time(end))
+   129        60          0.1      0.0      0.0      query = "SELECT * FROM audit_logs" + (" WHERE " + " AND ".join(clauses) if clauses else "")
+   130       120         20.5      0.2      1.3      with db() as conn:
+   131        60       1501.7     25.0     98.6          return [row_dict(x) for x in conn.execute(query + " ORDER BY occurred_at DESC, id DESC", args)]
+
+Total time: 0.372855 s
+File: C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py
+Function: logs_for_user at line 134
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   134                                           @app.get(f"{PREFIX}/logs/user/{{user_id}}")
+   135                                           def logs_for_user(user_id: int, actor=Depends(current_user)):
+   136        60          0.2      0.0      0.1      require_role(actor, *READERS)  # no self-access exception: a user's history is Administrator/Auditor-only
+   137       120         18.6      0.2      5.0      with db() as conn:
+   138        60        255.7      4.3     68.6          rows = conn.execute("SELECT * FROM audit_logs WHERE original_actor_user_id=? ORDER BY occurred_at DESC, id DESC", (user_id,)).fetchall()
+   139        60         98.3      1.6     26.4      return [row_dict(x) for x in rows]  # empty list when the user has no available logs
+
+Total time: 0.143313 s
+File: C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py
+Function: read_log at line 142
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   142                                           @app.get(f"{PREFIX}/logs/{{id}}")
+   143                                           def read_log(id: int, actor=Depends(current_user)):
+   144       300          0.8      0.0      0.5      require_role(actor, *DETAIL_READERS)
+   145       600         68.9      0.1     48.1      with db() as conn:
+   146       300         73.6      0.2     51.4          return row_dict(get_log(conn, id))
+
+Total time: 1.92733 s
+File: C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py
+Function: create_log at line 75
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    75                                           @app.post(f"{PREFIX}/logs", status_code=201)
+    76                                           def create_log(data: LogCreate, response: Response, actor=Depends(principal)):
+    77       600          0.8      0.0      0.0      if data.severity not in LOG_SEVERITIES:
+    78                                                   error(422, "Invalid severity")
+    79       600          0.3      0.0      0.0      if actor.get("service"):
+    80       600          0.2      0.0      0.0          if not data.event_id or not data.related_service:
+    81                                                       error(422, "Service events require event_id and related_service")
+    82       600          1.9      0.0      0.1          occurred = parse_time(data.occurred_at, "occurred_at") if data.occurred_at else datetime.now(timezone.utc)
+    83       600          2.1      0.0      0.1          if occurred > datetime.now(timezone.utc) + timedelta(minutes=5):
+    84                                                       error(422, "occurred_at cannot be in the future")
+    85       600          0.2      0.0      0.0          actor_id, label, source = data.actor_user_id, data.actor_label, "service"
+    86                                               else:
+    87                                                   require_role(actor, "Security Administrator")
+    88                                                   # People cannot attribute entries to someone else or backdate them; both come from the token and the clock.
+    89                                                   if data.actor_user_id is not None or data.actor_label is not None or data.occurred_at is not None:
+    90                                                       error(422, "Actor and time are derived from the authenticated request")
+    91                                                   occurred = datetime.now(timezone.utc)
+    92                                                   actor_id, label, source = actor["id"], actor["username"], "user"
+    93       600          0.1      0.0      0.0      try:
+    94      1200       1384.3      1.2     71.8          with db() as conn:
+    95       600        477.1      0.8     24.8              log_id = write_log(conn, data.action, actor_id, label, data.related_service or "manual", data.subject_id, data.severity, data.description, data.event_id, stored_time(occurred), source)
+    96       500         17.6      0.0      0.9              return row_dict(get_log(conn, log_id))
+    97       100          0.1      0.0      0.0      except sqlite3.IntegrityError:
+    98                                                   # Retried or concurrently delivered event: the first stored copy wins.
+    99       200         19.5      0.1      1.0          with db() as conn:
+   100       100         22.3      0.2      1.2              existing = conn.execute("SELECT * FROM audit_logs WHERE event_id=?", (data.event_id,)).fetchone()
+   101       100          0.0      0.0      0.0          if not existing:
+   102                                                       raise
+   103       100          0.0      0.0      0.0          response.status_code = 200
+   104       100          0.8      0.0      0.0          return row_dict(existing)
+
+Total time: 0.469565 s
+File: C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py
+Function: write_log at line 30
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    30                                           def write_log(conn, action, actor_user_id=None, actor_label=None, related_service="audit", subject_id=None, severity="Information", description=None, event_id=None, occurred_at=None, source="audit"):
+    31                                               """Insert one entry directly. Used for this service's own events, so nothing is sent back over HTTP."""
+    32       600        145.9      0.2     31.1      known = actor_user_id is not None and conn.execute("SELECT username FROM users WHERE id=?", (actor_user_id,)).fetchone()
+    33       600          0.4      0.0      0.1      if known and not actor_label:
+    34       500          0.3      0.0      0.1          actor_label = known["username"]
+    35       600          4.7      0.0      1.0      stamp = stored_time(datetime.now(timezone.utc))
+    36                                               # A user deleted before a queued event arrives keeps the historical ID without breaking the FK.
+    37      1200        316.6      0.3     67.4      cur = conn.execute(
+    38       600          0.1      0.0      0.0          "INSERT INTO audit_logs(event_id,actor_user_id,original_actor_user_id,actor_label,action,description,severity,related_service,subject_id,occurred_at,recorded_at,source) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+    39       600          0.5      0.0      0.1          (event_id or str(uuid.uuid4()), actor_user_id if known else None, actor_user_id, actor_label, action, description or action, severity, related_service, None if subject_id is None else str(subject_id), occurred_at or stamp, stamp, source),
+    40                                               )
+    41       500          1.0      0.0      0.2      return cur.lastrowid
+

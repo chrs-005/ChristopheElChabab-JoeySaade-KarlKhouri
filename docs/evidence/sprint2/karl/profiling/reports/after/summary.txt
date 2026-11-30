@@ -1,0 +1,35 @@
+Karl Khouri | Security Reports | Requirement 4: Profiling | after measurements
+
+Command:  python karl/services/profiling/run_profile.py reports --label after
+Machine:  Windows-11-10.0.26200-SP0, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 logical CPUs
+Memory:   15.7 GiB
+Python:   3.12.10 (C:\Users\user\Desktop\435L\.venv312\Scripts\python.exe)
+Packages: fastapi 0.122.0, starlette 0.50.0, pydantic 2.9.2, httpx 0.28.1, line_profiler 5.1.0, memory-profiler 0.61.0, psutil 7.2.2, coverage 7.18.0, pytest 8.3.4, pytest-cov 7.1.0
+CPU mode: power throttling disabled, priority high (harness process only)
+Code:     working tree at commit 868d9a6 with uncommitted changes to karl/audit_logs.py, karl/common.py, karl/playbooks.py, karl/reports.py, karl/schema.sql
+Database: SQLite file in a fresh temporary folder for every run (same seed, same rows)
+Workload: six upstream list APIs replaced by a stub that waits 20 ms (simulated network latency) and returns real JSON: 2,000 users, 5,000 each of assets, threats, vulnerabilities and incidents, 20,000 audit events; then 5 summaries without a period, 5 summaries for 2026-09-01..2026-09-30 and 4 period-filtered reports of each of the 5 single types.
+          The real FastAPI app runs in-process through Starlette's TestClient: routing, validation, token check, SQLite and JSON.
+          Outbox delivery to other services is switched off, as in the pytest suites. Fixed seed 2026.
+
+Wall-clock time, 3 clean runs without profilers:
+Phase                                     median s     min s     max s
+summary (5 GET, 6 sources)                   0.364     0.361     0.377
+summary with period (5 GET)                  0.359     0.354     0.369
+single reports with period (20 GET)          0.734     0.729     0.734
+Total                                        1.454     1.447     1.480
+
+Isolated timings, single thread, best of 7, no HTTP, no profiler:
+within(): period filter, all 6 sources (42,000 records)                     9.7 ms
+build(): activity figures (20,000 events)                                  10.6 ms
+build(): other 5 sources (22,000 records)                                   5.7 ms
+
+cProfile total (profiled run, includes profiler overhead): 2.357 s
+Memory per phase (separate run, process RSS):
+Phase                                     RSS before MiB   peak MiB  growth MiB
+summary (5 GET, 6 sources)                          90.3       96.5         6.2
+summary with period (5 GET)                         93.1       96.6         3.5
+single reports with period (20 GET)                 93.1       95.5         2.4
+
+Coverage: the workload executed 55.7% of karl.reports; the test suite passed (details in coverage.txt)
+Files: summary.txt, cprofile.prof, cprofile.txt, line-profile.txt, memory.txt, coverage.txt (24 s in all)

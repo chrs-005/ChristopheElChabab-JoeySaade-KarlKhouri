@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 import testkit
 from joey import users
 from karl import audit_logs, reports
-from karl.common import PREFIX, date_range
+from karl.common import PREFIX, date_range, parse_time
 
 REPORTS = ["summary", "incidents", "assets", "threats", "vulnerabilities", "activity"]
 
@@ -44,6 +44,26 @@ RECORDS = [{"id": 1, "created_at": "2026-10-01T00:00:00Z"}, {"id": 2, "created_a
 def test_within_filters_by_period_and_drops_unreadable_timestamps(start, end, ids):
     low, high = date_range(start, end)
     assert [r["id"] for r in reports.within(RECORDS, "created_at", low, high)] == ids
+
+
+@pytest.mark.parametrize("value", [
+    "2026-10-01",                         # bare date: start of that day, UTC
+    "2026-10-01T08:30:00",                # no offset: read as UTC
+    "2026-10-01T08:30:00Z",
+    "2026-10-01T08:30:00.123456+03:00",   # other offsets compare at the same instant
+    "2026-10-01T23:59:59-05:00",
+    20261001,                             # a non-string value is read as its text, here the compact ISO date
+])
+def test_record_time_matches_parse_time(value):
+    # The fast per-record parser must place every timestamp at the same instant as the request parser.
+    assert reports.record_time(value) == parse_time(str(value), "created_at")
+
+
+@pytest.mark.parametrize("value", [None, "", "garbage", "2026-13-01", 3.5, "2026-10-01T25:00:00Z"])
+def test_record_time_returns_none_where_parse_time_rejects(value):
+    with pytest.raises(HTTPException):
+        parse_time(str(value), "created_at")
+    assert reports.record_time(value) is None
 
 
 def test_users_figures():

@@ -1,0 +1,162 @@
+line_profiler 5.1.0 over the full workload; functions: list_playbooks, playbook_detail, get_history, create_playbook, insert_step, update_action_status
+Timer unit: 0.001 s
+
+Total time: 0.0838302 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py
+Function: list_playbooks at line 133
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   133                                           @app.get(f"{PREFIX}/playbooks")
+   134                                           def list_playbooks(category: str | None = None, severity: str | None = None, actor=Depends(current_user)):
+   135        15          0.0      0.0      0.0      require_role(actor, *READERS)
+   136        15          0.0      0.0      0.0      filters = {k: v for k, v in {"category": category, "severity": severity}.items() if v is not None}
+   137        15          0.0      0.0      0.0      where = " WHERE " + " AND ".join(f"{k}=?" for k in filters) if filters else ""
+   138        15          0.0      0.0      0.0      args = list(filters.values())
+   139        30          3.9      0.1      4.7      with db() as conn:
+   140                                                   # Two queries in one read transaction instead of two per playbook (profiling: 2,929 playbook_detail calls).
+   141        15          0.0      0.0      0.0          conn.execute("BEGIN")
+   142        15          8.2      0.5      9.8          playbooks = fetch_rows(conn, "SELECT * FROM playbooks" + where + " ORDER BY id", args)
+   143        15          0.0      0.0      0.0          steps = {}
+   144     15904         36.3      0.0     43.4          for action in fetch_rows(conn, f"SELECT * FROM response_actions WHERE playbook_id IN (SELECT id FROM playbooks{where}) ORDER BY playbook_id, step_order", args):
+   145     15889          3.2      0.0      3.9              steps.setdefault(action["playbook_id"], []).append(action)
+   146        15         32.0      2.1     38.1      return json_response([with_execution(p, steps.get(p["id"], [])) for p in playbooks])
+
+Total time: 0.0663049 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py
+Function: playbook_detail at line 96
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    96                                           def playbook_detail(conn, playbook_id):
+    97       240         47.4      0.2     71.5      playbook = fetch_rows(conn, "SELECT * FROM playbooks WHERE id=?", (playbook_id,))
+    98       240          0.1      0.0      0.1      if not playbook:
+    99                                                   error(404, "Playbook not found")
+   100       240         18.8      0.1     28.3      return with_execution(playbook[0], fetch_rows(conn, "SELECT * FROM response_actions WHERE playbook_id=? ORDER BY step_order", (playbook_id,)))
+
+Total time: 0.109315 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py
+Function: get_history at line 157
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   157                                           @app.get(f"{PREFIX}/playbooks/{{id}}/history")
+   158                                           def get_history(id: int, actor=Depends(current_user)):
+   159       200          0.5      0.0      0.4      require_role(actor, *READERS)
+   160       400         44.1      0.1     40.4      with db() as conn:
+   161       200         54.8      0.3     50.1          rows = fetch_rows(conn, "SELECT * FROM action_history WHERE original_playbook_id=? ORDER BY id", (id,))
+   162       200          0.1      0.0      0.1          if not rows and not conn.execute("SELECT 1 FROM playbooks WHERE id=?", (id,)).fetchone():
+   163                                                       error(404, "Playbook not found")
+   164       200          9.8      0.0      9.0      return json_response(rows)
+
+Total time: 0.149092 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py
+Function: create_playbook at line 108
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   108                                           @app.post(f"{PREFIX}/playbooks", status_code=201)
+   109                                           def create_playbook(data: PlaybookCreate, background_tasks: BackgroundTasks, actor=Depends(current_user)):
+   110        40          0.1      0.0      0.1      require_role(actor, "Security Administrator")  # the handout lists playbook creation for administrators only
+   111        40          0.0      0.0      0.0      if data.category not in CATEGORIES:
+   112                                                   error(422, "Invalid category")
+   113        40          0.0      0.0      0.0      if data.severity not in SEVERITIES:
+   114                                                   error(422, "Invalid severity")
+   115        40          0.1      0.0      0.1      orders = [s.step_order if s.step_order is not None else i for i, s in enumerate(data.steps, 1)]
+   116        40          0.1      0.0      0.0      if orders != list(range(1, len(orders) + 1)):
+   117                                                   error(422, "Steps must be numbered 1, 2, 3 ... in order without gaps or duplicates")
+   118        80         92.7      1.2     62.2      with db() as conn:
+   119        40          0.4      0.0      0.3          stamp = now()
+   120        40          0.0      0.0      0.0          try:
+   121        40         27.5      0.7     18.4              cur = conn.execute("INSERT INTO playbooks(name,description,category,severity,created_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?)", (data.name.strip(), data.description.strip(), data.category, data.severity, actor["id"], stamp, stamp))
+   122                                                   except sqlite3.IntegrityError:
+   123                                                       error(409, "A playbook with this name already exists")
+   124        40          0.9      0.0      0.6          playbook = conn.execute("SELECT * FROM playbooks WHERE id=?", (cur.lastrowid,)).fetchone()
+   125        40          5.2      0.1      3.5          queue_audit(conn, "playbook_created", actor["id"], actor["username"], related_service="playbooks", subject_id=cur.lastrowid)
+   126       240          0.1      0.0      0.1          for order, step in zip(orders, data.steps):
+   127       200         17.9      0.1     12.0              insert_step(conn, playbook, step, order, actor)
+   128        40          2.4      0.1      1.6          result = playbook_detail(conn, cur.lastrowid)
+   129        40          1.6      0.0      1.1      deliver_later(background_tasks)
+   130        40          0.1      0.0      0.0      return result
+
+Total time: 0.0446759 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py
+Function: insert_step at line 76
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    76                                           def insert_step(conn, playbook, step, order, actor):
+    77       240          0.1      0.0      0.2      if step.assigned_to is not None:
+    78       240          3.2      0.0      7.1          check_assignee(conn, step.assigned_to)
+    79       240          0.1      0.0      0.2      description = step.description.strip()
+    80       240          0.1      0.0      0.2      title = step.title.strip() if step.title else description[:80]
+    81       240         21.6      0.1     48.4      cur = conn.execute("INSERT INTO response_actions(playbook_id,step_order,title,description,assigned_to,status,created_at) VALUES(?,?,?,?,?,?,?)", (playbook["id"], order, title, description, step.assigned_to, "Pending", now()))
+    82       240          5.7      0.0     12.8      conn.execute("INSERT INTO action_history(action_id,original_action_id,playbook_id,original_playbook_id,from_status,to_status,changed_by,changed_by_label,changed_at,note) VALUES(?,?,?,?,?,?,?,?,?,?)", (cur.lastrowid, cur.lastrowid, playbook["id"], playbook["id"], None, "Pending", actor["id"], actor["username"], now(), "Step created"))
+    83       240          0.1      0.0      0.1      if step.assigned_to is not None:
+    84       240          5.9      0.0     13.3          notify_assignee(conn, playbook, order, title, step.assigned_to, f"playbook-action-{cur.lastrowid}-assigned")
+    85       240          7.7      0.0     17.2      queue_audit(conn, "response_action_created", actor["id"], actor["username"], related_service="playbooks", subject_id=cur.lastrowid)
+    86       240          0.2      0.0      0.5      return cur.lastrowid
+
+Total time: 0.305502 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py
+Function: update_action_status at line 187
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   187                                           @app.put(f"{PREFIX}/actions/{{id}}/status")
+   188                                           def update_action_status(id: int, data: StatusUpdate, background_tasks: BackgroundTasks, actor=Depends(current_user)):
+   189                                               # The handout lets Security Administrators and Security Analysts update response action status.
+   190       100          0.3      0.0      0.1      require_role(actor, *EDITORS)
+   191       100          0.0      0.0      0.0      if data.status is None and data.assigned_to is None:
+   192                                                   error(422, "Provide status and/or assigned_to")
+   193       100          0.0      0.0      0.0      if data.status is not None and data.status not in STATUSES:
+   194                                                   error(422, "Invalid status")
+   195       100          0.0      0.0      0.0      if data.completion_date is not None and data.status != "Completed":
+   196                                                   error(422, "completion_date can only be set when the status becomes Completed")
+   197       200        201.4      1.0     65.9      with db() as conn:
+   198       100         25.1      0.3      8.2          action = conn.execute("SELECT * FROM response_actions WHERE id=?", (id,)).fetchone()
+   199       100          0.0      0.0      0.0          if not action:
+   200                                                       error(404, "Response action not found")
+   201       100          5.1      0.1      1.7          playbook = conn.execute("SELECT * FROM playbooks WHERE id=?", (action["playbook_id"],)).fetchone()
+   202       100          1.1      0.0      0.4          stamp = now()
+   203       100          0.0      0.0      0.0          assignee = action["assigned_to"]
+   204       100          0.0      0.0      0.0          if data.assigned_to is not None:
+   205        20          0.0      0.0      0.0              if action["status"] == "Completed":
+   206                                                           error(409, "A completed action cannot be reassigned")
+   207        20          0.9      0.0      0.3              check_assignee(conn, data.assigned_to)
+   208        20          0.0      0.0      0.0              assignee = data.assigned_to
+   209       100          0.0      0.0      0.0          if data.status is not None:
+   210        80          0.1      0.0      0.0              if NEXT_STATUS.get(action["status"]) != data.status:
+   211                                                           error(409, f"Invalid transition {action['status']} -> {data.status}; allowed: Pending -> In Progress -> Completed")
+   212        80          0.0      0.0      0.0              if assignee is None:
+   213                                                           error(409, "Assign the action to a user before changing its status")
+   214        80          4.8      0.1      1.6              unfinished = conn.execute("SELECT step_order FROM response_actions WHERE playbook_id=? AND step_order<? AND status!='Completed' ORDER BY step_order", (action["playbook_id"], action["step_order"])).fetchone()
+   215        80          0.0      0.0      0.0              if unfinished:
+   216                                                           error(409, f"Step {unfinished['step_order']} must be completed first")
+   217       100          0.0      0.0      0.0          completed_at = stamp
+   218       100          0.0      0.0      0.0          if data.completion_date is not None:
+   219                                                       completed = parse_time(data.completion_date, "completion_date")
+   220                                                       if completed > datetime.now(timezone.utc) + timedelta(minutes=5):
+   221                                                           error(422, "completion_date cannot be in the future")
+   222                                                       if action["started_at"] and completed < parse_time(action["started_at"], "started_at"):
+   223                                                           error(422, "completion_date cannot be before the action started")
+   224                                                       completed_at = completed.isoformat()
+   225       100          0.0      0.0      0.0          history = "INSERT INTO action_history(action_id,original_action_id,playbook_id,original_playbook_id,from_status,to_status,changed_by,changed_by_label,changed_at,note) VALUES(?,?,?,?,?,?,?,?,?,?)"
+   226       100          0.0      0.0      0.0          if data.assigned_to is not None and data.assigned_to != action["assigned_to"]:
+   227        20          7.7      0.4      2.5              conn.execute("UPDATE response_actions SET assigned_to=? WHERE id=?", (data.assigned_to, id))
+   228        20          0.4      0.0      0.1              label = conn.execute("SELECT username FROM users WHERE id=?", (data.assigned_to,)).fetchone()["username"]
+   229        20          1.2      0.1      0.4              conn.execute(history, (id, id, action["playbook_id"], action["playbook_id"], action["status"], action["status"], actor["id"], actor["username"], stamp, f"Assigned to {label}"))
+   230        20          2.2      0.1      0.7              notify_assignee(conn, playbook, action["step_order"], action["title"], data.assigned_to, f"playbook-action-{id}-reassigned-{uuid.uuid4().hex}")
+   231        20          1.2      0.1      0.4              queue_audit(conn, "response_action_assigned", actor["id"], actor["username"], related_service="playbooks", subject_id=id, description=f"Action {id} assigned to user {data.assigned_to}")
+   232       100          0.0      0.0      0.0          if data.status == "In Progress":
+   233        40         15.4      0.4      5.0              conn.execute("UPDATE response_actions SET status=?, started_at=? WHERE id=?", (data.status, stamp, id))
+   234        60          0.0      0.0      0.0          elif data.status == "Completed":
+   235        40         16.0      0.4      5.2              conn.execute("UPDATE response_actions SET status=?, completed_at=?, completed_by=? WHERE id=?", (data.status, completed_at, actor["id"], id))
+   236       100          0.1      0.0      0.0          if data.status is not None:
+   237        80          5.5      0.1      1.8              conn.execute(history, (id, id, action["playbook_id"], action["playbook_id"], action["status"], data.status, actor["id"], actor["username"], stamp, data.note))
+   238        80          9.4      0.1      3.1              queue_audit(conn, "response_action_status_changed", actor["id"], actor["username"], related_service="playbooks", subject_id=id, description=f"Action {id}: {action['status']} -> {data.status}")
+   239       100          2.0      0.0      0.7          conn.execute("UPDATE playbooks SET updated_at=? WHERE id=?", (stamp, action["playbook_id"]))
+   240       100          1.1      0.0      0.3          result = row_dict(conn.execute("SELECT * FROM response_actions WHERE id=?", (id,)).fetchone())
+   241       100          3.9      0.0      1.3      deliver_later(background_tasks)
+   242       100          0.3      0.0      0.1      return result
+

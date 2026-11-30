@@ -17,7 +17,7 @@ Each service folder holds:
 - `tests/`: the service's pytest suite.
 - `Dockerfile` and `Dockerfile.dockerignore`: the service image and its build-context allowlist.
 
-`compose.yaml` runs the three containers together, and `compose.env.example` lists the secrets it expects.
+`compose.yaml` runs the three containers together, and `compose.env.example` lists the secrets it expects. `profiling/` holds the requirement 4 workloads and profiling runner.
 
 Two helpers are shared by all three:
 
@@ -54,6 +54,8 @@ make install
 | `make test` | `pytest tests -v` | Run the suite directly, one line per test |
 | `make package` | `pyb publish` | Steps 1–6: adds the sdist, the wheel and the wheel check |
 | `make run` | `uvicorn <app> --app-dir ../../.. --port <port>` | Serve the service locally |
+| `make profile` | `python ../profiling/run_profile.py <service> --label $(LABEL)` | Requirement 4: profile the fixed workload (`LABEL=before` or `after`) |
+| `make compare` | `python ../profiling/run_profile.py <service> --compare before after` | Requirement 4: before/after table |
 | `make clean` | `pyb clean` + remove caches | Delete `target/` and the pytest cache |
 
 Each recipe is a single `python` or `pyb` command, so the targets behave the same from PowerShell/cmd and a POSIX shell. `make run` needs these values, either exported or in a `.env` file in the service folder:
@@ -92,7 +94,7 @@ Each recipe is a single `python` or `pyb` command, so the targets behave the sam
 |---|---|---|
 | Audit Logging | 95 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (422); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down |
 | Playbooks | 79 | Next-step-number rule (409/422); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration |
-| Reports | 73 | Grouping with `Unspecified`; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/502/401/403; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
+| Reports | 85 | Grouping with `Unspecified`; record timestamps parsed exactly like request dates; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/502/401/403; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
 
 To check that the tests catch real defects, six rules were broken one at a time in the service code. Each break made its suite fail:
 
@@ -145,5 +147,41 @@ docker compose down                # keeps the sprint2-data volume; add --volume
 ```
 
 Joey Saade integrates the nine-service file. It can pull these entries in with `include: [karl/services/compose.yaml]` or copy them unchanged.
+
+## Requirement 4: Profiling and optimisation
+
+`profiling/` holds the harness. `workloads.py` defines one fixed workload per service, and `run_profile.py` runs it under each tool. The tools are pinned in `profiling/requirements-profiling.txt`.
+
+**Workload.**
+- Each run uses the real FastAPI app in-process through Starlette's `TestClient`, so routing, validation, the token check, SQLite and JSON serialisation are all measured.
+- Each run starts from a fresh SQLite file, seeded from a fixed random seed. The data is the same every time:
+  - Audit Logging: 20,000 stored log entries.
+  - Playbooks: 400 playbooks with 6 steps each.
+  - Reports: six simulated upstream services (2,000 to 20,000 records each) that answer after 20 ms.
+- Outbox delivery is switched off, as in the test suites.
+
+**Procedure.** Each tool gets its own clean run, so one profiler's overhead never shows up in another's numbers:
+
+| Step | Tool | Output |
+|---|---|---|
+| Timing | `time.perf_counter`, 3 runs, no profiler | median, min and max per phase in `summary.txt` |
+| Functions | `cProfile` (all threads on Python 3.12) | `cprofile.prof`, `cprofile.txt` |
+| Lines | `line_profiler` on the service functions | `line-profile.txt` |
+| Memory | `memory_profiler`: RSS per phase, plus line-by-line for the heaviest request | `memory.txt` |
+| Coverage | `coverage.py` over the workload, `pytest-cov` over the suite | `coverage.txt` |
+
+**Steady CPU.** On this hybrid-core laptop, Windows 11 can move a background process onto the efficiency cores (EcoQoS). In trial runs that made identical code 3–6x slower from one run to the next. The harness therefore opts its own process out of power throttling and raises its priority. Nothing else on the machine changes.
+
+**Same procedure before and after.** `--commit` exports an earlier commit's `joey/` and `karl/` folders with `git archive` into a temporary folder and profiles that code. The "before" and "after" runs therefore use the same harness, workload and machine state, and nothing in the repository is checked out or stashed.
+
+```powershell
+python -m pip install -r karl\services\profiling\requirements-profiling.txt
+cd karl\services\audit-logs
+python ..\profiling\run_profile.py audit-logs --label before --commit 868d9a6
+make profile LABEL=after
+make compare
+```
+
+Results, the three optimisations per service and their limitations are in [`docs/evidence/sprint2/karl/profiling/`](../../docs/evidence/sprint2/karl/profiling/).
 
 Recorded output is in [`docs/evidence/sprint2/karl/`](../../docs/evidence/sprint2/karl/).

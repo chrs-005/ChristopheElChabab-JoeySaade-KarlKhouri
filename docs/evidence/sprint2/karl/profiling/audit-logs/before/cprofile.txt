@@ -1,0 +1,104 @@
+cProfile of the full workload (20,000 stored entries (12 actions, 9 services, 4 severities, 20 actors, 90 days) inserted before timing; then 500 service-key POSTs plus 100 duplicate retries, 3 full listings, 60 searches (6 filter mixes), 60 user histories and 300 single-entry reads).
+Setup and seeding are not profiled.
+
+=== Service code (karl/*.py), sorted by cumulative time ===
+         73677943 function calls (68371159 primitive calls) in 20.867 seconds
+
+   Ordered by: cumulative time
+   List reduced from 603 to 12 due to restriction <'[\\\\/]karl[\\\\/](?!services)'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      600    0.008    0.000    1.623    0.003 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:75(create_log)
+       60    1.322    0.022    1.488    0.025 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:114(search_logs)
+      600    0.003    0.000    0.392    0.001 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:30(write_log)
+       60    0.016    0.000    0.387    0.006 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:134(logs_for_user)
+        3    0.245    0.082    0.341    0.114 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:107(list_logs)
+      300    0.002    0.000    0.136    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:142(read_log)
+      800    0.001    0.000    0.081    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:68(get_log)
+     1230    0.001    0.000    0.007    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\common.py:78(stored_time)
+      600    0.001    0.000    0.006    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\audit_logs.py:60(principal)
+      600    0.001    0.000    0.005    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\common.py:49(audit_secret)
+       60    0.000    0.000    0.000    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\common.py:70(date_range)
+       30    0.000    0.000    0.000    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-i7w0zg52\karl\common.py:58(parse_time)
+
+
+
+=== All functions, top 30 by internal time (tottime) ===
+         73677943 function calls (68371159 primitive calls) in 20.867 seconds
+
+   Ordered by: internal time
+   List reduced from 603 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+5206533/1023    5.761    0.000   14.163    0.014 encoders.py:110(jsonable_encoder)
+29725974/29723928    3.986    0.000    6.052    0.000 {built-in method builtins.isinstance}
+  5206533    1.363    0.000    2.086    0.000 dataclasses.py:1301(is_dataclass)
+       60    1.322    0.022    1.488    0.025 audit_logs.py:114(search_logs)
+ 15853907    1.041    0.000    1.041    0.000 {built-in method builtins.hasattr}
+     4092    0.790    0.000    0.790    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+     1446    0.748    0.001    0.748    0.001 {method 'commit' of 'sqlite3.Connection' objects}
+  5207133    0.705    0.000    1.046    0.000 _model_construction.py:268(__instancecheck__)
+  5206533    0.681    0.000    1.008    0.000 main.py:298(__instancecheck__)
+     1546    0.523    0.000    0.542    0.000 {built-in method _sqlite3.connect}
+  2512328    0.325    0.000    0.325    0.000 {method 'startswith' of 'str' objects}
+     1623    0.311    0.000    0.311    0.000 encoder.py:205(iterencode)
+   193253    0.257    0.000    0.292    0.000 common.py:80(row_dict)
+        3    0.245    0.082    0.341    0.114 audit_logs.py:107(list_logs)
+   192953    0.181    0.000    0.406    0.000 main.py:64(_is_undefined)
+    18370    0.110    0.000    0.110    0.000 {built-in method _overlapped.GetQueuedCompletionStatus}
+       60    0.108    0.002    0.108    0.002 {method 'fetchall' of 'sqlite3.Cursor' objects}
+4092/3966    0.086    0.000    0.083    0.000 {method 'send' of '_socket.socket' objects}
+    14278    0.084    0.000   20.659    0.001 base_events.py:1922(_run_once)
+   203378    0.079    0.000    0.116    0.000 <frozen importlib._bootstrap>:1390(_handle_fromlist)
+     1546    0.073    0.000    0.073    0.000 {method 'close' of 'sqlite3.Connection' objects}
+   205425    0.060    0.000    0.097    0.000 <frozen importlib._bootstrap>:645(parent)
+    14278    0.048    0.000    0.216    0.000 windows_events.py:761(_poll)
+18883/555    0.038    0.000    0.001    0.000 {method 'acquire' of '_thread.lock' objects}
+   206448    0.037    0.000    0.037    0.000 {method 'rpartition' of 'str' objects}
+   223118    0.036    0.000    0.036    0.000 {method 'append' of 'list' objects}
+   193253    0.035    0.000    0.035    0.000 {method 'keys' of 'sqlite3.Row' objects}
+22506/20460    0.033    0.000   20.008    0.001 {method 'run' of '_contextvars.Context' objects}
+   194876    0.031    0.000    0.031    0.000 {method 'keys' of 'dict' objects}
+   202460    0.029    0.000    0.029    0.000 {method 'items' of 'dict' objects}
+
+
+
+=== All functions, top 30 by cumulative time ===
+         73677943 function calls (68371159 primitive calls) in 20.867 seconds
+
+   Ordered by: cumulative time
+   List reduced from 603 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    14278    0.084    0.000   20.659    0.001 base_events.py:1922(_run_once)
+     1023    0.002    0.000   20.585    0.020 _client.py:964(_send_handling_redirects)
+     1023    0.013    0.000   20.580    0.020 _client.py:1001(_send_single_request)
+     1023    0.026    0.000   20.460    0.020 testclient.py:217(handle_request)
+22506/20460    0.033    0.000   20.008    0.001 {method 'run' of '_contextvars.Context' objects}
+  423/370    0.001    0.000   17.846    0.048 testclient.py:461(get)
+  423/370    0.000    0.000   17.846    0.048 _client.py:1036(get)
+    18414    0.014    0.000   15.792    0.001 events.py:86(_run)
+     8184    0.008    0.000   15.293    0.002 _tasks.py:322(_run_coro)
+     8184    0.010    0.000   15.266    0.002 from_thread.py:242(_call_func)
+     7161    0.003    0.000   15.205    0.002 applications.py:1131(__call__)
+     7161    0.003    0.000   15.203    0.002 applications.py:103(__call__)
+     7161    0.003    0.000   15.200    0.002 errors.py:149(__call__)
+     7161    0.005    0.000   15.197    0.002 exceptions.py:47(__call__)
+14322/7161    0.007    0.000   15.190    0.002 _exception_handler.py:31(wrapped_app)
+     7161    0.005    0.000   15.187    0.002 asyncexitstack.py:15(__call__)
+     7161    0.003    0.000   15.182    0.002 routing.py:712(__call__)
+     7161    0.007    0.000   15.179    0.002 routing.py:718(app)
+     7161    0.004    0.000   15.156    0.002 routing.py:281(handle)
+     7161    0.004    0.000   15.152    0.002 routing.py:101(app)
+     7161    0.024    0.000   15.143    0.002 routing.py:104(app)
+     7161    0.016    0.000   15.091    0.002 routing.py:320(app)
+     1023    0.001    0.000   14.224    0.014 routing.py:221(serialize_response)
+5206533/1023    5.761    0.000   14.163    0.014 encoders.py:110(jsonable_encoder)
+ 1024/653    0.003    0.000    8.902    0.014 testclient.py:421(request)
+        1    0.000    0.000    6.055    6.055 workloads.py:184(search)
+29725974/29723928    3.986    0.000    6.052    0.000 {built-in method builtins.isinstance}
+        1    0.000    0.000    5.282    5.282 workloads.py:188(history)
+        1    0.000    0.000    4.957    4.957 workloads.py:180(listing)
+      2/1    0.002    0.001    2.854    2.854 workloads.py:171(create)
+
+

@@ -1,0 +1,23 @@
+coverage.py 7.18.0: service lines executed by the profiling workload
+Name                                                                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------------------------------
+C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py     103     44    57%   2-28, 33-48, 53, 56-57, 59, 61, 64-65, 68, 72, 86, 90, 108, 116, 123-124, 131-134, 139-140, 142-147
+-----------------------------------------------------------------------------------------------------------
+TOTAL                                                                           103     44    57%
+
+pytest-cov 7.1.0: the service's test suite (python -m pytest tests --cov=karl.reports --cov-report=term-missing)
+........................................................................ [ 98%]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\Desktop\435L\.venv312\Lib\site-packages\starlette\testclient.py:45
+  C:\Users\user\Desktop\435L\.venv312\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+Name                                                                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------------------------------------------
+C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py     103      3    97%   43-45
+-----------------------------------------------------------------------------------------------------------
+TOTAL                                                                           103      3    97%
+73 passed, 1 warning in 2.55s

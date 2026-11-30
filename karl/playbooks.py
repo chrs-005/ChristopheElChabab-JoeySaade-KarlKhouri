@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from joey.common import api_error_handler, current_user, db, error, now, queue_audit, require_role, row_dict, token_secret
 
-from .common import PREFIX, SEVERITIES, init_db, parse_time
+from .common import PREFIX, SEVERITIES, fetch_rows, init_db, json_response, parse_time
 
 CATEGORIES = ("Malware", "Phishing", "Ransomware", "Unauthorized Access", "Data Breach", "Denial of Service", "Insider Threat", "Vulnerability Remediation", "Other")
 STATUSES = ("Pending", "In Progress", "Completed")
@@ -86,14 +86,18 @@ def insert_step(conn, playbook, step, order, actor):
     return cur.lastrowid
 
 
-def playbook_detail(conn, playbook_id):
-    playbook = conn.execute("SELECT * FROM playbooks WHERE id=?", (playbook_id,)).fetchone()
-    if not playbook:
-        error(404, "Playbook not found")
-    actions = [row_dict(x) for x in conn.execute("SELECT * FROM response_actions WHERE playbook_id=? ORDER BY step_order", (playbook_id,))]
+def with_execution(playbook, actions):
+    """A playbook dict plus its ordered steps and the execution state derived from them."""
     done = sum(a["status"] == "Completed" for a in actions)
     state = "Completed" if actions and done == len(actions) else "In Progress" if done or any(a["status"] == "In Progress" for a in actions) else "Not Started"
-    return {**row_dict(playbook), "execution_status": state, "completed_steps": done, "total_steps": len(actions), "actions": actions}
+    return {**playbook, "execution_status": state, "completed_steps": done, "total_steps": len(actions), "actions": actions}
+
+
+def playbook_detail(conn, playbook_id):
+    playbook = fetch_rows(conn, "SELECT * FROM playbooks WHERE id=?", (playbook_id,))
+    if not playbook:
+        error(404, "Playbook not found")
+    return with_execution(playbook[0], fetch_rows(conn, "SELECT * FROM response_actions WHERE playbook_id=? ORDER BY step_order", (playbook_id,)))
 
 
 def deliver_later(background_tasks):
@@ -130,26 +134,34 @@ def create_playbook(data: PlaybookCreate, background_tasks: BackgroundTasks, act
 def list_playbooks(category: str | None = None, severity: str | None = None, actor=Depends(current_user)):
     require_role(actor, *READERS)
     filters = {k: v for k, v in {"category": category, "severity": severity}.items() if v is not None}
-    query = "SELECT id FROM playbooks" + (" WHERE " + " AND ".join(f"{k}=?" for k in filters) if filters else "")
+    where = " WHERE " + " AND ".join(f"{k}=?" for k in filters) if filters else ""
+    args = list(filters.values())
     with db() as conn:
-        return [playbook_detail(conn, x["id"]) for x in conn.execute(query + " ORDER BY id", list(filters.values())).fetchall()]
+        # Two queries in one read transaction instead of two per playbook (profiling: 2,929 playbook_detail calls).
+        conn.execute("BEGIN")
+        playbooks = fetch_rows(conn, "SELECT * FROM playbooks" + where + " ORDER BY id", args)
+        steps = {}
+        for action in fetch_rows(conn, f"SELECT * FROM response_actions WHERE playbook_id IN (SELECT id FROM playbooks{where}) ORDER BY playbook_id, step_order", args):
+            steps.setdefault(action["playbook_id"], []).append(action)
+    return json_response([with_execution(p, steps.get(p["id"], [])) for p in playbooks])
 
 
 @app.get(f"{PREFIX}/playbooks/{{id}}")
 def get_playbook(id: int, actor=Depends(current_user)):
     require_role(actor, *READERS)
     with db() as conn:
-        return playbook_detail(conn, id)
+        result = playbook_detail(conn, id)
+    return json_response(result)
 
 
 @app.get(f"{PREFIX}/playbooks/{{id}}/history")
 def get_history(id: int, actor=Depends(current_user)):
     require_role(actor, *READERS)
     with db() as conn:
-        rows = conn.execute("SELECT * FROM action_history WHERE original_playbook_id=? ORDER BY id", (id,)).fetchall()
+        rows = fetch_rows(conn, "SELECT * FROM action_history WHERE original_playbook_id=? ORDER BY id", (id,))
         if not rows and not conn.execute("SELECT 1 FROM playbooks WHERE id=?", (id,)).fetchone():
             error(404, "Playbook not found")
-    return [row_dict(x) for x in rows]
+    return json_response(rows)
 
 
 @app.post(f"{PREFIX}/playbooks/{{id}}/actions", status_code=201)

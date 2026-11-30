@@ -1,0 +1,35 @@
+memory_profiler 0.61.0 (psutil backend). Process RSS sampled every 5 ms during each phase.
+
+Phase                                     RSS before MiB   peak MiB  growth MiB
+create (40 POST, 5 steps each)                      68.8       69.2         0.5
+list (5 GET, 440 playbooks)                         69.2       72.1         2.9
+filtered list (10 GET)                              72.0       72.2         0.1
+detail (200 GET)                                    72.2       72.2         0.0
+history (200 GET)                                   72.2       72.2         0.1
+status/assign (100 PUT)                             72.2       72.2         0.0
+add step (40 POST)                                  72.2       72.2         0.0
+
+Line-by-line memory of one list_playbooks request called directly in this thread (response body 931,893 bytes):
+Filename: C:\Users\user\AppData\Local\Temp\karl-profile-code-_720sryl\karl\playbooks.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   129     72.2 MiB     72.2 MiB           1   @app.get(f"{PREFIX}/playbooks")
+   130                                         def list_playbooks(category: str | None = None, severity: str | None = None, actor=Depends(current_user)):
+   131     72.2 MiB      0.0 MiB           1       require_role(actor, *READERS)
+   132     72.2 MiB      0.0 MiB           3       filters = {k: v for k, v in {"category": category, "severity": severity}.items() if v is not None}
+   133     72.2 MiB      0.0 MiB           1       query = "SELECT id FROM playbooks" + (" WHERE " + " AND ".join(f"{k}=?" for k in filters) if filters else "")
+   134     72.2 MiB      0.0 MiB           2       with db() as conn:
+   135     72.2 MiB      0.0 MiB         441           return [playbook_detail(conn, x["id"]) for x in conn.execute(query + " ORDER BY id", list(filters.values())).fetchall()]
+
+
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\services\profiling\workloads.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   390     72.2 MiB     72.2 MiB           1           def list_playbooks_request():
+   391     72.2 MiB     72.2 MiB           1               result = self.app.list_playbooks(actor=actor)
+   392     71.4 MiB     -0.8 MiB           1               body = result.body if isinstance(result, Response) else json.dumps(jsonable_encoder(result)).encode()
+   393     71.4 MiB      0.0 MiB           1               return len(body)
+
+

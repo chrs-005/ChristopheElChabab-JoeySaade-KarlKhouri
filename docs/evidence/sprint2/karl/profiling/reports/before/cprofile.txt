@@ -1,0 +1,111 @@
+cProfile of the full workload (six upstream list APIs replaced by a stub that waits 20 ms (simulated network latency) and returns real JSON: 2,000 users, 5,000 each of assets, threats, vulnerabilities and incidents, 20,000 audit events; then 5 summaries without a period, 5 summaries for 2026-09-01..2026-09-30 and 4 period-filtered reports of each of the 5 single types).
+Setup and seeding are not profiled.
+
+=== Service code (karl/*.py), sorted by cumulative time ===
+         7385675 function calls (7375733 primitive calls) in 3.718 seconds
+
+   Ordered by: cumulative time
+   List reduced from 616 to 19 due to restriction <'[\\\\/]karl[\\\\/](?!services)'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.026    0.003    2.613    0.261 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:123(summary)
+       80    0.001    0.000    2.131    0.027 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:48(fetch)
+       20    0.004    0.000    1.027    0.051 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:140(handler)
+       20    0.007    0.000    1.023    0.051 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:108(report)
+       80    0.009    0.000    0.749    0.009 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:90(build)
+       80    0.149    0.002    0.570    0.007 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:72(within)
+      212    0.001    0.000    0.371    0.002 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:86(group)
+   370050    0.204    0.000    0.371    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\common.py:58(parse_time)
+   922788    0.182    0.000    0.261    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:87(<genexpr>)
+       30    0.000    0.000    0.151    0.005 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:116(record_generation)
+   580080    0.062    0.000    0.090    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:67(<genexpr>)
+   160728    0.033    0.000    0.048    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:103(<genexpr>)
+   160728    0.020    0.000    0.033    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:104(<genexpr>)
+   160728    0.020    0.000    0.032    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:105(<genexpr>)
+   160714    0.017    0.000    0.017    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:104(<lambda>)
+    40035    0.006    0.000    0.010    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:95(<genexpr>)
+    40269    0.006    0.000    0.009    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:100(<genexpr>)
+    39891    0.005    0.000    0.008    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py:102(<genexpr>)
+       30    0.000    0.000    0.000    0.000 C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\common.py:70(date_range)
+
+
+
+=== All functions, top 30 by internal time (tottime) ===
+         7385675 function calls (7375733 primitive calls) in 3.718 seconds
+
+   Ordered by: internal time
+   List reduced from 616 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       80    1.640    0.020    1.640    0.020 {built-in method time.sleep}
+      115    0.342    0.003    0.342    0.003 decoder.py:344(raw_decode)
+   370050    0.204    0.000    0.371    0.000 common.py:58(parse_time)
+  2311134    0.200    0.000    0.200    0.000 {method 'get' of 'dict' objects}
+   922788    0.182    0.000    0.261    0.000 reports.py:87(<genexpr>)
+       80    0.149    0.002    0.570    0.007 reports.py:72(within)
+      226    0.126    0.001    0.431    0.002 {built-in method _collections._count_elements}
+      120    0.075    0.001    0.075    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+      240    0.072    0.000    0.171    0.001 {built-in method builtins.sorted}
+       60    0.069    0.001    0.069    0.001 {method 'commit' of 'sqlite3.Connection' objects}
+   580080    0.062    0.000    0.090    0.000 reports.py:67(<genexpr>)
+   370050    0.058    0.000    0.058    0.000 {built-in method fromisoformat}
+   369564    0.046    0.000    0.046    0.000 {method 'astimezone' of 'datetime.datetime' objects}
+   369674    0.039    0.000    0.039    0.000 {method 'replace' of 'str' objects}
+671054/670994    0.038    0.000    0.041    0.000 {built-in method builtins.isinstance}
+       80    0.034    0.000    0.124    0.002 {built-in method builtins.all}
+   160728    0.033    0.000    0.048    0.000 reports.py:103(<genexpr>)
+       60    0.032    0.001    0.033    0.001 {built-in method _sqlite3.connect}
+       98    0.029    0.000    0.129    0.001 {built-in method builtins.sum}
+       10    0.026    0.003    2.613    0.261 reports.py:123(summary)
+   372839    0.024    0.000    0.024    0.000 {built-in method builtins.len}
+   160728    0.020    0.000    0.033    0.000 reports.py:104(<genexpr>)
+   160728    0.020    0.000    0.032    0.000 reports.py:105(<genexpr>)
+     3295    0.018    0.000    0.018    0.000 {method 'decode' of 'bytes' objects}
+   160714    0.017    0.000    0.017    0.000 reports.py:104(<lambda>)
+   125240    0.013    0.000    0.013    0.000 {method 'append' of 'list' objects}
+       80    0.009    0.000    0.749    0.009 reports.py:90(build)
+       20    0.007    0.000    1.023    0.051 reports.py:108(report)
+    40035    0.006    0.000    0.010    0.000 reports.py:95(<genexpr>)
+  4656/30    0.006    0.000    0.015    0.001 encoders.py:110(jsonable_encoder)
+
+
+
+=== All functions, top 30 by cumulative time ===
+         7385675 function calls (7375733 primitive calls) in 3.718 seconds
+
+   Ordered by: cumulative time
+   List reduced from 616 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      538    0.003    0.000    3.770    0.007 base_events.py:1922(_run_once)
+       30    0.000    0.000    3.763    0.125 _client.py:964(_send_handling_redirects)
+       30    0.000    0.000    3.763    0.125 _client.py:1001(_send_single_request)
+       30    0.001    0.000    3.759    0.125 testclient.py:217(handle_request)
+  870/780    0.001    0.000    3.739    0.005 {method 'run' of '_contextvars.Context' objects}
+       10    0.026    0.003    2.613    0.261 reports.py:123(summary)
+       80    0.001    0.000    2.131    0.027 reports.py:48(fetch)
+       80    0.001    0.000    1.641    0.021 workloads.py:447(http_get)
+       80    1.640    0.020    1.640    0.020 {built-in method time.sleep}
+        1    0.000    0.000    1.354    1.354 workloads.py:465(summary_period)
+      2/1    0.000    0.000    1.310    1.310 workloads.py:461(summary)
+     31/5    0.000    0.000    1.309    0.262 testclient.py:461(get)
+     31/5    0.000    0.000    1.309    0.262 _client.py:1036(get)
+     31/5    0.000    0.000    1.309    0.262 testclient.py:421(request)
+     31/5    0.000    0.000    1.308    0.262 _client.py:771(request)
+     31/5    0.000    0.000    1.308    0.262 _client.py:879(send)
+     31/5    0.000    0.000    1.308    0.262 _client.py:930(_send_handling_auth)
+        1    0.000    0.000    1.111    1.111 workloads.py:469(single)
+       20    0.004    0.000    1.027    0.051 reports.py:140(handler)
+       20    0.007    0.000    1.023    0.051 reports.py:108(report)
+       80    0.009    0.000    0.749    0.009 reports.py:90(build)
+       80    0.149    0.002    0.570    0.007 reports.py:72(within)
+      226    0.001    0.000    0.433    0.002 __init__.py:595(__init__)
+      226    0.000    0.000    0.432    0.002 __init__.py:669(update)
+      226    0.126    0.001    0.431    0.002 {built-in method _collections._count_elements}
+      212    0.001    0.000    0.371    0.002 reports.py:86(group)
+   370050    0.204    0.000    0.371    0.000 common.py:58(parse_time)
+       80    0.002    0.000    0.365    0.005 workloads.py:405(json)
+      115    0.001    0.000    0.363    0.003 __init__.py:299(loads)
+      115    0.001    0.000    0.344    0.003 decoder.py:333(decode)
+
+

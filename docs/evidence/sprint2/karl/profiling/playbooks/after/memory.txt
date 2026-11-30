@@ -1,0 +1,42 @@
+memory_profiler 0.61.0 (psutil backend). Process RSS sampled every 5 ms during each phase.
+
+Phase                                     RSS before MiB   peak MiB  growth MiB
+create (40 POST, 5 steps each)                      66.6       67.3         0.7
+list (5 GET, 440 playbooks)                         67.3       69.9         2.6
+filtered list (10 GET)                              69.8       70.2         0.5
+detail (200 GET)                                    67.4       67.5         0.1
+history (200 GET)                                   67.5       67.5         0.1
+status/assign (100 PUT)                             67.5       67.5         0.0
+add step (40 POST)                                  67.5       67.5         0.0
+
+Line-by-line memory of one list_playbooks request called directly in this thread (response body 863,694 bytes):
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   133     67.5 MiB     67.5 MiB           1   @app.get(f"{PREFIX}/playbooks")
+   134                                         def list_playbooks(category: str | None = None, severity: str | None = None, actor=Depends(current_user)):
+   135     67.5 MiB      0.0 MiB           1       require_role(actor, *READERS)
+   136     67.5 MiB      0.0 MiB           3       filters = {k: v for k, v in {"category": category, "severity": severity}.items() if v is not None}
+   137     67.5 MiB      0.0 MiB           1       where = " WHERE " + " AND ".join(f"{k}=?" for k in filters) if filters else ""
+   138     67.5 MiB      0.0 MiB           1       args = list(filters.values())
+   139     67.6 MiB      0.0 MiB           2       with db() as conn:
+   140                                                 # Two queries in one read transaction instead of two per playbook (profiling: 2,929 playbook_detail calls).
+   141     67.5 MiB      0.0 MiB           1           conn.execute("BEGIN")
+   142     67.5 MiB      0.0 MiB           1           playbooks = fetch_rows(conn, "SELECT * FROM playbooks" + where + " ORDER BY id", args)
+   143     67.5 MiB      0.0 MiB           1           steps = {}
+   144     67.6 MiB      0.1 MiB        2641           for action in fetch_rows(conn, f"SELECT * FROM response_actions WHERE playbook_id IN (SELECT id FROM playbooks{where}) ORDER BY playbook_id, step_order", args):
+   145     67.6 MiB      0.0 MiB        2640               steps.setdefault(action["playbook_id"], []).append(action)
+   146     70.1 MiB      2.5 MiB         441       return json_response([with_execution(p, steps.get(p["id"], [])) for p in playbooks])
+
+
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\services\profiling\workloads.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   390     67.5 MiB     67.5 MiB           1           def list_playbooks_request():
+   391     70.1 MiB     70.1 MiB           1               result = self.app.list_playbooks(actor=actor)
+   392     70.1 MiB      0.0 MiB           1               body = result.body if isinstance(result, Response) else json.dumps(jsonable_encoder(result)).encode()
+   393     70.1 MiB      0.0 MiB           1               return len(body)
+
+

@@ -1,6 +1,6 @@
 # Karl Khouri: Sprint II evidence
 
-Screenshots and recorded terminal output for Karl Khouri's three services (requirements 1–3 so far). Each caption follows the report format `<student full name> | <service> | <requirement> | <operation demonstrated>` and can be pasted under the matching image in the Word report.
+Screenshots and recorded terminal output for Karl Khouri's three services (requirements 1–4 so far). Each caption follows the report format `<student full name> | <service> | <requirement> | <operation demonstrated>` and can be pasted under the matching image in the Word report.
 
 ## How the evidence was recorded
 
@@ -75,6 +75,48 @@ These screenshots cover all three services at once, so each caption names all th
 | `karl-3-persistence.png` | Karl Khouri \| Security Audit Logging, Security Playbook and Response Automation, Security Reports \| Requirement 3: Docker and deployment \| data kept across down and up | The stored event is read, then `docker compose down` removes the containers and network but keeps the `sprint2-data` volume. After `up`, the same row (same id and timestamp) is still there. |
 
 **Limitation.** Requests with a user token need a user account, and accounts are created by Joey Saade's Users service (login and the bootstrap administrator). That container is not part of these three entries. So these screenshots show token-free behaviour (401), service-key writes (201), networking and persistence. Signed-in flows can be shown once the Users container joins `security-net` in the nine-service deployment. Until the other owners' containers join, Reports also answers 503 for their sources by design.
+
+## Requirement 4: Profiling and optimisation
+
+The full write-up, with the workload, environment, tool versions, commands, the three optimisations per service, results and limitations, is in [`profiling/README.md`](profiling/README.md). The raw outputs are in `profiling/<service>/before/` and `after/`.
+
+The screenshots display those recorded files in a terminal; `make compare` regenerates the comparison from them. To fit the window:
+- the summaries leave out the first title line and blank lines;
+- line-profile excerpts cut long source lines at the window edge (the files hold the full lines).
+
+"Before" is the code of commit `868d9a6`; "after" is the optimised code. Both were measured with the same harness on the same machine, back to back.
+
+### Security Audit Logging
+
+| File | Caption | What it shows |
+|---|---|---|
+| `audit-logs-4-before-summary.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| baseline measurements | Command, environment, tool versions, workload, the median of 3 runs per phase, SQL time of each search, memory per phase and coverage, for the original code |
+| `audit-logs-4-before-cprofile.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| cProfile hotspots | `jsonable_encoder` takes 14.2 of 20.9 s (5.2 million calls), and `search_logs` is the slowest service function |
+| `audit-logs-4-before-line-profile.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| line_profiler of search and user history | The query-and-row line is 98.6% of `search_logs`; in the user history, the query and `row_dict` lines dominate |
+| `audit-logs-4-query-plans.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| SQLite query plans before and after | Three searches go from `SCAN` (whole table) to `SEARCH … USING INDEX` on the new indexes; the other three plans are unchanged |
+| `audit-logs-4-after-summary.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| measurements after optimisation | The same workload and procedure on the optimised code |
+| `audit-logs-4-compare.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| before vs after | List 3.5x, search 3.8x and user history 3.0x faster, total 1.9x. Indexed searches are 6–330x faster in SQL; unchanged plans stay flat. Create is +2% (index upkeep); listing memory falls from 35.0 to 22.5 MiB |
+
+### Security Playbook and Response Automation
+
+| File | Caption | What it shows |
+|---|---|---|
+| `playbooks-4-before-summary.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| baseline measurements | Environment, workload, the median of 3 runs per phase, history-query time, memory and coverage, for the original code |
+| `playbooks-4-before-cprofile.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| cProfile hotspots | `playbook_detail` runs 2,929 times for 15 listings (the N+1), and `jsonable_encoder` takes 1.58 of 4.53 s |
+| `playbooks-4-before-line-profile.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| line_profiler of list, detail and history | 98% of the listing is the per-playbook detail call (two queries each); the history query line is 65.9% of `get_history` |
+| `playbooks-4-after-summary.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| measurements after optimisation | The same workload and procedure on the optimised code |
+| `playbooks-4-compare.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| before vs after and history query plan | List 6.2x, filtered list 3.3x and history 1.3x faster, total 1.3x; the history query is 3.3x faster in SQL. The plan goes from `SCAN action_history` to `SEARCH … USING INDEX action_history_playbook` |
+
+### Security Reports
+
+| File | Caption | What it shows |
+|---|---|---|
+| `reports-4-before-summary.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| baseline measurements | Environment, workload (six simulated upstreams with 20 ms latency), the median of 3 runs per phase, function timings, memory and coverage, for the original code |
+| `reports-4-before-cprofile.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| cProfile hotspots | `fetch` makes up 2.13 of the 3.72 s, mostly waiting (`time.sleep`, 1.64 s), and `parse_time` runs 370,050 times |
+| `reports-4-before-line-profile-fetch.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| line_profiler of fetch | 77.8% of `fetch` is waiting for the upstream reply, and 17.5% is JSON parsing |
+| `reports-4-before-line-profile-within-build.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| line_profiler of the period filter and figures | The `parse_time` line is 70.3% of `within`; the activity report sorts all timestamps and all events (lines 103–104) |
+| `reports-4-after-summary.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| measurements after optimisation | The same workload and procedure on the optimised code |
+| `reports-4-compare.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| before vs after | Summaries 2.6x faster (parallel fetches), total 1.8x. The period filter is 1.4x and activity figures 1.6x faster in isolation; single reports gain only 4% because the upstream wait dominates; the unchanged figures stay flat |
 
 ## Text output
 

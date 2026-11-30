@@ -1,0 +1,41 @@
+Karl Khouri | Security Playbook and Response Automation | Requirement 4: Profiling | before measurements
+
+Command:  python karl/services/profiling/run_profile.py playbooks --label before --commit 868d9a6
+Machine:  Windows-11-10.0.26200-SP0, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 logical CPUs
+Memory:   15.7 GiB
+Python:   3.12.10 (C:\Users\user\Desktop\435L\.venv312\Scripts\python.exe)
+Packages: fastapi 0.122.0, starlette 0.50.0, pydantic 2.9.2, httpx 0.28.1, line_profiler 5.1.0, memory-profiler 0.61.0, psutil 7.2.2, coverage 7.18.0, pytest 8.3.4, pytest-cov 7.1.0
+CPU mode: power throttling disabled, priority high (harness process only)
+Code:     commit 868d9a6, exported with git archive into a temporary folder (working tree not touched)
+Database: SQLite file in a fresh temporary folder for every run (same seed, same rows)
+Workload: 400 stored playbooks with 6 steps each (2,400 actions, mixed states, history rows) inserted before timing; then 40 playbook creations with 5 assigned steps, 5 full listings, 10 category-filtered listings, 200 detail reads, 200 history reads, 100 status/assignment updates and 40 added steps.
+          The real FastAPI app runs in-process through Starlette's TestClient: routing, validation, token check, SQLite and JSON.
+          Outbox delivery to other services is switched off, as in the pytest suites. Fixed seed 2026.
+
+Wall-clock time, 3 clean runs without profilers:
+Phase                                     median s     min s     max s
+create (40 POST, 5 steps each)               0.220     0.215     0.236
+list (5 GET, 440 playbooks)                  0.427     0.418     0.434
+filtered list (10 GET)                       0.128     0.113     0.145
+detail (200 GET)                             0.401     0.391     0.442
+history (200 GET)                            0.451     0.448     0.470
+status/assign (100 PUT)                      0.564     0.521     0.706
+add step (40 POST)                           0.251     0.200     0.254
+Total                                        2.484     2.407     2.546
+
+Isolated timings, single thread, best of 7, no HTTP, no profiler:
+SQL history query x100 (4,841 history rows stored)                         16.2 ms
+
+cProfile total (profiled run, includes profiler overhead): 4.525 s
+Memory per phase (separate run, process RSS):
+Phase                                     RSS before MiB   peak MiB  growth MiB
+create (40 POST, 5 steps each)                      68.8       69.2         0.5
+list (5 GET, 440 playbooks)                         69.2       72.1         2.9
+filtered list (10 GET)                              72.0       72.2         0.1
+detail (200 GET)                                    72.2       72.2         0.0
+history (200 GET)                                   72.2       72.2         0.1
+status/assign (100 PUT)                             72.2       72.2         0.0
+add step (40 POST)                                  72.2       72.2         0.0
+
+Coverage: the workload executed 52.7% of karl.playbooks; the test suite passed (details in coverage.txt)
+Files: summary.txt, cprofile.prof, cprofile.txt, line-profile.txt, memory.txt, coverage.txt, query-plans.txt (61 s in all)

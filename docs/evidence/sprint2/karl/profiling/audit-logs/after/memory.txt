@@ -1,0 +1,32 @@
+memory_profiler 0.61.0 (psutil backend). Process RSS sampled every 5 ms during each phase.
+
+Phase                                     RSS before MiB   peak MiB  growth MiB
+create (600 POST)                                   76.9       77.2         0.3
+list (3 GET, 20,500 rows)                           77.2       99.7        22.5
+search (60 GET)                                     84.8       84.8         0.0
+user history (60 GET)                               80.2       80.2         0.0
+detail (300 GET)                                    77.0       77.0         0.0
+
+Line-by-line memory of one list_logs request called directly in this thread (response body 7,672,294 bytes):
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\audit_logs.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   107     77.1 MiB     77.1 MiB           1   @app.get(f"{PREFIX}/logs")
+   108                                         def list_logs(actor=Depends(current_user)):
+   109     77.1 MiB      0.0 MiB           1       require_role(actor, *READERS)
+   110     91.1 MiB      0.0 MiB           2       with db() as conn:
+   111     91.1 MiB     14.1 MiB           1           rows = fetch_rows(conn, "SELECT * FROM audit_logs ORDER BY occurred_at DESC, id DESC")
+   112     98.9 MiB      7.7 MiB           1       return json_response(rows)
+
+
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\services\profiling\workloads.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   257     77.1 MiB     77.1 MiB           1           def list_logs_request():
+   258     86.9 MiB     86.9 MiB           1               result = self.app.list_logs(actor=actor)
+   259     86.9 MiB      0.0 MiB           1               body = result.body if isinstance(result, Response) else json.dumps(jsonable_encoder(result)).encode()
+   260     86.9 MiB      0.0 MiB           1               return len(body)
+
+

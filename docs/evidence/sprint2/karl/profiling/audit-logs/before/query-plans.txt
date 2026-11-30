@@ -1,0 +1,26 @@
+SQLite EXPLAIN QUERY PLAN for each workload search (the SQL search_logs runs)
+
+?action=login_failed
+  SELECT * FROM audit_logs WHERE action=? ORDER BY occurred_at DESC, id DESC
+  -> SCAN audit_logs USING INDEX audit_logs_occurred
+
+?severity=Critical&start_date=2026-09-01&end_date=2026-09-30
+  SELECT * FROM audit_logs WHERE severity=? AND occurred_at>=? AND occurred_at<=? ORDER BY occurred_at DESC, id DESC
+  -> SEARCH audit_logs USING INDEX audit_logs_occurred (occurred_at>? AND occurred_at<?)
+
+?related_service=users&action=user_updated
+  SELECT * FROM audit_logs WHERE action=? AND related_service=? ORDER BY occurred_at DESC, id DESC
+  -> SCAN audit_logs USING INDEX audit_logs_occurred
+
+?actor_user_id=7
+  SELECT * FROM audit_logs WHERE original_actor_user_id=? ORDER BY occurred_at DESC, id DESC
+  -> SEARCH audit_logs USING INDEX audit_logs_actor (original_actor_user_id=?)
+  -> USE TEMP B-TREE FOR ORDER BY
+
+?start_date=2026-10-15
+  SELECT * FROM audit_logs WHERE occurred_at>=? ORDER BY occurred_at DESC, id DESC
+  -> SEARCH audit_logs USING INDEX audit_logs_occurred (occurred_at>?)
+
+?subject_id=123
+  SELECT * FROM audit_logs WHERE subject_id=? ORDER BY occurred_at DESC, id DESC
+  -> SCAN audit_logs USING INDEX audit_logs_occurred

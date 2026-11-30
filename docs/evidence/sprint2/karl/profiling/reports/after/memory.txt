@@ -1,0 +1,41 @@
+memory_profiler 0.61.0 (psutil backend). Process RSS sampled every 5 ms during each phase.
+
+Phase                                     RSS before MiB   peak MiB  growth MiB
+summary (5 GET, 6 sources)                          90.3       96.5         6.2
+summary with period (5 GET)                         93.1       96.6         3.5
+single reports with period (20 GET)                 93.1       95.5         2.4
+
+Line-by-line memory of one summary request called directly in this thread (response body 3,348 bytes):
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   150     92.1 MiB     92.1 MiB           1   @app.get(f"{PREFIX}/reports/summary")
+   151                                         def summary(background_tasks: BackgroundTasks, start_date: str | None = None, end_date: str | None = None, actor=Depends(current_user), authorization: str | None = Header(default=None)):
+   152     92.1 MiB      0.0 MiB           1       require_role(actor, "Security Administrator", "Security Auditor")
+   153     92.1 MiB      0.0 MiB           1       start, end = date_range(start_date, end_date)
+   154     92.1 MiB      0.0 MiB           1       sections, unavailable = {}, []
+   155                                             # The six upstream requests run at the same time, so the summary waits for the slowest source instead of the
+   156                                             # sum of all six. Results are still read in SOURCES order, so the response is unchanged.
+   157     93.3 MiB     -0.1 MiB           2       with ThreadPoolExecutor(max_workers=len(SOURCES)) as pool:
+   158     92.3 MiB      0.1 MiB           7           pending = {source: pool.submit(fetch, source, authorization) for source in SOURCES}
+   159     93.4 MiB      0.0 MiB           7           for source, (_, _, field) in SOURCES.items():
+   160     93.4 MiB      0.0 MiB           6               try:
+   161     93.4 MiB      1.1 MiB           6                   sections[source] = build(source, within(pending[source].result(), field, start, end))
+   162                                                     except HTTPException as exc:
+   163                                                         # A missing source is reported as unavailable (null), never as zero records.
+   164                                                         sections[source] = None
+   165                                                         unavailable.append({"source": source, "status": exc.status_code, "message": exc.detail})
+   166     93.3 MiB      0.0 MiB           1       record_generation(actor, "summary", background_tasks)
+   167     93.3 MiB      0.0 MiB           1       return {"report": "summary", "generated_at": now(), "generated_by": actor["username"], "filters": {"start_date": start_date, "end_date": end_date}, "complete": not unavailable, "unavailable": unavailable, **sections}
+
+
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\services\profiling\workloads.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   500     92.1 MiB     92.1 MiB           1           def summary_request():
+   501     93.3 MiB     93.3 MiB           1               result = self.app.summary(BackgroundTasks(), "2026-09-01", "2026-09-30", actor=actor, authorization=self.auditor["headers"]["Authorization"])
+   502     93.3 MiB      0.0 MiB           1               return len(json.dumps(result))
+
+

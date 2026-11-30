@@ -1,0 +1,57 @@
+{
+  "timing": {
+    "phases": {
+      "create (600 POST)": 2.3459858000278473,
+      "list (3 GET, 20,500 rows)": 1.3839292998891324,
+      "search (60 GET)": 2.8538871998898685,
+      "user history (60 GET)": 1.5011142001021653,
+      "detail (300 GET)": 0.5254528000950813
+    },
+    "runs": {
+      "create (600 POST)": [
+        2.386026300024241,
+        2.3459858000278473,
+        2.3313956998754293
+      ],
+      "list (3 GET, 20,500 rows)": [
+        1.3839292998891324,
+        1.4066470998805016,
+        1.345214599976316
+      ],
+      "search (60 GET)": [
+        2.8538871998898685,
+        2.894795599859208,
+        2.777512799948454
+      ],
+      "user history (60 GET)": [
+        1.5143432000186294,
+        1.498219900066033,
+        1.5011142001021653
+      ],
+      "detail (300 GET)": [
+        0.5213611000217497,
+        0.5298470000270754,
+        0.5254528000950813
+      ]
+    },
+    "total": 8.659547099843621
+  },
+  "cprofile_total": 20.8673451,
+  "memory_growth_mib": {
+    "create (600 POST)": 0.10546875,
+    "list (3 GET, 20,500 rows)": 34.99609375,
+    "search (60 GET)": 0.0,
+    "user history (60 GET)": 0.0,
+    "detail (300 GET)": 0.0
+  },
+  "functions": {
+    "SQL search ?action=login_failed (1,649 rows)": 0.03468200005590916,
+    "SQL search ?severity=Critical&start_date=2026-09-01&end_date=2026-09-30 (198 rows)": 0.010948400013148785,
+    "SQL search ?related_service=users&action=user_updated (164 rows)": 0.03239509998820722,
+    "SQL search ?actor_user_id=7 (979 rows)": 0.0033402000553905964,
+    "SQL search ?start_date=2026-10-15 (3,287 rows)": 0.011092200176790357,
+    "SQL search ?subject_id=123 (36 rows)": 0.032009800197556615
+  },
+  "workload_coverage": 46.6,
+  "suite_exit": 0
+}

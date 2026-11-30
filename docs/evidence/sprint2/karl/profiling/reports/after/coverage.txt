@@ -1,0 +1,23 @@
+coverage.py 7.18.0: service lines executed by the profiling workload
+Name              Stmts   Miss  Cover   Missing
+-----------------------------------------------
+karl\reports.py     122     54    56%   2-32, 37-56, 61, 64-65, 67, 69, 72-73, 76, 80, 88, 94, 98, 111, 115, 135, 143, 150-151, 162-165, 170-171, 173-178
+-----------------------------------------------
+TOTAL               122     54    56%
+
+pytest-cov 7.1.0: the service's test suite (python -m pytest tests --cov=karl.reports --cov-report=term-missing)
+........................................................................ [ 84%]
+.............                                                            [100%]
+============================== warnings summary ===============================
+..\..\..\..\.venv312\Lib\site-packages\starlette\testclient.py:45
+  C:\Users\user\Desktop\435L\.venv312\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+Name                                                                                 Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------------------------------------------------
+C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py     122      5    96%   49-53
+------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                  122      5    96%
+85 passed, 1 warning in 5.33s

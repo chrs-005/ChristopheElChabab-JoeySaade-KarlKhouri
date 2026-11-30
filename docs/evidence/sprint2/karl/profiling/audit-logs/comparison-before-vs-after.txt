@@ -1,0 +1,32 @@
+Karl Khouri | Security Audit Logging | Requirement 4: Profiling | before vs after
+
+Median wall-clock time of 3 clean runs per phase (same workload, same seed, no profiler attached):
+
+Phase                                     before s   after s   change  speed-up
+create (600 POST)                            2.346     2.398      +2%      1.0x
+list (3 GET, 20,500 rows)                    1.384     0.396     -71%      3.5x
+search (60 GET)                              2.854     0.755     -74%      3.8x
+user history (60 GET)                        1.501     0.501     -67%      3.0x
+detail (300 GET)                             0.525     0.547      +4%      1.0x
+Total                                        8.660     4.588     -47%      1.9x
+
+Isolated timings, single thread, best of 7 (no HTTP, no profiler):
+
+Measured part                                                                       before ms   after ms   change  speed-up
+SQL search ?action=login_failed (1,649 rows)                                             34.7        5.7     -83%      6.1x
+SQL search ?severity=Critical&start_date=2026-09-01&end_date=2026-09-30 (198 rows)       10.9       12.1     +10%      0.9x
+SQL search ?related_service=users&action=user_updated (164 rows)                         32.4        4.2     -87%      7.8x
+SQL search ?actor_user_id=7 (979 rows)                                                    3.3        3.4      +1%      1.0x
+SQL search ?start_date=2026-10-15 (3,287 rows)                                           11.1       11.7      +5%      0.9x
+SQL search ?subject_id=123 (36 rows)                                                     32.0        0.1    -100%    331.7x
+
+Phase memory growth (RSS)                 before MiB   after MiB
+create (600 POST)                                0.1         0.3
+list (3 GET, 20,500 rows)                       35.0        22.5
+search (60 GET)                                  0.0         0.0
+user history (60 GET)                            0.0         0.0
+detail (300 GET)                                 0.0         0.0
+
+cProfile total: 20.867 s -> 6.460 s
+Workload coverage of karl.audit_logs: 46.6% -> 47.5%
+Test suite: passed -> passed

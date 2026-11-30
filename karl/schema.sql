@@ -11,6 +11,11 @@ CREATE TABLE IF NOT EXISTS audit_logs (
  source TEXT NOT NULL CHECK(source IN ('service','user','audit'))
 );
 CREATE INDEX IF NOT EXISTS audit_logs_actor ON audit_logs(original_actor_user_id);
+-- Indexes for the search filters (requirement 4 profiling). Each ends in occurred_at, and SQLite adds the rowid (id),
+-- so matching rows come back already in ORDER BY occurred_at DESC, id DESC order without a sort.
+CREATE INDEX IF NOT EXISTS audit_logs_action ON audit_logs(action, occurred_at);
+CREATE INDEX IF NOT EXISTS audit_logs_service ON audit_logs(related_service, occurred_at);
+CREATE INDEX IF NOT EXISTS audit_logs_subject ON audit_logs(subject_id, occurred_at);
 CREATE INDEX IF NOT EXISTS audit_logs_occurred ON audit_logs(occurred_at);
 -- Only the FK's ON DELETE SET NULL may touch a stored entry; content is otherwise immutable.
 CREATE TRIGGER IF NOT EXISTS audit_logs_immutable BEFORE UPDATE ON audit_logs
@@ -39,3 +44,5 @@ CREATE TABLE IF NOT EXISTS action_history (
  from_status TEXT, to_status TEXT NOT NULL, changed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
  changed_by_label TEXT NOT NULL, changed_at TEXT NOT NULL, note TEXT
 );
+-- Playbook history is read by original_playbook_id; without this index every read scanned the whole table.
+CREATE INDEX IF NOT EXISTS action_history_playbook ON action_history(original_playbook_id);

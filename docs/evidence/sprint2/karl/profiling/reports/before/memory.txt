@@ -1,0 +1,37 @@
+memory_profiler 0.61.0 (psutil backend). Process RSS sampled every 5 ms during each phase.
+
+Phase                                     RSS before MiB   peak MiB  growth MiB
+summary (5 GET, 6 sources)                          84.4       90.8         6.4
+summary with period (5 GET)                         87.4       90.8         3.4
+single reports with period (20 GET)                 87.1       90.5         3.4
+
+Line-by-line memory of one summary request called directly in this thread (response body 3,348 bytes):
+Filename: C:\Users\user\AppData\Local\Temp\karl-profile-code-o4_0v26p\karl\reports.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   123     87.1 MiB     87.1 MiB           1   @app.get(f"{PREFIX}/reports/summary")
+   124                                         def summary(background_tasks: BackgroundTasks, start_date: str | None = None, end_date: str | None = None, actor=Depends(current_user), authorization: str | None = Header(default=None)):
+   125     87.1 MiB      0.0 MiB           1       require_role(actor, "Security Administrator", "Security Auditor")
+   126     87.1 MiB      0.0 MiB           1       start, end = date_range(start_date, end_date)
+   127     87.1 MiB      0.0 MiB           1       sections, unavailable = {}, []
+   128     87.2 MiB      0.0 MiB           7       for source, (_, _, field) in SOURCES.items():
+   129     87.1 MiB      0.0 MiB           6           try:
+   130     87.2 MiB      0.0 MiB           6               sections[source] = build(source, within(fetch(source, authorization), field, start, end))
+   131                                                 except HTTPException as exc:
+   132                                                     # A missing source is reported as unavailable (null), never as zero records.
+   133                                                     sections[source] = None
+   134                                                     unavailable.append({"source": source, "status": exc.status_code, "message": exc.detail})
+   135     87.2 MiB      0.0 MiB           1       record_generation(actor, "summary", background_tasks)
+   136     87.2 MiB      0.0 MiB           1       return {"report": "summary", "generated_at": now(), "generated_by": actor["username"], "filters": {"start_date": start_date, "end_date": end_date}, "complete": not unavailable, "unavailable": unavailable, **sections}
+
+
+Filename: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\services\profiling\workloads.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   500     87.1 MiB     87.1 MiB           1           def summary_request():
+   501     87.2 MiB     87.2 MiB           1               result = self.app.summary(BackgroundTasks(), "2026-09-01", "2026-09-30", actor=actor, authorization=self.auditor["headers"]["Authorization"])
+   502     87.2 MiB      0.0 MiB           1               return len(json.dumps(result))
+
+

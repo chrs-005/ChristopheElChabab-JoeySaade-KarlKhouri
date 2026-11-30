@@ -1,0 +1,40 @@
+{
+  "timing": {
+    "phases": {
+      "summary (5 GET, 6 sources)": 0.9472733999136835,
+      "summary with period (5 GET)": 0.9434444999787956,
+      "single reports with period (20 GET)": 0.7630342000629753
+    },
+    "runs": {
+      "summary (5 GET, 6 sources)": [
+        0.9436830000486225,
+        0.9502985998988152,
+        0.9472733999136835
+      ],
+      "summary with period (5 GET)": [
+        0.9466038998216391,
+        0.9434444999787956,
+        0.9368515000678599
+      ],
+      "single reports with period (20 GET)": [
+        0.7910972000099719,
+        0.7601893001701683,
+        0.7630342000629753
+      ]
+    },
+    "total": 2.653932400047779
+  },
+  "cprofile_total": 3.717790199999997,
+  "memory_growth_mib": {
+    "summary (5 GET, 6 sources)": 6.3828125,
+    "summary with period (5 GET)": 3.36328125,
+    "single reports with period (20 GET)": 3.43359375
+  },
+  "functions": {
+    "within(): period filter, all 6 sources (42,000 records)": 0.013888899935409427,
+    "build(): activity figures (20,000 events)": 0.016586599871516228,
+    "build(): other 5 sources (22,000 records)": 0.0058951000683009624
+  },
+  "workload_coverage": 57.3,
+  "suite_exit": 0
+}

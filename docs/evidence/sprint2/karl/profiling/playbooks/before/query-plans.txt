@@ -1,0 +1,4 @@
+SQLite EXPLAIN QUERY PLAN for the history query get_history runs
+
+SELECT * FROM action_history WHERE original_playbook_id=? ORDER BY id
+  -> SCAN action_history

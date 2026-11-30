@@ -1,14 +1,18 @@
 """Security Reports: aggregates other services' APIs with the caller's token, never their tables."""
+import heapq
 import os
+import threading
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
+from datetime import datetime, time as day_time, timezone
 
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 
 from joey.common import api_error_handler, current_user, db, error, now, queue_audit, require_role, token_secret
 
-from .common import PREFIX, date_range, init_db, parse_time
+from .common import PREFIX, date_range, init_db
 
 # Each source is the full list URL of an upstream API. Change the environment value when an owner changes ports or prefix.
 SOURCES = {
@@ -35,13 +39,17 @@ api_error_handler(app)
 
 
 _client = None
+_client_lock = threading.Lock()
 
 
 def http_get(url, headers):
     # One reused client: building a new one per call costs about a second on Windows and starved concurrent requests.
+    # httpx.Client is thread-safe; the lock only stops the summary's parallel fetches from creating it twice.
     global _client
     if _client is None:
-        _client = httpx.Client(timeout=float(os.getenv("REPORT_UPSTREAM_TIMEOUT", "5")))
+        with _client_lock:
+            if _client is None:
+                _client = httpx.Client(timeout=float(os.getenv("REPORT_UPSTREAM_TIMEOUT", "5")))
     return _client.get(url, headers=headers)
 
 
@@ -69,14 +77,31 @@ def fetch(source, authorization):
     return records
 
 
+def record_time(value):
+    """A record's timestamp as an aware datetime, or None when it is unreadable. Same rules as common.parse_time.
+
+    parse_time is written for request parameters: it raises HTTPException (422) on bad input and normalises to UTC.
+    Called once per upstream record, that cost 71% of within(). Aware datetimes compare correctly in any offset, so
+    no conversion is needed, and an unreadable value returns None without building an exception.
+    """
+    if not isinstance(value, str):
+        value = str(value)
+    try:
+        parsed = datetime.fromisoformat(value)  # Python 3.11+ also accepts the trailing "Z" that parse_time replaces
+    except ValueError:
+        return None
+    if len(value) == 10:
+        parsed = datetime.combine(parsed.date(), day_time.min)
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
 def within(records, field, start, end):
     if not start and not end:
         return records
     kept = []
     for record in records:
-        try:
-            stamp = parse_time(str(record.get(field)), field)
-        except HTTPException:
+        stamp = record_time(record.get(field))
+        if stamp is None:
             continue  # Records without a readable timestamp cannot be placed in a requested period.
         if (not start or stamp >= start) and (not end or stamp <= end):
             kept.append(record)
@@ -100,9 +125,11 @@ def build(source, records):
         return {"total": total, "by_severity": group(records, "severity"), "by_status": group(records, "status"), "open": sum(r.get("status") not in CLOSED_VULNERABILITY for r in records), "average_cvss": round(sum(scores) / len(scores), 2) if scores else None}
     if source == "incidents":
         return {"total": total, "by_status": group(records, "status"), "by_severity": group(records, "severity"), "open": sum(r.get("status") not in CLOSED_INCIDENT for r in records), "unassigned": sum(r.get("assigned_to") is None for r in records)}
-    stamps = sorted(str(r["occurred_at"]) for r in records if r.get("occurred_at"))
-    recent = sorted((r for r in records if r.get("occurred_at")), key=lambda r: str(r["occurred_at"]), reverse=True)[:5]
-    return {"total_events": total, "by_action": group(records, "action"), "by_severity": group(records, "severity"), "by_service": group(records, "related_service"), "failed_logins": sum(r.get("action") == "login_failed" for r in records), "unauthorized_access": sum(r.get("action") == "unauthorized_access" for r in records), "top_actors": dict(Counter(str(r.get("actor_label") or "Unknown") for r in records).most_common(10)), "first_event_at": stamps[0] if stamps else None, "last_event_at": stamps[-1] if stamps else None, "recent_events": [{k: r.get(k) for k in ("occurred_at", "action", "actor_label", "related_service", "severity")} for r in recent]}
+    # min/max and nlargest give the same first, last and five most recent events as two full sorts, in one pass each.
+    dated = [r for r in records if r.get("occurred_at")]
+    stamps = [str(r["occurred_at"]) for r in dated]
+    recent = heapq.nlargest(5, dated, key=lambda r: str(r["occurred_at"]))
+    return {"total_events": total, "by_action": group(records, "action"), "by_severity": group(records, "severity"), "by_service": group(records, "related_service"), "failed_logins": sum(r.get("action") == "login_failed" for r in records), "unauthorized_access": sum(r.get("action") == "unauthorized_access" for r in records), "top_actors": dict(Counter(str(r.get("actor_label") or "Unknown") for r in records).most_common(10)), "first_event_at": min(stamps) if stamps else None, "last_event_at": max(stamps) if stamps else None, "recent_events": [{k: r.get(k) for k in ("occurred_at", "action", "actor_label", "related_service", "severity")} for r in recent]}
 
 
 def report(source, actor, authorization, start_date, end_date, background_tasks):
@@ -125,13 +152,17 @@ def summary(background_tasks: BackgroundTasks, start_date: str | None = None, en
     require_role(actor, "Security Administrator", "Security Auditor")
     start, end = date_range(start_date, end_date)
     sections, unavailable = {}, []
-    for source, (_, _, field) in SOURCES.items():
-        try:
-            sections[source] = build(source, within(fetch(source, authorization), field, start, end))
-        except HTTPException as exc:
-            # A missing source is reported as unavailable (null), never as zero records.
-            sections[source] = None
-            unavailable.append({"source": source, "status": exc.status_code, "message": exc.detail})
+    # The six upstream requests run at the same time, so the summary waits for the slowest source instead of the
+    # sum of all six. Results are still read in SOURCES order, so the response is unchanged.
+    with ThreadPoolExecutor(max_workers=len(SOURCES)) as pool:
+        pending = {source: pool.submit(fetch, source, authorization) for source in SOURCES}
+        for source, (_, _, field) in SOURCES.items():
+            try:
+                sections[source] = build(source, within(pending[source].result(), field, start, end))
+            except HTTPException as exc:
+                # A missing source is reported as unavailable (null), never as zero records.
+                sections[source] = None
+                unavailable.append({"source": source, "status": exc.status_code, "message": exc.detail})
     record_generation(actor, "summary", background_tasks)
     return {"report": "summary", "generated_at": now(), "generated_by": actor["username"], "filters": {"start_date": start_date, "end_date": end_date}, "complete": not unavailable, "unavailable": unavailable, **sections}
 

@@ -1,0 +1,109 @@
+cProfile of the full workload (400 stored playbooks with 6 steps each (2,400 actions, mixed states, history rows) inserted before timing; then 40 playbook creations with 5 assigned steps, 5 full listings, 10 category-filtered listings, 200 detail reads, 200 history reads, 100 status/assignment updates and 40 added steps).
+Setup and seeding are not profiled.
+
+=== Service code (karl/*.py), sorted by cumulative time ===
+         2291652 function calls (2223148 primitive calls) in 2.502 seconds
+
+   Ordered by: cumulative time
+   List reduced from 640 to 17 due to restriction <'[\\\\/]karl[\\\\/](?!services)'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      100    0.002    0.000    0.302    0.003 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:187(update_action_status)
+      710    0.052    0.000    0.158    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\common.py:85(fetch_rows)
+       40    0.001    0.000    0.130    0.003 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:108(create_playbook)
+       40    0.001    0.000    0.124    0.003 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:167(add_action)
+      200    0.001    0.000    0.109    0.001 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:149(get_playbook)
+      200    0.001    0.000    0.105    0.001 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:157(get_history)
+       15    0.005    0.000    0.086    0.006 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:133(list_playbooks)
+      240    0.001    0.000    0.063    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:96(playbook_detail)
+      240    0.001    0.000    0.042    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:76(insert_step)
+      415    0.002    0.000    0.039    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\common.py:98(json_response)
+     2929    0.003    0.000    0.009    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:89(with_execution)
+      260    0.001    0.000    0.006    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:71(notify_assignee)
+      180    0.001    0.000    0.006    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:103(deliver_later)
+      260    0.000    0.000    0.004    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:63(check_assignee)
+    20218    0.002    0.000    0.002    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:91(<genexpr>)
+     3628    0.000    0.000    0.000    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:92(<genexpr>)
+       20    0.000    0.000    0.000    0.000 C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\playbooks.py:137(<genexpr>)
+
+
+
+=== All functions, top 30 by internal time (tottime) ===
+         2291652 function calls (2223148 primitive calls) in 2.502 seconds
+
+   Ordered by: internal time
+   List reduced from 640 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4120    0.317    0.000    0.317    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+     1190    0.317    0.000    0.317    0.000 {method 'commit' of 'sqlite3.Connection' objects}
+     1190    0.294    0.000    0.308    0.000 {built-in method _sqlite3.connect}
+      710    0.105    0.000    0.105    0.000 {method 'execute' of 'sqlite3.Cursor' objects}
+    11607    0.064    0.000    0.064    0.000 {built-in method _overlapped.GetQueuedCompletionStatus}
+2560/2497    0.053    0.000    0.052    0.000 {method 'send' of '_socket.socket' objects}
+      710    0.052    0.000    0.158    0.000 common.py:85(fetch_rows)
+     1190    0.041    0.000    0.041    0.000 {method 'close' of 'sqlite3.Connection' objects}
+     9047    0.040    0.000    2.418    0.000 base_events.py:1922(_run_once)
+     1415    0.036    0.000    0.036    0.000 encoder.py:205(iterencode)
+280871/279681    0.034    0.000    0.045    0.000 {built-in method builtins.isinstance}
+     9047    0.032    0.000    0.134    0.000 windows_events.py:761(_poll)
+12134/309    0.025    0.000    0.001    0.000 {method 'acquire' of '_thread.lock' objects}
+14350/12980    0.022    0.000    1.967    0.000 {method 'run' of '_contextvars.Context' objects}
+     5480    0.015    0.000    0.100    0.000 _asyncio.py:2722(run_sync_in_worker_thread)
+2975/2380    0.014    0.000    0.209    0.000 utils.py:565(solve_dependencies)
+     2560    0.014    0.000    0.014    0.000 {method 'WSARecv' of '_overlapped.Overlapped' objects}
+      595    0.014    0.000    2.263    0.004 testclient.py:217(handle_request)
+ 8820/180    0.013    0.000    0.032    0.000 encoders.py:110(jsonable_encoder)
+    11610    0.013    0.000    0.023    0.000 base_events.py:818(_call_soon)
+     1190    0.012    0.000    0.067    0.000 _urlparse.py:213(urlparse)
+    28315    0.011    0.000    0.022    0.000 typing.py:1492(__subclasscheck__)
+40915/13195    0.011    0.000    0.030    0.000 {built-in method builtins.issubclass}
+    30317    0.010    0.000    0.010    0.000 {built-in method builtins.getattr}
+     4525    0.010    0.000    0.017    0.000 _asyncio.py:428(__enter__)
+     4760    0.010    0.000    0.124    0.000 utils.py:747(request_params_to_args)
+    58615    0.009    0.000    0.009    0.000 {method 'decode' of 'bytes' objects}
+     4525    0.009    0.000    0.017    0.000 _asyncio.py:461(__exit__)
+     2380    0.008    0.000    0.025    0.000 _base.py:428(result)
+9540/4620    0.008    0.000    0.062    0.000 shared.py:83(field_annotation_is_sequence)
+
+
+
+=== All functions, top 30 by cumulative time ===
+         2291652 function calls (2223148 primitive calls) in 2.502 seconds
+
+   Ordered by: cumulative time
+   List reduced from 640 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     9047    0.040    0.000    2.418    0.000 base_events.py:1922(_run_once)
+      595    0.001    0.000    2.339    0.004 _client.py:964(_send_handling_redirects)
+      595    0.007    0.000    2.336    0.004 _client.py:1001(_send_single_request)
+      595    0.014    0.000    2.263    0.004 testclient.py:217(handle_request)
+14350/12980    0.022    0.000    1.967    0.000 {method 'run' of '_contextvars.Context' objects}
+      415    0.001    0.000    1.263    0.003 testclient.py:461(get)
+      415    0.000    0.000    1.263    0.003 _client.py:1036(get)
+12171/11576    0.007    0.000    0.693    0.000 {built-in method builtins.next}
+        1    0.000    0.000    0.685    0.685 workloads.py:346(update)
+      100    0.000    0.000    0.685    0.007 testclient.py:561(put)
+      100    0.000    0.000    0.685    0.007 _client.py:1160(put)
+     2380    0.005    0.000    0.684    0.000 common.py:43(db)
+    11610    0.008    0.000    0.679    0.000 events.py:86(_run)
+        1    0.001    0.001    0.573    0.573 workloads.py:342(history)
+        1    0.000    0.000    0.562    0.562 workloads.py:338(detail)
+      595    0.004    0.000    0.438    0.001 common.py:147(current_user)
+     5300    0.005    0.000    0.428    0.000 _tasks.py:322(_run_coro)
+     5300    0.006    0.000    0.413    0.000 from_thread.py:242(_call_func)
+     4705    0.002    0.000    0.380    0.000 applications.py:1131(__call__)
+     4705    0.002    0.000    0.378    0.000 applications.py:103(__call__)
+     4705    0.002    0.000    0.377    0.000 errors.py:149(__call__)
+     4705    0.003    0.000    0.375    0.000 exceptions.py:47(__call__)
+9410/4705    0.003    0.000    0.371    0.000 _exception_handler.py:31(wrapped_app)
+     4705    0.003    0.000    0.369    0.000 asyncexitstack.py:15(__call__)
+     5490    0.004    0.000    0.368    0.000 contextlib.py:141(__exit__)
+     4705    0.002    0.000    0.366    0.000 routing.py:712(__call__)
+     4705    0.004    0.000    0.364    0.000 routing.py:718(app)
+     1190    0.002    0.000    0.363    0.000 from_thread.py:459(start_task_soon)
+     1190    0.006    0.000    0.357    0.000 from_thread.py:291(_spawn_task_from_thread)
+     4705    0.002    0.000    0.349    0.000 routing.py:281(handle)
+
+

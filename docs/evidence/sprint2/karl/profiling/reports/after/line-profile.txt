@@ -1,0 +1,122 @@
+line_profiler 5.1.0 over the full workload; functions: summary, report, fetch, within, build, group
+Timer unit: 0.001 s
+
+Total time: 1.40417 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py
+Function: summary at line 150
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   150                                           @app.get(f"{PREFIX}/reports/summary")
+   151                                           def summary(background_tasks: BackgroundTasks, start_date: str | None = None, end_date: str | None = None, actor=Depends(current_user), authorization: str | None = Header(default=None)):
+   152        10          0.0      0.0      0.0      require_role(actor, "Security Administrator", "Security Auditor")
+   153        10          0.1      0.0      0.0      start, end = date_range(start_date, end_date)
+   154        10          0.0      0.0      0.0      sections, unavailable = {}, []
+   155                                               # The six upstream requests run at the same time, so the summary waits for the slowest source instead of the
+   156                                               # sum of all six. Results are still read in SOURCES order, so the response is unchanged.
+   157        20          5.2      0.3      0.4      with ThreadPoolExecutor(max_workers=len(SOURCES)) as pool:
+   158        10         26.3      2.6      1.9          pending = {source: pool.submit(fetch, source, authorization) for source in SOURCES}
+   159        70          0.0      0.0      0.0          for source, (_, _, field) in SOURCES.items():
+   160        60          0.0      0.0      0.0              try:
+   161        60       1334.6     22.2     95.0                  sections[source] = build(source, within(pending[source].result(), field, start, end))
+   162                                                       except HTTPException as exc:
+   163                                                           # A missing source is reported as unavailable (null), never as zero records.
+   164                                                           sections[source] = None
+   165                                                           unavailable.append({"source": source, "status": exc.status_code, "message": exc.detail})
+   166        10         37.8      3.8      2.7      record_generation(actor, "summary", background_tasks)
+   167        10          0.1      0.0      0.0      return {"report": "summary", "generated_at": now(), "generated_by": actor["username"], "filters": {"start_date": start_date, "end_date": end_date}, "complete": not unavailable, "unavailable": unavailable, **sections}
+
+Total time: 1.0257 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py
+Function: report at line 135
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   135                                           def report(source, actor, authorization, start_date, end_date, background_tasks):
+   136        20          0.0      0.0      0.0      require_role(actor, "Security Administrator", "Security Auditor")
+   137        20          0.2      0.0      0.0      start, end = date_range(start_date, end_date)
+   138        20        840.4     42.0     81.9      records = within(fetch(source, authorization), SOURCES[source][2], start, end)
+   139        20         83.4      4.2      8.1      record_generation(actor, source, background_tasks)
+   140        20        101.6      5.1      9.9      return {"report": source, "generated_at": now(), "generated_by": actor["username"], "filters": {"start_date": start_date, "end_date": end_date}, **build(source, records)}
+
+Total time: 2.85595 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py
+Function: fetch at line 56
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    56                                           def fetch(source, authorization):
+    57                                               """Return the upstream record list, or raise an error naming the failed source. No default data is substituted."""
+    58        80          0.1      0.0      0.0      variable, default, _ = SOURCES[source]
+    59        80          0.8      0.0      0.0      url = os.getenv(variable, default)
+    60        80          0.0      0.0      0.0      if not url:
+    61                                                   error(503, f"{source} source is not configured ({variable})")
+    62        80          0.0      0.0      0.0      try:
+    63        80       2418.5     30.2     84.7          response = http_get(url, {"Authorization": authorization})
+    64                                               except httpx.HTTPError as exc:
+    65                                                   error(503, f"{source} service is unavailable ({type(exc).__name__})")
+    66        80          0.1      0.0      0.0      if response.status_code in (401, 403):
+    67                                                   error(response.status_code, f"{source} service denied access to this report")
+    68        80          0.0      0.0      0.0      if response.status_code != 200:
+    69                                                   error(502, f"{source} service returned HTTP {response.status_code}")
+    70        80          0.0      0.0      0.0      try:
+    71        80        343.8      4.3     12.0          body = response.json()
+    72                                               except ValueError:
+    73                                                   error(502, f"{source} service returned invalid JSON")
+    74        80          0.1      0.0      0.0      records = body.get("items", body.get("data")) if isinstance(body, dict) else body
+    75        80         92.4      1.2      3.2      if not isinstance(records, list) or not all(isinstance(x, dict) for x in records):
+    76                                                   error(502, f"{source} service returned an unexpected format")
+    77        80          0.1      0.0      0.0      return records
+
+Total time: 0.652596 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py
+Function: within at line 98
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    98                                           def within(records, field, start, end):
+    99        80          0.0      0.0      0.0      if not start and not end:
+   100        30          0.0      0.0      0.0          return records
+   101        50          0.0      0.0      0.0      kept = []
+   102    370050         53.4      0.0      8.2      for record in records:
+   103    370000        457.0      0.0     70.0          stamp = record_time(record.get(field))
+   104    370000         51.0      0.0      7.8          if stamp is None:
+   105       486          0.1      0.0      0.0              continue  # Records without a readable timestamp cannot be placed in a requested period.
+   106    369514         65.1      0.0     10.0          if (not start or stamp >= start) and (not end or stamp <= end):
+   107    124230         25.9      0.0      4.0              kept.append(record)
+   108        50          0.0      0.0      0.0      return kept
+
+Total time: 0.590994 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py
+Function: build at line 115
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   115                                           def build(source, records):
+   116        80          0.1      0.0      0.0      total = len(records)
+   117        80          0.0      0.0      0.0      if source == "users":
+   118        10         12.8      1.3      2.2          return {"total": total, "by_role": group(records, "role"), "by_status": group(records, "status"), "by_department": group(records, "department")}
+   119        70          0.0      0.0      0.0      if source == "assets":
+   120        14         79.0      5.6     13.4          return {"total": total, "by_type": group(records, "type"), "by_criticality": group(records, "criticality"), "by_status": group(records, "status"), "by_department": group(records, "department"), "active_high_or_critical": sum(r.get("status") == "Active" and r.get("criticality") in ("High", "Critical") for r in records)}
+   121        56          0.0      0.0      0.0      if source == "threats":
+   122        14         25.1      1.8      4.2          return {"total": total, "by_type": group(records, "type"), "by_severity": group(records, "severity")}
+   123        42          0.0      0.0      0.0      if source == "vulnerabilities":
+   124        14          4.1      0.3      0.7          scores = [r["cvss_score"] for r in records if isinstance(r.get("cvss_score"), (int, float))]
+   125        14         34.5      2.5      5.8          return {"total": total, "by_severity": group(records, "severity"), "by_status": group(records, "status"), "open": sum(r.get("status") not in CLOSED_VULNERABILITY for r in records), "average_cvss": round(sum(scores) / len(scores), 2) if scores else None}
+   126        28          0.0      0.0      0.0      if source == "incidents":
+   127        14         40.4      2.9      6.8          return {"total": total, "by_status": group(records, "status"), "by_severity": group(records, "severity"), "open": sum(r.get("status") not in CLOSED_INCIDENT for r in records), "unassigned": sum(r.get("assigned_to") is None for r in records)}
+   128                                               # min/max and nlargest give the same first, last and five most recent events as two full sorts, in one pass each.
+   129        14         12.0      0.9      2.0      dated = [r for r in records if r.get("occurred_at")]
+   130        14          7.1      0.5      1.2      stamps = [str(r["occurred_at"]) for r in dated]
+   131        14        104.6      7.5     17.7      recent = heapq.nlargest(5, dated, key=lambda r: str(r["occurred_at"]))
+   132        14        271.1     19.4     45.9      return {"total_events": total, "by_action": group(records, "action"), "by_severity": group(records, "severity"), "by_service": group(records, "related_service"), "failed_logins": sum(r.get("action") == "login_failed" for r in records), "unauthorized_access": sum(r.get("action") == "unauthorized_access" for r in records), "top_actors": dict(Counter(str(r.get("actor_label") or "Unknown") for r in records).most_common(10)), "first_event_at": min(stamps) if stamps else None, "last_event_at": max(stamps) if stamps else None, "recent_events": [{k: r.get(k) for k in ("occurred_at", "action", "actor_label", "related_service", "severity")} for r in recent]}
+
+Total time: 0.280295 s
+File: C:\Users\user\Desktop\435L\ChristopheElChabab-JoeySaade-KarlKhouri\karl\reports.py
+Function: group at line 111
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   111                                           def group(records, field):
+   112       212        280.3      1.3    100.0      return dict(sorted(Counter(str(r.get(field) or "Unspecified") for r in records).items()))
+

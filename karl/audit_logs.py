@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from joey.common import api_error_handler, current_user, db, error, require_role, row_dict, token_secret
 
-from .common import PREFIX, audit_secret, date_range, init_db, parse_time, stored_time
+from .common import PREFIX, audit_secret, date_range, fetch_rows, init_db, json_response, parse_time, stored_time
 
 LOG_SEVERITIES = ("Information", "Warning", "Error", "Critical")
 # Full listing and other users' histories stay with administrators and auditors. The handout also lets analysts
@@ -108,7 +108,8 @@ def create_log(data: LogCreate, response: Response, actor=Depends(principal)):
 def list_logs(actor=Depends(current_user)):
     require_role(actor, *READERS)
     with db() as conn:
-        return [row_dict(x) for x in conn.execute("SELECT * FROM audit_logs ORDER BY occurred_at DESC, id DESC")]
+        rows = fetch_rows(conn, "SELECT * FROM audit_logs ORDER BY occurred_at DESC, id DESC")
+    return json_response(rows)
 
 
 @app.get(f"{PREFIX}/logs/search")
@@ -128,15 +129,16 @@ def search_logs(actor_user_id: int | None = None, action: str | None = None, sev
         clauses.append("occurred_at<=?"); args.append(stored_time(end))
     query = "SELECT * FROM audit_logs" + (" WHERE " + " AND ".join(clauses) if clauses else "")
     with db() as conn:
-        return [row_dict(x) for x in conn.execute(query + " ORDER BY occurred_at DESC, id DESC", args)]
+        rows = fetch_rows(conn, query + " ORDER BY occurred_at DESC, id DESC", args)
+    return json_response(rows)
 
 
 @app.get(f"{PREFIX}/logs/user/{{user_id}}")
 def logs_for_user(user_id: int, actor=Depends(current_user)):
     require_role(actor, *READERS)  # no self-access exception: a user's history is Administrator/Auditor-only
     with db() as conn:
-        rows = conn.execute("SELECT * FROM audit_logs WHERE original_actor_user_id=? ORDER BY occurred_at DESC, id DESC", (user_id,)).fetchall()
-    return [row_dict(x) for x in rows]  # empty list when the user has no available logs
+        rows = fetch_rows(conn, "SELECT * FROM audit_logs WHERE original_actor_user_id=? ORDER BY occurred_at DESC, id DESC", (user_id,))
+    return json_response(rows)  # empty list when the user has no available logs
 
 
 @app.get(f"{PREFIX}/logs/{{id}}")
