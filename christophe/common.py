@@ -1,10 +1,14 @@
 import json
+import logging
+import sqlite3
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, field_validator
 from starlette.background import BackgroundTask
@@ -66,18 +70,41 @@ async def lifespan(_: FastAPI):
 
 def application(title):
     responses = {code: {'model': ErrorResponse, 'description': message} for code, message in {
+        400: 'Invalid request fields, values, or references',
         401: 'Missing, invalid, or expired credentials; unavailable account',
         403: 'Role or record ownership does not permit this operation',
         404: 'Requested resource does not exist',
         409: 'Duplicate resource or invalid lifecycle transition',
-        422: 'Invalid request fields, values, or references',
+        500: 'Unexpected server error',
+        503: 'Required dependency temporarily unavailable',
     }.items()}
     app = FastAPI(title=f'Christophe ElChabab — {title}', lifespan=lifespan, responses=responses)
     api_error_handler(app)
+    previous_http_handler = app.exception_handlers[HTTPException]
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request, exc):
+        if exc.status_code == 422:
+            return JSONResponse(status_code=400, content={'status': 'error', 'message': str(exc.detail)})
+        return await previous_http_handler(request, exc)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(request, exc):
+        errors = [{'field': '.'.join(map(str, item['loc'])), 'message': item['msg']} for item in exc.errors()]
+        return JSONResponse(status_code=400, content={'status': 'error', 'message': 'Invalid request', 'errors': errors})
 
     @app.middleware('http')
     async def deliver_denied_audit(request, call_next):
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except sqlite3.OperationalError as exc:
+            unavailable = any(word in str(exc).lower() for word in ('unable to open', 'locked', 'busy', 'disk i/o', 'readonly'))
+            logging.getLogger(__name__).exception('Database request failed')
+            return JSONResponse(status_code=503 if unavailable else 500, content={
+                'status': 'error', 'message': 'Database temporarily unavailable' if unavailable else 'Internal server error'})
+        except Exception:
+            logging.getLogger(__name__).exception('Unexpected request failure')
+            return JSONResponse(status_code=500, content={'status': 'error', 'message': 'Internal server error'})
         if response.status_code == 403:
             response.background = BackgroundTask(deliver_pending)
         return response
