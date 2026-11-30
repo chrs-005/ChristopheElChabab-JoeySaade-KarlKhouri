@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS incidents (
  status TEXT NOT NULL DEFAULT 'Open' CHECK(status IN ('Open','Under Investigation','Mitigated','Resolved','Closed')),
  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, resolution_date TEXT
 );
+CREATE INDEX IF NOT EXISTS vulnerabilities_cve ON vulnerabilities(cve_id, id);
 CREATE TABLE IF NOT EXISTS investigation_notes (
  id INTEGER PRIMARY KEY, incident_id INTEGER NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
  analyst_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,

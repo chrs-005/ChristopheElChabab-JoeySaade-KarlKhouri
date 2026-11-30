@@ -42,3 +42,10 @@ def test_crud_lifecycle_and_report_contract(client, people, payload):
 
 def test_missing_authentication(client):
     assert client.get(PREFIX + '/vulnerabilities').status_code == 401
+
+def test_cve_query_uses_new_index(client, people, payload):
+    from joey.common import db
+    create(client, people, payload, 'vulnerabilities')
+    with db() as conn:
+        plans = conn.execute('EXPLAIN QUERY PLAN SELECT * FROM vulnerabilities WHERE cve_id=? ORDER BY id', (payload['cve_id'],)).fetchall()
+    assert any('vulnerabilities_cve' in row[3] for row in plans)
