@@ -2,9 +2,9 @@ import pytest
 from christophe.common import PREFIX
 
 
-def test_bad_request(client, people):
-    service = client.app.title.split(' ')[-1]
-    path = next(route.path for route in client.app.routes if 'POST' in getattr(route, 'methods', set()) and route.path.startswith(PREFIX))
+def test_bad_request(client, people, request):
+    service = request.node.path.parents[1].name
+    path = f'{PREFIX}/{service}'
     result = client.post(path, json={}, headers=people['admin']['headers'])
     assert result.status_code == 400
     assert result.json()['status'] == 'error'
