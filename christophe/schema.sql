@@ -26,3 +26,9 @@ CREATE TABLE IF NOT EXISTS investigation_notes (
  analyst_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
  content TEXT NOT NULL, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS saved_incidents (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ incident_id INTEGER NOT NULL REFERENCES incidents(id) ON DELETE CASCADE,
+ created_at TEXT NOT NULL,
+ PRIMARY KEY(user_id, incident_id)
+);
