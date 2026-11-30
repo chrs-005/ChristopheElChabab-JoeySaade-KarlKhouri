@@ -1,0 +1,3 @@
+SELECT * FROM vulnerabilities WHERE cve_id=? ORDER BY id
+('CVE-2026-0102',)
+[(3, 0, 216, 'SCAN vulnerabilities')]

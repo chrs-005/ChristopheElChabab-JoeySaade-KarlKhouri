@@ -1,5 +1,6 @@
 import argparse
 import cProfile
+from contextlib import closing
 import importlib
 from importlib.metadata import version
 import io
@@ -45,9 +46,9 @@ def seed(service):
 
 def profile(service, label):
     out = OUTPUT / service / label
-    if out.exists():
+    if (out / 'results.json').exists():
         raise SystemExit(f'{out} already exists; preserve the recorded measurements.')
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='christophe-profile-') as temp:
         os.environ.update(DATABASE_PATH=str(Path(temp) / 'profile.db'),
             AUTH_SECRET='test-auth-secret-with-at-least-32-characters',
@@ -96,7 +97,7 @@ def profile(service, label):
         peak = memory_usage((work, (), {}), interval=0.01, max_usage=True, max_iterations=1)
         memory = f'Process RSS before workload: {baseline:.3f} MiB\nPeak workload RSS: {peak:.3f} MiB\nSampling interval: 0.01 seconds; child process memory excluded.\n'
         (out / 'memory.txt').write_text(memory, encoding='utf-8')
-        with sqlite3.connect(os.environ['DATABASE_PATH']) as conn:
+        with closing(sqlite3.connect(os.environ['DATABASE_PATH'])) as conn:
             plan = conn.execute('EXPLAIN QUERY PLAN ' + sql, args).fetchall()
         (out / 'query-plan.txt').write_text(sql + '\n' + repr(args) + '\n' + repr(plan) + '\n', encoding='utf-8')
     suite = ROOT / 'christophe/services' / service / 'tests'
