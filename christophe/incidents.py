@@ -4,7 +4,7 @@ from fastapi import BackgroundTasks, Depends
 from pydantic import Field
 
 from joey.common import db, error, now, require_role, row_dict
-from .common import ADMIN, ANALYST, AUDITOR, EMPLOYEE, PREFIX, Input, Severity, alert_admins, application, asset_exists, changed, current_user, dispatch, find, notify, transition
+from .common import ADMIN, ANALYST, AUDITOR, EMPLOYEE, PREFIX, Input, Message, Severity, alert_admins, application, asset_exists, changed, current_user, dispatch, find, notify, transition
 
 STATES = ('Open', 'Under Investigation', 'Mitigated', 'Resolved', 'Closed')
 IncidentStatus = Literal['Open', 'Under Investigation', 'Mitigated', 'Resolved', 'Closed']
@@ -52,6 +52,50 @@ class IncidentDetail(IncidentRecord):
 
 
 app = application('Incident Management')
+
+
+class SavedIncident(Input):
+    incident: IncidentRecord
+    saved_at: str
+
+
+@app.get(f'{PREFIX}/incidents/saved', response_model=list[SavedIncident],
+         summary='List Saved Incidents', description='Analyst retrieves only their own saved incidents that remain assigned to them. User identity comes from authentication.')
+def list_saved_incidents(actor=Depends(current_user)):
+    require_role(actor, ANALYST)
+    with db() as conn:
+        rows = conn.execute('SELECT i.*,s.created_at AS saved_at FROM saved_incidents s JOIN incidents i ON i.id=s.incident_id WHERE s.user_id=? AND i.assigned_to=? ORDER BY s.created_at,i.id', (actor['id'], actor['id']))
+        return [{'incident': row_dict(row, 'saved_at'), 'saved_at': row['saved_at']} for row in rows]
+
+
+@app.post(f'{PREFIX}/incidents/{{id}}/saved', status_code=201, response_model=Message,
+          summary='Save Incident', description='Analyst bookmarks an incident assigned to them. Repeated saves return 409; other users cannot choose the bookmark owner.')
+def save_incident(id: int, background_tasks: BackgroundTasks, actor=Depends(current_user)):
+    require_role(actor, ANALYST)
+    with db() as conn:
+        conn.execute('BEGIN IMMEDIATE')
+        incident = find(conn, 'incidents', id, 'Incident')
+        access(actor, incident)
+        if conn.execute('SELECT 1 FROM saved_incidents WHERE user_id=? AND incident_id=?', (actor['id'], id)).fetchone():
+            error(409, 'Incident is already saved')
+        conn.execute('INSERT INTO saved_incidents(user_id,incident_id,created_at) VALUES(?,?,?)', (actor['id'], id, now()))
+        changed(conn, 'incidents', 'incident_saved', actor, id)
+    dispatch(background_tasks)
+    return {'message': 'Incident saved'}
+
+
+@app.delete(f'{PREFIX}/incidents/{{id}}/saved', response_model=Message,
+            summary='Remove Saved Incident', description='Analyst removes their own bookmark, including after reassignment. A missing or another user\'s bookmark returns 404.')
+def remove_saved_incident(id: int, background_tasks: BackgroundTasks, actor=Depends(current_user)):
+    require_role(actor, ANALYST)
+    with db() as conn:
+        conn.execute('BEGIN IMMEDIATE')
+        removed = conn.execute('DELETE FROM saved_incidents WHERE user_id=? AND incident_id=?', (actor['id'], id))
+        if not removed.rowcount:
+            error(404, 'Saved incident not found')
+        changed(conn, 'incidents', 'incident_unsaved', actor, id)
+    dispatch(background_tasks)
+    return {'message': 'Saved incident removed'}
 
 
 def access(actor, incident, modify=False):
