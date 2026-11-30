@@ -1,0 +1,26 @@
+{
+  "owner": "Christophe ElChabab",
+  "service": "threats",
+  "label": "after",
+  "commit": "8691bedbc54738e78c8e931269de74bc90269ee4",
+  "rows": 30000,
+  "queries": 100,
+  "result_rows": 7400,
+  "seconds": [
+    0.10170579999976326,
+    0.11045999999987544,
+    0.10807820000263746
+  ],
+  "median_seconds": 0.10807820000263746,
+  "rss_before_mib": 60.4140625,
+  "peak_rss_mib": 61.09765625,
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "tools": {
+    "line_profiler": "5.1.0",
+    "memory-profiler": "0.61.0",
+    "coverage": "7.18.0",
+    "pytest": "8.3.4",
+    "fastapi": "0.122.0"
+  }
+}
