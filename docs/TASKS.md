@@ -1,5 +1,24 @@
 # Canonical task board
 
+## Sprint II: Joey Saade, 2026-12-01
+
+Source: `Final_Project_2026-2027-Sprint II.pdf` and [Sprint II plan](sprint2-plan.md). Joey owns Users (8101), Assets (8102) and Notifications (8103), plus the nine-service Compose integration.
+
+| ID | Service | Requirement | Status | Evidence |
+|---|---|---|---|---|
+| J2-U-1 | Users | 1. PyBuilder + Makefile | VERIFIED: `make clean` + `make package` gave BUILD SUCCESSFUL (104 tests in the build; wheel check lists 7 routes). Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md), [tooling](../joey/services/users/) |
+| J2-U-2 | Users | 2. Pytest | VERIFIED: `make test` gave 104 passed, 0 failed, 0 skipped. Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md), [suite](../joey/services/users/tests/test_users.py) |
+| J2-A-1, J2-A-2 | Assets | 1-2 | TODO | - |
+| J2-N-1, J2-N-2 | Notifications | 1-2 | TODO | - |
+| J2-*-3 | All three | 3. Docker + nine-service Compose (`include` Karl's `karl/services/compose.yaml`) | TODO | - |
+| J2-*-4 | All three | 4. Profiling (waiting for Karl's shared folder layout; baseline workload can start) | TODO | - |
+| J2-*-5 | All three | 5. HTTP 400/401/403/404/500/503. `joey/common.py` returns 422 for validation errors and is shared with Karl's services. Change proposal recorded in Joey's handoff on 2026-12-01; needs Karl and Christophe's agreement | BLOCKED | [proposal](handoffs/joey-saade.md) |
+| J2-E-1 | Users | Rate Limiting and Throttling | TODO | - |
+| J2-E-2 | Assets | Health and Readiness Checks | TODO | - |
+| J2-E-3 | Notifications | Third-Party Notification Provider (mock) | TODO | - |
+
+Full repository suite after this change: 422 passed (318 existing + 104 new). Next unblocked: J2-A-1/J2-A-2 (Assets build and tests), then Notifications.
+
 ## Latest evidence integration, 2026-10-20
 
 Fast-forwarded to Joey's `2713b52`. His 27 individual request/response images and five record queries now resolve and were visually reviewed. Integrated four supplied Git snapshots and the team's References paragraph with its approved Postman sentence; preserved the AUB logo, 20/10/2026 date, CREATES account and teammate service sources. Report source now distinguishes the old database run (sample user 2) from the newer API run (sample user 4).

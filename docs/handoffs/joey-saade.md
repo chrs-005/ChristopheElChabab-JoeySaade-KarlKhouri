@@ -67,3 +67,23 @@ The upstream AUB cover-logo commit arrived before the merge could be pushed. Its
 ## 2026-10-20 - Numeric-only evidence filenames
 
 Joey requested simple screenshot names. Changed the 32 `report/joey-evidence.tex` image paths and `report/JOEY-SCREENSHOT-GUIDE.md` mapping to use only two-digit filenames within each existing section folder; for example, Register employee is `01-Users/11.png`. Renamed the five real database copies to `05-Database/51.png` through `55.png` without editing the images. Updated report and screenshot-folder READMEs. No API, Postman request, or database behavior changed. Manifest/path and image-hash checks are recorded in the current session; no PDF build or new screenshot is claimed. Teammates can compile the report with the revised filenames. Remaining: 27 Postman request images, schema evidence, PDF review and final team evidence. Next unblocked: Joey saves the Register employee request capture as `11.png` in `01-Users`.
+
+## 2026-12-01 - Sprint II: Users requirements 1-2
+
+Switched to `sprint2` and added `joey/services/`: shared `buildsupport.py` (staging, pytest in build, installed-wheel check), `joey_testkit.py` (disposable database, test secrets, one user per role), and for Users `build.py`, `Makefile`, `requirements*.txt`, `tests/conftest.py` and `tests/test_users.py`. Also added `joey/services/README.md` and `.gitignore` entries for `target/`. No service source, endpoint or response changed.
+
+Checks actually run (repo `.venv`, Python 3.12.6, PyBuilder 0.13.25): `pytest tests -v` in `joey/services/users` -> 104 passed (transcript later replaced by the `make test` copy). After `pyb clean`, `pyb publish` -> BUILD SUCCESSFUL, with the suite running inside the build and the installed wheel listing 7 routes (transcript later replaced by the `make package` copy). Repository root `python -m pytest` -> 422 passed. The first suite run found one wrong expectation: emails with surrounding spaces are rejected (422), not trimmed. The test now records that behavior. The global Python install has a mismatched Starlette, so a local `.venv` with the pinned requirements is needed.
+
+For teammates: the helper is named `joey_testkit`, not `testkit`. A same-named module made Karl's suites import Joey's copy in a combined run. They passed, but by coincidence. Users list route and response format unchanged, so Karl's Reports source is unaffected.
+
+Remaining: install GNU Make, then capture `make help`, `make package`, `make test` and generated-file screenshots (sdist/wheel, setup.py, JUnit). Do Assets and Notifications requirements 1-2. Then Docker/Compose, profiling, and HTTP errors (the 422->400 change in shared `joey/common.py` must be coordinated with Karl and Christophe). Then the three enhancements. Next unblocked: Assets requirements 1-2.
+
+### Same day: Make, screenshots and coordination
+
+Installed GNU Make 4.4.1 (winget `ezwinports.make`). Under this Make, recipes run through Git's `sh`. The apostrophe in "service's" and the `;` in the `run` help line broke `make help`, so the help text was reworded. Karl's Makefiles contain the same characters; they work under cmd but would fail on a machine where Make picks up `sh`.
+
+Ran in real console windows and captured: `make help`, `make clean` + `make package` (BUILD SUCCESSFUL, 104 tests in the build, wheel check 7 routes), the generated wheel/sdist/JUnit, generated `setup.py`, and `make test` (104 passed). Seven PNGs, three `.txt` transcripts and captions are in [evidence](../evidence/sprint2/joey/README.md).
+
+**Proposal for requirement 5 (needs Karl and Christophe's agreement):** `api_error_handler()` in `joey/common.py` turns every `RequestValidationError` into HTTP 422. The brief requires 400 for invalid input, missing fields and malformed requests. Joey proposes changing that handler to 400, with the same body format (`{"status":"error","message":"Invalid request","errors":[...]}`), and changing the explicit `error(422, ...)` calls in Joey's services to 400. Karl's services call `api_error_handler()`, so their 422 validation responses and the tests that assert 422 would change to 400 too. Christophe's services should also be checked. Alternative: add an opt-in parameter, e.g. `api_error_handler(app, validation_status=400)`, so each owner switches on their own schedule. Please reply before Joey edits `joey/common.py`.
+
+Next unblocked: Assets requirements 1-2, then Notifications.

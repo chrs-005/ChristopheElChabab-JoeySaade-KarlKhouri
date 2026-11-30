@@ -1,5 +1,9 @@
 # Contribution record
 
+## Joey Saade: Sprint II Users requirements 1-2, 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), added `joey/services/` with shared `buildsupport.py` and `joey_testkit.py`. For Users it added `build.py`, `Makefile`, requirements files, and a 104-test pytest suite. The layout follows Karl Khouri's `karl/services/` pattern. No service source code changed. Actual checks: users suite 104 passed; `pyb publish` BUILD SUCCESSFUL; full repository suite 422 passed. The shared test helper was named `joey_testkit` after a check found that a module named `testkit` shadowed Karl's helper in a combined run. GNU Make 4.4.1 was then installed. `make help`, `make clean`, `make package` and `make test` were run in real console windows, captured as screenshots with captions, and recorded as text in `docs/evidence/sprint2/joey/`. The Makefile help text was made safe for Make's `sh` shell; an apostrophe and a semicolon had broken `make help`. The AI ran these commands on Joey's laptop at Joey's request; the results are actual output.
+
 ## Latest report integration, 2026-10-20
 
 Christophe ElChabab requested the pull/review of Joey's `2713b52` and integration of the available evidence. Updated the common report with 32 Joey captures, four actual Git snapshots, the supplied References paragraph and approved Postman sentence, accurate run/count descriptions and a precise remaining-evidence checklist. The disclosure supplied by the team is in the report's References. No application sources or original images changed. Actual checks: 71 regression tests and the nine-service live integration check passed; the rebuilt 204-page report contains 180 pixel-verified screenshot pages and 66 checked link destinations. The remaining schema and endpoint demonstrations are not marked complete.
