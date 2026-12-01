@@ -3,5 +3,6 @@
 !joey/__init__.py
 !joey/common.py
 !joey/schema.sql
+!joey/providers.py
 !joey/notifications.py
 !joey/services/notifications/requirements.txt

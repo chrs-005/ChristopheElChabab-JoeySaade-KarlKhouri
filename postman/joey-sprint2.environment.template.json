@@ -18,6 +18,11 @@
       "enabled": true
     },
     {
+      "key": "assetsRoot",
+      "value": "http://127.0.0.1:8102",
+      "enabled": true
+    },
+    {
       "key": "adminToken",
       "value": "",
       "type": "secret",
@@ -63,6 +68,12 @@
       "key": "demoPassword",
       "value": "",
       "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "default",
       "enabled": true
     }
   ]

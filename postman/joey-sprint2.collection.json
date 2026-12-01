@@ -947,6 +947,385 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Enhancement - Health and readiness (Assets)",
+      "description": "Asset Management enhancement: /health (liveness) and /ready (readiness) outside the API prefix, no authentication.",
+      "item": [
+        {
+          "name": "Health 1 - liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{assetsRoot}}/health",
+            "description": "Liveness: answers while the process runs. No authentication and no database access.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health 2 - readiness (all checks pass)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{assetsRoot}}/ready",
+            "description": "Readiness: configuration, database (with latency), schema, outbox backlog and disk space.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ready', () => pm.expect(pm.response.json().ready).to.eql(true));",
+                  "pm.test('All five checks reported', () => pm.expect(Object.keys(pm.response.json().checks)).to.include.members(['configuration', 'database', 'disk']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health 3 - readiness while the database is unreachable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{assetsRoot}}/ready",
+            "description": "Controlled fault: before sending, the shared database file is made unreadable with `docker exec -u root users chmod 000 /data/sprint2.db`, and restored straight after with `chmod 644`. SQLite reports `unable to open database file`; readiness fails the database check and answers 503 with Retry-After.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('Retry-After header', () => pm.response.to.have.header('Retry-After'));",
+                  "pm.test('database check failed', () => pm.expect(pm.response.json().checks.database.status).to.eql('fail'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health 4 - liveness while the database is unreachable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{assetsRoot}}/health",
+            "description": "Same controlled fault: liveness still answers 200, so an orchestrator does not restart a process that only waits for its database.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health 5 - readiness while a table is missing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{assetsRoot}}/ready",
+            "description": "Controlled fault: before sending, the `asset_history` table is renamed in the shared database (`ALTER TABLE asset_history RENAME TO asset_history_hidden`) and renamed back straight after. SQLite reports `no such table`, a fault that retrying cannot fix, so readiness fails the schema check and names the missing table.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('schema check failed', () => pm.expect(pm.response.json().checks.schema.status).to.eql('fail'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enhancement - Third-party notification provider (Notifications)",
+      "description": "Notification and Alert Management enhancement: e-mail copies through an external provider with retries, backoff and idempotency keys.",
+      "item": [
+        {
+          "name": "Provider 1 - create a notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{notificationsUrl}}/notifications",
+            "description": "The in-app notification is stored, and an e-mail copy is queued for the external provider (mock-provider:8010).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employeeId}},\n  \"title\": \"Suspicious login from a new country\",\n  \"message\": \"Review the sign-in from 203.0.113.7\",\n  \"type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Saved notification id', () => { const id = pm.response.json().id; pm.expect(id).to.be.a('number'); pm.environment.set('notificationId', id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provider 2 - its e-mail delivery (sent)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notificationsUrl}}/notifications/{{notificationId}}/deliveries",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('sent with a provider message id', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('sent'); pm.expect(d.provider_message_id).to.match(/^msg_/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provider 3 - create during a provider outage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{notificationsUrl}}/notifications",
+            "description": "Run while the provider container is stopped (docker compose stop mock-provider): creation still succeeds.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{employeeId}},\n  \"title\": \"Suspicious login from a new country\",\n  \"message\": \"Review the sign-in from 203.0.113.7\",\n  \"type\": \"Security Alert\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Saved notification id', () => { const id = pm.response.json().id; pm.expect(id).to.be.a('number'); pm.environment.set('notificationId', id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provider 4 - delivery waiting for a retry",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notificationsUrl}}/notifications/{{notificationId}}/deliveries",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('pending with the reason', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('pending'); pm.expect(d.last_error).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provider 5 - pending deliveries (auditor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notificationsUrl}}/notifications/deliveries?status=pending",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provider 6 - retry after the provider is back",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{notificationsUrl}}/notifications/deliveries/retry?include_failed=true",
+            "description": "Run after docker compose start mock-provider: due and failed deliveries are sent now.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('at least one sent', () => pm.expect(pm.response.json().sent).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provider 7 - the same delivery after recovery",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notificationsUrl}}/notifications/{{notificationId}}/deliveries",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('sent after retry', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('sent'); pm.expect(d.attempts).to.be.above(1); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

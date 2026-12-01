@@ -1,10 +1,14 @@
+import asyncio
 import hmac
+import os
 import sqlite3
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
-from fastapi import Depends, FastAPI, Header
+from fastapi import BackgroundTasks, Depends, FastAPI, Header
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import providers
 from .common import PREFIX, api_error_handler, current_user, db, error, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret
 
 TYPES = ("Incident Assignment", "Security Alert", "System Notification", "Threat Alert", "Vulnerability Alert")
@@ -13,8 +17,24 @@ SEVERITIES = ("Low", "Medium", "High", "Critical")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    token_secret(); service_secret(); init_db()
+    token_secret(); service_secret(); providers.check_settings(); init_db()
+    worker = asyncio.create_task(retry_loop()) if providers.enabled() else None
     yield
+    if worker:
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
+
+
+async def retry_loop():
+    """Retry due provider deliveries in the background (NOTIFICATION_PROVIDER_INTERVAL_SECONDS, default 15)."""
+    interval = float(os.getenv("NOTIFICATION_PROVIDER_INTERVAL_SECONDS", "15"))
+    while True:
+        await asyncio.sleep(interval)
+        try:
+            await run_in_threadpool(providers.deliver_due)
+        except Exception:  # noqa: BLE001 - a failed run is retried on the next tick; the API keeps serving
+            pass
 
 
 app = FastAPI(title="Joey Saade — Notification and Alert Management", lifespan=lifespan)
@@ -43,7 +63,7 @@ def scoped_user(actor, target_id):
 
 
 @app.post(f"{PREFIX}/notifications", status_code=201)
-def create_notification(data: NotificationCreate, actor=Depends(principal)):
+def create_notification(data: NotificationCreate, background_tasks: BackgroundTasks, actor=Depends(principal)):
     if not actor.get("service"):
         require_role(actor, "Security Administrator")
     if data.type not in TYPES or data.severity not in SEVERITIES:
@@ -62,6 +82,9 @@ def create_notification(data: NotificationCreate, actor=Depends(principal)):
         except sqlite3.IntegrityError:
             error(409, "Notification event conflict")
         queue_audit(conn, "notification_created", None if actor.get("service") else actor["id"], "service" if actor.get("service") else actor["username"], related_service="notifications", subject_id=cur.lastrowid)
+        if providers.queue(conn, cur.lastrowid):
+            # Sent after the response, so a slow or failing provider never delays or fails notification creation.
+            background_tasks.add_task(providers.deliver_due)
         return row_dict(conn.execute("SELECT * FROM notifications WHERE id=?", (cur.lastrowid,)).fetchone())
 
 
@@ -88,6 +111,45 @@ def search_notifications(user_id: int | None = None, type: str | None = None, se
         query += " WHERE " + " AND ".join(f"{key}=?" for key in filters)
     with db() as conn:
         return [row_dict(x) for x in conn.execute(query + " ORDER BY id DESC", list(filters.values()))]
+
+
+DELIVERY_STATUSES = ("pending", "sending", "sent", "failed")
+
+
+@app.get(f"{PREFIX}/notifications/deliveries")
+def list_deliveries(status: str | None = None, actor=Depends(current_user)):
+    """Provider deliveries across all notifications (administrators and auditors)."""
+    require_role(actor, "Security Administrator", "Security Auditor")
+    if status is not None and status not in DELIVERY_STATUSES:
+        error(400, "Invalid delivery status")
+    query = "SELECT * FROM notification_deliveries" + (" WHERE status=?" if status else "") + " ORDER BY id DESC"
+    with db() as conn:
+        return [row_dict(x) for x in conn.execute(query, (status,) if status else ())]
+
+
+@app.post(f"{PREFIX}/notifications/deliveries/retry")
+def retry_deliveries(include_failed: bool = False, actor=Depends(current_user)):
+    """Send due deliveries now; with include_failed=true, failed ones are queued again first (after an outage)."""
+    require_role(actor, "Security Administrator")
+    if not providers.enabled():
+        error(503, "Notification provider is not configured")
+    requeued = providers.requeue_failed() if include_failed else 0
+    result = providers.deliver_due()
+    with db() as conn:
+        queue_audit(conn, "notification_delivery_retry", actor["id"], actor["username"], related_service="notifications",
+                    description=f"Retried provider deliveries: {result['sent']} sent, {result['retry']} waiting, {result['failed']} failed")
+    return {"requeued": requeued, **result}
+
+
+@app.get(f"{PREFIX}/notifications/{{id}}/deliveries")
+def deliveries_for(id: int, actor=Depends(current_user)):
+    """Provider delivery records of one notification (its recipient, administrators and auditors)."""
+    with db() as conn:
+        item = conn.execute("SELECT user_id FROM notifications WHERE id=?", (id,)).fetchone()
+        if not item:
+            error(404, "Notification not found")
+        scoped_user(actor, item["user_id"])
+        return [row_dict(x) for x in conn.execute("SELECT * FROM notification_deliveries WHERE notification_id=? ORDER BY id", (id,))]
 
 
 @app.get(f"{PREFIX}/notifications/{{id}}")

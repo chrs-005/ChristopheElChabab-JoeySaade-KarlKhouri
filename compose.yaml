@@ -84,6 +84,14 @@ services:
     container_name: notifications
     environment:
       <<: *joey-secrets
+      # Third-party provider enhancement: every notification is also e-mailed through mock-provider.
+      NOTIFICATION_PROVIDER: mock
+      NOTIFICATION_PROVIDER_URL: http://mock-provider:8010
+      NOTIFICATION_PROVIDER_API_KEY: ${NOTIFICATION_PROVIDER_API_KEY:?set NOTIFICATION_PROVIDER_API_KEY in .env}
+      NOTIFICATION_PROVIDER_TIMEOUT: "3"
+      NOTIFICATION_PROVIDER_MAX_ATTEMPTS: "3"
+      NOTIFICATION_PROVIDER_BACKOFF_SECONDS: "10"
+      NOTIFICATION_PROVIDER_INTERVAL_SECONDS: "15"
     ports:
       - "8103:8003"
     volumes:
@@ -93,4 +101,19 @@ services:
     depends_on:
       audit-logs:
         condition: service_healthy
+    restart: unless-stopped
+
+  # Stand-in for an external e-mail/SMS provider (Sprint II enhancement). Host port 8110 is only for demonstrations.
+  mock-provider:
+    build:
+      context: .
+      dockerfile: joey/services/mock-provider/Dockerfile
+    image: joey-saade/mock-provider:2.0.0
+    container_name: mock-provider
+    environment:
+      MOCK_PROVIDER_API_KEY: ${NOTIFICATION_PROVIDER_API_KEY:?set NOTIFICATION_PROVIDER_API_KEY in .env}
+    ports:
+      - "8110:8010"
+    networks:
+      - security-net
     restart: unless-stopped

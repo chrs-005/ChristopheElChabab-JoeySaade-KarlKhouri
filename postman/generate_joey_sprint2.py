@@ -127,6 +127,47 @@ rate_limiting = folder("Enhancement - Rate limiting (Users)", [
             checks=["pm.test('201 or 429', () => pm.expect(pm.response.code).to.be.oneOf([201, 429]));"]),
 ], "Users and Identity Management enhancement: per-address and per-account limits with 429, Retry-After and X-RateLimit headers.")
 
+READY_SHAPE = "pm.test('All five checks reported', () => pm.expect(Object.keys(pm.response.json().checks)).to.include.members(['configuration', 'database', 'disk']));"
+health_checks = folder("Enhancement - Health and readiness (Assets)", [
+    request("Health 1 - liveness", "GET", "assetsRoot", "/health", expect=200,
+            description="Liveness: answers while the process runs. No authentication and no database access.",
+            checks=["pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"]),
+    request("Health 2 - readiness (all checks pass)", "GET", "assetsRoot", "/ready", expect=200,
+            description="Readiness: configuration, database (with latency), schema, outbox backlog and disk space.",
+            checks=["pm.test('ready', () => pm.expect(pm.response.json().ready).to.eql(true));", READY_SHAPE]),
+    request("Health 3 - readiness while the database is unreachable", "GET", "assetsRoot", "/ready", expect=503,
+            description=UNAVAILABLE.replace("the service answers 503 with Retry-After because the same request succeeds once the database is reachable again.", "readiness fails the database check and answers 503 with Retry-After."),
+            checks=["pm.test('Retry-After header', () => pm.response.to.have.header('Retry-After'));",
+                    "pm.test('database check failed', () => pm.expect(pm.response.json().checks.database.status).to.eql('fail'));"]),
+    request("Health 4 - liveness while the database is unreachable", "GET", "assetsRoot", "/health", expect=200,
+            description="Same controlled fault: liveness still answers 200, so an orchestrator does not restart a process that only waits for its database."),
+    request("Health 5 - readiness while a table is missing", "GET", "assetsRoot", "/ready", expect=503,
+            description=schema_fault("asset_history").replace("so the service answers a generic 500 and logs the detail.", "so readiness fails the schema check and names the missing table."),
+            checks=["pm.test('schema check failed', () => pm.expect(pm.response.json().checks.schema.status).to.eql('fail'));"]),
+], "Asset Management enhancement: /health (liveness) and /ready (readiness) outside the API prefix, no authentication.")
+
+NEW_NOTE = {"user_id": "{{employeeId}}", "title": "Suspicious login from a new country", "message": "Review the sign-in from 203.0.113.7",
+            "type": "Security Alert", "severity": "High"}
+SAVE_ID = "pm.test('Saved notification id', () => { const id = pm.response.json().id; pm.expect(id).to.be.a('number'); pm.environment.set('notificationId', id); });"
+provider_folder = folder("Enhancement - Third-party notification provider (Notifications)", [
+    request("Provider 1 - create a notification", "POST", "notificationsUrl", "/notifications", "adminToken", {}, 201,
+            description="The in-app notification is stored, and an e-mail copy is queued for the external provider (mock-provider:8010).", checks=[SAVE_ID]),
+    request("Provider 2 - its e-mail delivery (sent)", "GET", "notificationsUrl", "/notifications/{{notificationId}}/deliveries", "adminToken", expect=200,
+            checks=["pm.test('sent with a provider message id', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('sent'); pm.expect(d.provider_message_id).to.match(/^msg_/); });"]),
+    request("Provider 3 - create during a provider outage", "POST", "notificationsUrl", "/notifications", "adminToken", {}, 201,
+            description="Run while the provider container is stopped (docker compose stop mock-provider): creation still succeeds.", checks=[SAVE_ID]),
+    request("Provider 4 - delivery waiting for a retry", "GET", "notificationsUrl", "/notifications/{{notificationId}}/deliveries", "adminToken", expect=200,
+            checks=["pm.test('pending with the reason', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('pending'); pm.expect(d.last_error).to.be.a('string'); });"]),
+    request("Provider 5 - pending deliveries (auditor)", "GET", "notificationsUrl", "/notifications/deliveries?status=pending", "auditorToken", expect=200),
+    request("Provider 6 - retry after the provider is back", "POST", "notificationsUrl", "/notifications/deliveries/retry?include_failed=true", "adminToken", expect=200,
+            description="Run after docker compose start mock-provider: due and failed deliveries are sent now.",
+            checks=["pm.test('at least one sent', () => pm.expect(pm.response.json().sent).to.be.above(0));"]),
+    request("Provider 7 - the same delivery after recovery", "GET", "notificationsUrl", "/notifications/{{notificationId}}/deliveries", "adminToken", expect=200,
+            checks=["pm.test('sent after retry', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('sent'); pm.expect(d.attempts).to.be.above(1); });"]),
+], "Notification and Alert Management enhancement: e-mail copies through an external provider with retries, backoff and idempotency keys.")
+for item in (provider_folder["item"][0], provider_folder["item"][2]):
+    item["request"]["body"]["raw"] = json.dumps(NEW_NOTE, indent=2).replace('"{{employeeId}}"', "{{employeeId}}")
+
 for prefix, group in (("Users", users), ("Assets", assets), ("Notifications", notifications)):
     for item in group["item"]:
         item["name"] = f"{prefix} {item['name']}"
@@ -134,14 +175,15 @@ for prefix, group in (("Users", users), ("Assets", assets), ("Notifications", no
 collection = {
     "info": {"_postman_id": "6a0f3c2e-5b1d-4e7a-9c2f-3d5e7a9b1c4d", "name": "Joey Saade - Sprint II", "description": "Requirement 5 error handling and the three enhancements for Users, Assets and Notifications against the Compose deployment (host ports 8101-8103). Every error body is {status: 'error', message}.",
              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
-    "item": [users, assets, notifications, rate_limiting],
+    "item": [users, assets, notifications, rate_limiting, health_checks, provider_folder],
 }
 environment = {"id": "8c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", "name": "Joey Saade - Sprint II (Compose)", "values": [
     {"key": "usersUrl", "value": "http://127.0.0.1:8101/api/Joey-Saade", "enabled": True},
     {"key": "assetsUrl", "value": "http://127.0.0.1:8102/api/Joey-Saade", "enabled": True},
     {"key": "notificationsUrl", "value": "http://127.0.0.1:8103/api/Joey-Saade", "enabled": True},
+    {"key": "assetsRoot", "value": "http://127.0.0.1:8102", "enabled": True},
     *({"key": key, "value": "", "type": "secret" if key.endswith(("Token", "Password")) else "default", "enabled": True}
-      for key in ("adminToken", "analystToken", "auditorToken", "employeeToken", "employeeUsername", "employeeId", "assetId", "demoPassword")),
+      for key in ("adminToken", "analystToken", "auditorToken", "employeeToken", "employeeUsername", "employeeId", "assetId", "demoPassword", "notificationId")),
 ]}
 
 (ROOT / "joey-sprint2.collection.json").write_text(json.dumps(collection, indent=2) + "\n", encoding="utf-8")

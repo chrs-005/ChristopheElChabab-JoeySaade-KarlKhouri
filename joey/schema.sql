@@ -35,3 +35,13 @@ CREATE TABLE IF NOT EXISTS outbox (
 );
 -- Users service rate limiting (Sprint II): one fixed-window counter per bucket ("login:<ip>|<user>", "api:<ip>", ...).
 CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, window_start REAL NOT NULL, hits INTEGER NOT NULL);
+-- Notifications provider deliveries (Sprint II): one e-mail copy per notification, sent through the external provider.
+-- next_attempt_at is epoch seconds: when the next try is due, or, while status='sending', when the claim lease ends.
+CREATE TABLE IF NOT EXISTS notification_deliveries (
+ id INTEGER PRIMARY KEY, notification_id INTEGER NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+ channel TEXT NOT NULL, provider TEXT NOT NULL, recipient TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('pending','sending','sent','failed')),
+ attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at REAL NOT NULL, provider_message_id TEXT, last_error TEXT,
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(notification_id, channel)
+);
+CREATE INDEX IF NOT EXISTS notification_deliveries_due ON notification_deliveries(status, next_attempt_at);
