@@ -49,5 +49,5 @@ show("6. the asset creation is in the audit log too", assets_audit, f"{len(asset
 summary = httpx.get(f"{R}{K}/reports/summary", headers=admin, timeout=30)
 body = summary.json()
 available = [s for s in ("users", "assets", "threats", "vulnerabilities", "incidents", "activity") if body.get(s) is not None]
-show("7. Reports (8109) reads users:8001 and assets:8002", summary, f"available: {available}")
-print(f"    unavailable (Christophe's containers not deployed yet): {[(u['source'], u['status']) for u in body['unavailable']]}")
+show("7. Reports (8109) reads all six source services by name", summary, f"available: {available}")
+print(f"    unavailable sources: {[(u['source'], u['status']) for u in body['unavailable']]}")

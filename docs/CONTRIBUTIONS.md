@@ -2,7 +2,7 @@
 
 ## Joey Saade: Sprint II requirement 3 Docker and nine-service Compose, 2026-12-01
 
-Joey Saade, with AI assistance (Claude Code), added Dockerfiles and build-context allowlists for Users, Assets and Notifications, and the root `compose.yaml`, which includes Karl Khouri's `karl/services/compose.yaml` unchanged. The images were built without cache and the six containers were run on Joey's laptop with Docker Desktop. The screenshots in `docs/evidence/sprint2/joey/` show the build, image configuration, a fresh start, port mappings, a signed-in flow across containers, service-name DNS, logs, stop/start/restart and persistence. Secrets stayed in the git-ignored `.env`. Christophe El Chabab's three services are not in the file yet because their Dockerfiles do not exist. All results are actual output.
+Joey Saade, with AI assistance (Claude Code), added Dockerfiles and build-context allowlists for Users, Assets and Notifications, and the root `compose.yaml`, which includes Karl Khouri's `karl/services/compose.yaml` and Christophe El Chabab's `christophe/services/compose.yaml` unchanged. Joey's images were built without cache and all nine containers were run on Joey's laptop with Docker Desktop. The screenshots in `docs/evidence/sprint2/joey/` show the build, image configuration, a fresh start, port mappings, a signed-in flow across containers, service-name DNS, logs, stop/start/restart and persistence. Secrets stayed in the git-ignored `.env`. All results are actual output.
 
 ## Joey Saade: Sprint II Assets and Notifications requirements 1-2, 2026-12-01
 

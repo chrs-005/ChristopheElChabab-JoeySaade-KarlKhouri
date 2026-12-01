@@ -137,7 +137,7 @@ Each image is built from the repository root on `python:3.12-slim`:
 - a `HEALTHCHECK` requests `/openapi.json` every 15 s;
 - no secret is in the image. `AUTH_SECRET`, `SERVICE_AUTH_SECRET` and `AUDIT_SERVICE_AUTH_SECRET` are injected by Compose from the git-ignored `.env`.
 
-The root `compose.yaml` is the team deployment. It pulls in Karl Khouri's `karl/services/compose.yaml` with `include:`, so his services and variables are not copied, and adds `users`, `assets` and `notifications`:
+The root `compose.yaml` is the nine-service team deployment. It pulls in Karl Khouri's `karl/services/compose.yaml` and Christophe El Chabab's `christophe/services/compose.yaml` with `include:`, so their services and variables are not copied, and adds `users`, `assets` and `notifications`:
 
 | Service | Image | Host → container | Talks to |
 |---|---|---|---|
@@ -145,7 +145,7 @@ The root `compose.yaml` is the team deployment. It pulls in Karl Khouri's `karl/
 | `assets` | `joey-saade/assets:2.0.0` | 8102 → 8002 | audit events go through the shared outbox |
 | `notifications` | `joey-saade/notifications:2.0.0` | 8103 → 8003 | receives service-key deliveries from Users and Karl's Playbooks |
 
-All containers share the `security-net` network and the `sprint2-data` volume (`DATABASE_PATH=/data/sprint2.db`). Users waits for Notifications and Audit Logging to be healthy; Assets and Notifications wait for Audit Logging. Christophe El Chabab's `threats`, `vulnerabilities` and `incidents` join the same network and volume once their Dockerfiles are on the branch. Until then Karl's Reports marks those three sources as unavailable (503).
+All containers share the `security-net` network and the `sprint2-data` volume (`DATABASE_PATH=/data/sprint2.db`). Users waits for Notifications and Audit Logging to be healthy; Assets and Notifications wait for Audit Logging. Christophe's `threats`, `vulnerabilities` and `incidents` (host 8104–8106) and Karl's `audit-logs`, `playbooks` and `reports` (host 8107–8109) use the same network and volume.
 
 From the repository root:
 

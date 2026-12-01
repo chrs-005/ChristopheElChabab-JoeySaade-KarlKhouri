@@ -134,17 +134,17 @@ Next unblocked: Docker requirement 3.
 
 ## 2026-12-01 - Requirement 3: Docker and nine-service Compose
 
-Added a `Dockerfile` and `Dockerfile.dockerignore` allowlist for Users, Assets and Notifications (python:3.12-slim, non-root `app`, `/data` volume, health check, `0.0.0.0` on 8001-8003, no secret in the image) and the root `compose.yaml`. It uses `include: karl/services/compose.yaml`, so Karl's entries and new variables (`AUDIT_CACHE_*`, `REPORT_BREAKER_*`, `PLAYBOOK_ALERT_*`) are not copied. Joey's services are on `security-net` and `sprint2-data` with host ports 8101-8103. Users sends to `http://notifications:8003` and `http://audit-logs:8007`. `joey/services/deploy/` holds the evidence scripts. No service code changed.
+Added a `Dockerfile` and `Dockerfile.dockerignore` allowlist for Users, Assets and Notifications (python:3.12-slim, non-root `app`, `/data` volume, health check, `0.0.0.0` on 8001-8003, no secret in the image) and the root `compose.yaml`. It includes `karl/services/compose.yaml` and `christophe/services/compose.yaml` (pulled the same day), so Karl's and Christophe's entries and variables (`AUDIT_CACHE_*`, `REPORT_BREAKER_*`, `PLAYBOOK_ALERT_*`, `THREAT_FEED_*`) are not copied. Joey's services are on `security-net` and `sprint2-data` with host ports 8101-8103. Users sends to `http://notifications:8003` and `http://audit-logs:8007`. `joey/services/deploy/` holds the evidence scripts. No service code changed.
 
 Actual checks:
-- `docker compose config` validated the combined file (6 services, one network, one volume);
+- `docker compose config` validated the combined file (9 services, one network, one volume);
 - `docker compose build --no-cache` built the three images;
-- `up -d --wait` brought all six containers to healthy from an empty volume;
-- signed-in flow through host ports: login, asset create (201), registration (201), the welcome notification delivered by the users container to notifications, audit events in Karl's audit log, and Reports reading the Users and Assets lists (Christophe's sources 503 because his containers are absent);
+- `up -d --wait` brought all nine containers to healthy from an empty volume;
+- signed-in flow through host ports: login, asset create (201), registration (201), the welcome notification delivered by the users container to notifications, audit events in Karl's audit log, and Reports reading all six sources with none unavailable;
 - stop/start/restart, and persistence across `down`/`up`.
 
 Screenshots and captions: [evidence](../evidence/sprint2/joey/README.md#requirement-3-docker-and-deployment).
 
-For Christophe: add `threats`, `vulnerabilities` and `incidents` to `compose.yaml` once his Dockerfiles exist (container ports 8004-8006, host 8104-8106, same network, volume and secrets).
+Note for Christophe: his services have no `container_name`, so they appear as `security-platform-threats-1` etc. Service-name DNS (`threats:8004`) works either way; adding `container_name` would only make `docker ps` match the other six.
 
 Next: requirement 5 (503 cases and Postman screenshots).

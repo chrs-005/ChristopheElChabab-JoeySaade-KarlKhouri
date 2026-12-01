@@ -1,9 +1,9 @@
 # Joey Saade | Nine-service integration | Compose (Sprint II)
 #
-# The team deployment. Karl Khouri's three services (audit-logs, playbooks, reports) come in unchanged through
-# `include:`, so his environment variables, ports and health dependencies stay in his own file. Joey Saade's three
-# services are defined below. Christophe El Chabab's three services (threats, vulnerabilities, incidents) join the
-# same `security-net` network and `sprint2-data` volume once their Dockerfiles are on the branch.
+# The team deployment of all nine services. Karl Khouri's three services (audit-logs, playbooks, reports) and
+# Christophe El Chabab's three (threats, vulnerabilities, incidents) come in unchanged through `include:`, so each
+# owner's environment variables, ports and health dependencies stay in their own file. Joey Saade's three services
+# are defined below. All nine share the `security-net` network and the `sprint2-data` volume.
 #
 # Run from the repository root:
 #   copy .env.example .env      (set AUTH_SECRET, SERVICE_AUTH_SECRET, AUDIT_SERVICE_AUTH_SECRET; .env is git-ignored)
@@ -19,6 +19,8 @@ name: security-platform
 
 include:
   - path: karl/services/compose.yaml
+    env_file: .env
+  - path: christophe/services/compose.yaml
     env_file: .env
 
 x-joey-secrets: &joey-secrets
