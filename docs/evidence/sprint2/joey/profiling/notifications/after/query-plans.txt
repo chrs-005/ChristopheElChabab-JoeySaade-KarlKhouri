@@ -1,0 +1,14 @@
+notifications of one user
+  SQL:  SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC
+  plan: SEARCH notifications USING INDEX notifications_user (user_id=?) | USE TEMP B-TREE FOR ORDER BY
+  best of 7: 0.389 ms
+
+search user + status
+  SQL:  SELECT * FROM notifications WHERE user_id=? AND status=? ORDER BY id DESC
+  plan: SEARCH notifications USING INDEX notifications_user (user_id=? AND status=?)
+  best of 7: 0.297 ms
+
+dedup by event_id
+  SQL:  SELECT * FROM notifications WHERE event_id=?
+  plan: SEARCH notifications USING INDEX sqlite_autoindex_notifications_1 (event_id=?)
+  best of 7: 0.174 ms

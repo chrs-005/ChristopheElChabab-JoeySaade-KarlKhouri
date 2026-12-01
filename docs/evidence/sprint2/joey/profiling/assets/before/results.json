@@ -1,0 +1,91 @@
+{
+  "service": "assets",
+  "label": "before",
+  "commit": "c4256d8",
+  "timing": {
+    "list all assets x10": {
+      "median": 9.670141700000386,
+      "min": 9.403437099994335,
+      "max": 9.94245320000482
+    },
+    "search by filters x180": {
+      "median": 14.873693299996376,
+      "min": 14.334885099997337,
+      "max": 14.987228500001947
+    },
+    "asset history x300": {
+      "median": 10.817601700000523,
+      "min": 10.697483399999328,
+      "max": 11.638407400001597
+    },
+    "get asset x300": {
+      "median": 5.609661699993012,
+      "min": 5.606933199997002,
+      "max": 6.721217599995725
+    },
+    "create asset x150": {
+      "median": 7.3903003000014,
+      "min": 7.335091400003876,
+      "max": 8.020759899998666
+    }
+  },
+  "total_median_s": 48.361398699991696,
+  "queries": {
+    "history of one asset": {
+      "sql": "SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id",
+      "plan": [
+        "SCAN asset_history"
+      ],
+      "best_ms": 3.313
+    },
+    "search type + criticality": {
+      "sql": "SELECT * FROM assets WHERE type=? AND criticality=? ORDER BY id",
+      "plan": [
+        "SCAN assets"
+      ],
+      "best_ms": 4.019
+    },
+    "search department": {
+      "sql": "SELECT * FROM assets WHERE department=? ORDER BY id",
+      "plan": [
+        "SCAN assets"
+      ],
+      "best_ms": 8.305
+    },
+    "search ip address": {
+      "sql": "SELECT * FROM assets WHERE ip_address=? ORDER BY id",
+      "plan": [
+        "SCAN assets"
+      ],
+      "best_ms": 1.68
+    }
+  },
+  "memory": {
+    "list all assets x10": {
+      "start_mib": 63.2,
+      "peak_mib": 80.2,
+      "growth_mib": 17.0
+    },
+    "search by filters x180": {
+      "start_mib": 80.2,
+      "peak_mib": 92.1,
+      "growth_mib": 11.9
+    },
+    "asset history x300": {
+      "start_mib": 92.1,
+      "peak_mib": 93.5,
+      "growth_mib": 1.4
+    },
+    "get asset x300": {
+      "start_mib": 91.8,
+      "peak_mib": 91.8,
+      "growth_mib": 0.0
+    },
+    "create asset x150": {
+      "start_mib": 91.8,
+      "peak_mib": 91.9,
+      "growth_mib": 0.1
+    }
+  },
+  "workload_coverage_pct": 9.7
+}

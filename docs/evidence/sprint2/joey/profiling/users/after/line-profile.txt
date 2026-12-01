@@ -1,0 +1,84 @@
+Timer unit: 0.001 s
+
+Total time: 1.10926 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\users.py
+Function: list_users at line 123
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   123                                           @app.get(f"{PREFIX}/users")
+   124                                           def list_users(actor=Depends(current_user)):
+   125        30          0.4      0.0      0.0      require_role(actor, "Security Administrator", "Security Auditor")
+   126                                               # Requirement 4: the rows are plain JSON values already, so they skip FastAPI's jsonable_encoder pass.
+   127                                               # Only the public columns are read, so the password hash never leaves SQLite.
+   128        60          4.4      0.1      0.4      with db() as conn:
+   129        30        518.6     17.3     46.8          rows = conn.execute("SELECT id,full_name,username,email,department,role,status,created_at,last_login_at FROM users ORDER BY id").fetchall()
+   130        30        585.8     19.5     52.8      return JSONResponse([dict(row) for row in rows])
+
+Total time: 0.0188691 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\common.py
+Function: row_dict at line 116
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   116                                           def row_dict(row, *excluded):
+   117       930         18.9      0.0    100.0      return {key: row[key] for key in row.keys() if key not in excluded}
+
+Total time: 4.45073 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\ratelimit.py
+Function: hit at line 55
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    55                                           def hit(name, key):
+    56                                               """Count one request for bucket name:key. Returns (allowed, limit, remaining, reset_seconds)."""
+    57       500         44.1      0.1      1.0      limit, seconds = policy(name)
+    58       500          2.4      0.0      0.1      current = time.time()
+    59       500          1.8      0.0      0.0      expired_before = current - seconds
+    60      1000       2650.8      2.7     59.6      with db() as conn:
+    61      1500       1697.2      1.1     38.1          hits, window_start = conn.execute(
+    62       500          1.0      0.0      0.0              """INSERT INTO rate_limits(bucket, window_start, hits) VALUES(?, ?, 1)
+    63                                                          ON CONFLICT(bucket) DO UPDATE SET
+    64                                                            hits = CASE WHEN rate_limits.window_start <= ? THEN 1 ELSE rate_limits.hits + 1 END,
+    65                                                            window_start = CASE WHEN rate_limits.window_start <= ? THEN excluded.window_start ELSE rate_limits.window_start END
+    66                                                          RETURNING hits, window_start""",
+    67      1000         31.6      0.0      0.7              (f"{name}:{key}", current, expired_before, expired_before)).fetchone()
+    68       500          2.4      0.0      0.1          if hits == limit + 1:
+    69                                                       queue_audit(conn, "rate_limited", None, key[:200], severity="Warning",
+    70                                                                   description=f"{name} limit of {limit} requests per {seconds} s exceeded")
+    71       500         14.9      0.0      0.3      reset = max(1, math.ceil(window_start + seconds - current))
+    72       500          4.4      0.0      0.1      return hits <= limit, limit, max(0, limit - hits), reset
+
+Total time: 4.10572 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\users.py
+Function: login at line 95
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    95                                           @app.post(f"{PREFIX}/users/login")
+    96                                           def login(data: Login, request: Request, response: Response):
+    97                                               # Keyed by address and account: one attacker cannot lock other users out, and spreading guesses over many
+    98                                               # accounts from one address still meets the general API throttle.
+    99        10          0.6      0.1      0.0      attempt = f"{ratelimit.client_ip(request)}|{data.username_or_email.strip().lower()}"
+   100        10         97.3      9.7      2.4      limit_headers = ratelimit.enforce("login", attempt)
+   101        20         63.9      3.2      1.6      with db() as conn:
+   102        10          6.2      0.6      0.2          user = conn.execute("SELECT * FROM users WHERE username=? OR email=?", (data.username_or_email, data.username_or_email)).fetchone()
+   103        10       3800.8    380.1     92.6          if not user or not verify_password(data.password, user["password_hash"]):
+   104                                                       queue_audit(conn, "login_failed", user["id"] if user else None, data.username_or_email, severity="Warning")
+   105                                                       failure = (401, "Invalid credentials")
+   106        10          0.2      0.0      0.0          elif user["status"] != "Active":
+   107                                                       queue_audit(conn, "login_failed", user["id"], user["username"], severity="Warning")
+   108                                                       failure = (403, "Account is not active")
+   109                                                   else:
+   110        10          0.0      0.0      0.0              failure = None
+   111        10          0.0      0.0      0.0          if failure is None:
+   112        10         44.6      4.5      1.1              conn.execute("UPDATE users SET last_login_at=? WHERE id=?", (now(), user["id"]))
+   113        10          6.8      0.7      0.2              queue_audit(conn, "login_success", user["id"], user["username"])
+   114        10          3.8      0.4      0.1              result = {"access_token": create_token(user["id"]), "token_type": "bearer", "expires_in": 3600}
+   115        10          0.0      0.0      0.0      if failure:
+   116                                                   # The login limit's headers go on failures too, so a client sees how many attempts it has left.
+   117                                                   raise HTTPException(status_code=failure[0], detail=failure[1], headers=limit_headers)
+   118        10         79.8      8.0      1.9      ratelimit.clear("login", attempt)  # a successful sign-in starts the count again
+   119        10          1.4      0.1      0.0      response.headers.update(limit_headers)
+   120        10          0.1      0.0      0.0      return result
+

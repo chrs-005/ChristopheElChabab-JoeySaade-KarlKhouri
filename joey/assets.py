@@ -2,12 +2,17 @@ import ipaddress
 import json
 import sqlite3
 from contextlib import asynccontextmanager
+from functools import partial
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import health
-from .common import PREFIX, api_error_handler, current_user, db, error, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret
+from .common import PREFIX, api_error_handler, current_user_reused as current_user, db as _shared_db, error, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret
+
+# Requirement 4: one reused SQLite connection per worker thread instead of one per query (see common.db).
+db = partial(_shared_db, reuse=True)
 
 ASSET_TYPES = ("Server", "Workstation", "Database", "Application", "Network Device", "Cloud Resource")
 CRITICALITY = ("Low", "Medium", "High", "Critical")
@@ -108,15 +113,16 @@ def search_assets(name: str | None = None, type: str | None = None, ip_address: 
     if filters:
         query += " WHERE " + " AND ".join(("name LIKE ?" if k == "name" else f"{k}=?") for k in filters)
         args = [f"%{v}%" if k == "name" else v for k, v in filters.items()]
+    # Requirement 4: the rows are plain JSON values already, so they skip FastAPI's jsonable_encoder pass.
     with db() as conn:
-        return [row_dict(x) for x in conn.execute(query + " ORDER BY id", args)]
+        return JSONResponse([dict(x) for x in conn.execute(query + " ORDER BY id", args)])
 
 
 @app.get(f"{PREFIX}/assets")
 def list_assets(actor=Depends(current_user)):
     require_role(actor, "Security Administrator", "Security Auditor")
     with db() as conn:
-        return [row_dict(x) for x in conn.execute("SELECT * FROM assets ORDER BY id")]
+        return JSONResponse([dict(x) for x in conn.execute("SELECT * FROM assets ORDER BY id")])
 
 
 @app.get(f"{PREFIX}/assets/{{id}}")
@@ -133,7 +139,7 @@ def get_asset(id: int, actor=Depends(current_user)):
 def get_history(id: int, actor=Depends(current_user)):
     require_role(actor, "Security Administrator", "Security Auditor")
     with db() as conn:
-        return [row_dict(x) for x in conn.execute("SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id", (id,))]
+        return JSONResponse([dict(x) for x in conn.execute("SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id", (id,))])
 
 
 @app.put(f"{PREFIX}/assets/{{id}}")

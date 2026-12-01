@@ -1269,7 +1269,7 @@
             "method": "POST",
             "header": [],
             "url": "{{notificationsUrl}}/notifications/deliveries/retry?include_failed=true",
-            "description": "Run after docker compose start mock-provider: due and failed deliveries are sent now.",
+            "description": "Run after docker compose start mock-provider: due and failed deliveries are sent now. The background retry loop (every 15 s) may already have sent them, so sent can be 0.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -1288,7 +1288,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('at least one sent', () => pm.expect(pm.response.json().sent).to.be.above(0));"
+                  "pm.test('counts reported', () => pm.expect(pm.response.json()).to.have.all.keys('requeued', 'sent', 'retry', 'failed'));"
                 ]
               }
             }

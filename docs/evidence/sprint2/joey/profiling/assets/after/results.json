@@ -1,0 +1,91 @@
+{
+  "service": "assets",
+  "label": "after",
+  "commit": null,
+  "timing": {
+    "list all assets x10": {
+      "median": 1.223978399997577,
+      "min": 1.1381602000037674,
+      "max": 1.301685800004634
+    },
+    "search by filters x180": {
+      "median": 2.75641490000271,
+      "min": 2.6565811000036774,
+      "max": 3.07092179999745
+    },
+    "asset history x300": {
+      "median": 2.0808015000002342,
+      "min": 1.8854763000053936,
+      "max": 2.0954961000024923
+    },
+    "get asset x300": {
+      "median": 2.006569600001967,
+      "min": 1.9747314999985974,
+      "max": 2.020394999999553
+    },
+    "create asset x150": {
+      "median": 2.9747437999976682,
+      "min": 2.9203029999989667,
+      "max": 2.9795211000018753
+    }
+  },
+  "total_median_s": 11.042508200000157,
+  "queries": {
+    "history of one asset": {
+      "sql": "SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id",
+      "plan": [
+        "SEARCH asset_history USING INDEX asset_history_asset (original_asset_id=?)"
+      ],
+      "best_ms": 0.19
+    },
+    "search type + criticality": {
+      "sql": "SELECT * FROM assets WHERE type=? AND criticality=? ORDER BY id",
+      "plan": [
+        "SEARCH assets USING INDEX assets_type_criticality (type=? AND criticality=?)"
+      ],
+      "best_ms": 1.441
+    },
+    "search department": {
+      "sql": "SELECT * FROM assets WHERE department=? ORDER BY id",
+      "plan": [
+        "SEARCH assets USING INDEX assets_department (department=?)"
+      ],
+      "best_ms": 4.401
+    },
+    "search ip address": {
+      "sql": "SELECT * FROM assets WHERE ip_address=? ORDER BY id",
+      "plan": [
+        "SEARCH assets USING INDEX assets_ip_address (ip_address=?)"
+      ],
+      "best_ms": 0.189
+    }
+  },
+  "memory": {
+    "list all assets x10": {
+      "start_mib": 103.8,
+      "peak_mib": 121.0,
+      "growth_mib": 17.2
+    },
+    "search by filters x180": {
+      "start_mib": 121.0,
+      "peak_mib": 130.3,
+      "growth_mib": 9.3
+    },
+    "asset history x300": {
+      "start_mib": 130.3,
+      "peak_mib": 131.4,
+      "growth_mib": 1.1
+    },
+    "get asset x300": {
+      "start_mib": 131.4,
+      "peak_mib": 131.4,
+      "growth_mib": 0.0
+    },
+    "create asset x150": {
+      "start_mib": 131.4,
+      "peak_mib": 131.6,
+      "growth_mib": 0.2
+    }
+  },
+  "workload_coverage_pct": 10.5
+}

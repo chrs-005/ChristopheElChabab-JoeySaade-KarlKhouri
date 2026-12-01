@@ -1,0 +1,75 @@
+{
+  "service": "notifications",
+  "label": "after",
+  "commit": null,
+  "timing": {
+    "list for one user x300": {
+      "median": 2.4328334000019822,
+      "min": 2.3330280000009225,
+      "max": 3.133448500004306
+    },
+    "search by user x200": {
+      "median": 1.4535365999981877,
+      "min": 1.4513469000012265,
+      "max": 1.599166799998784
+    },
+    "service delivery with dedup x400": {
+      "median": 4.571200400001544,
+      "min": 4.4410000999996555,
+      "max": 4.692167099994549
+    },
+    "mark as read x300": {
+      "median": 5.243072700002813,
+      "min": 4.965868700004648,
+      "max": 5.395950199999788
+    }
+  },
+  "total_median_s": 13.700643100004527,
+  "queries": {
+    "notifications of one user": {
+      "sql": "SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC",
+      "plan": [
+        "SEARCH notifications USING INDEX notifications_user (user_id=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "best_ms": 0.389
+    },
+    "search user + status": {
+      "sql": "SELECT * FROM notifications WHERE user_id=? AND status=? ORDER BY id DESC",
+      "plan": [
+        "SEARCH notifications USING INDEX notifications_user (user_id=? AND status=?)"
+      ],
+      "best_ms": 0.297
+    },
+    "dedup by event_id": {
+      "sql": "SELECT * FROM notifications WHERE event_id=?",
+      "plan": [
+        "SEARCH notifications USING INDEX sqlite_autoindex_notifications_1 (event_id=?)"
+      ],
+      "best_ms": 0.174
+    }
+  },
+  "memory": {
+    "list for one user x300": {
+      "start_mib": 75.7,
+      "peak_mib": 78.3,
+      "growth_mib": 2.6
+    },
+    "search by user x200": {
+      "start_mib": 78.3,
+      "peak_mib": 78.8,
+      "growth_mib": 0.4
+    },
+    "service delivery with dedup x400": {
+      "start_mib": 78.8,
+      "peak_mib": 79.0,
+      "growth_mib": 0.2
+    },
+    "mark as read x300": {
+      "start_mib": 72.9,
+      "peak_mib": 72.9,
+      "growth_mib": 0.0
+    }
+  },
+  "workload_coverage_pct": 11.2
+}

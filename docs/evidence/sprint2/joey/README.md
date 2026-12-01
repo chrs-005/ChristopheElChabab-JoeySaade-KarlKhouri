@@ -221,3 +221,61 @@ Recorded on 1 December 2026 against the Compose deployment, in Postman (folder `
 | `assets-6-health-5-not-ready-schema.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| readiness while a table is missing | Controlled fault (`asset_history` renamed): 503 `schema check failed`, `missing table(s): asset_history`; the database check itself passes |
 | `assets-6-health-6-docker-healthcheck.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| Docker health check follows readiness | The image's `HEALTHCHECK` calls `/ready`. With the database broken the container becomes `unhealthy` after three failed probes (`/health` 200, `/ready` 503); after the repair it is `healthy` again with 0 restarts |
 
+### Third-Party Notification Provider (mock) (Notification and Alert Management)
+
+Recorded on 1 December 2026 against the Compose deployment, which now also runs `mock-provider` (host 8110, container 8010) on `security-net`. Evidence comes from console windows running `joey/services/deploy/provider_demo.py`, which makes real HTTP calls through the host ports and stops and starts the `mock-provider` container. The same steps are in the Postman collection, folder `Enhancement - Third-party notification provider (Notifications)`.
+
+**Design.** Every new notification can also be sent as an e-mail through an external provider:
+
+- `joey/providers.py` records a delivery row in `notification_deliveries`, in the same transaction as the notification, and sends it after the response. A slow or failing provider therefore never delays or fails notification creation.
+- Each attempt sends an `Idempotency-Key` of `notification-<id>-email`, so a retry after a lost answer cannot produce a second e-mail.
+- Timeouts, refused connections, 408, 429 and 5xx answers are retried. The backoff doubles each time: 10 s, then 20 s. After `NOTIFICATION_PROVIDER_MAX_ATTEMPTS` (3) the delivery is marked `failed` and a Warning audit event is queued.
+- Any other 4xx (a rejected recipient, a wrong API key) fails at once.
+- A background loop retries due deliveries every 15 s.
+- Workers claim rows with a lease, so two workers never send the same row, and a lease left by a crashed worker expires.
+
+New endpoints:
+
+| Endpoint | Who | Purpose |
+|---|---|---|
+| `GET /notifications/deliveries[?status=]` | administrators, auditors | every delivery |
+| `GET /notifications/{id}/deliveries` | the recipient, administrators, auditors | the deliveries of one notification |
+| `POST /notifications/deliveries/retry[?include_failed=true]` | administrators | send due deliveries now; optionally requeue failed ones after an outage |
+
+The provider is chosen by `NOTIFICATION_PROVIDER` (`mock`, or the default `none`). The URL and API key come from the environment, with the key in the git-ignored `.env`, and bad settings stop the service at startup.
+
+**The mock provider.** `joey/mock_provider.py` runs as its own container, so Notifications reaches it over the network as it would a real provider. It provides:
+
+- an `X-Api-Key` check;
+- `POST /v1/messages` with idempotency keys;
+- `GET /v1/messages`;
+- `POST /v1/simulate` with the modes `ok`, `down` (503), `slow` and `reject` (422).
+
+**Tests.** 37 tests in `joey/services/notifications/tests/test_provider.py` call the real mock application through an in-process transport. They cover:
+
+- disabled by default;
+- successful delivery and the message format;
+- deduplicated events e-mailed once;
+- an outage with backoff and the attempt limit;
+- the audit event on failure;
+- a permanent rejection;
+- timeouts and refused connections;
+- a wrong key;
+- a lost answer not producing a second e-mail;
+- recovery through the retry endpoint;
+- four concurrent workers sending once;
+- lease expiry and an active lease;
+- endpoint permissions and filters;
+- cascade on delete;
+- startup validation;
+- the mock's own key check.
+
+**Limitation.** The provider is a mock. Plugging in a real one means implementing the same call (`POST` with an API key and an idempotency key) against that provider's API; the retry, lease and audit logic stays.
+
+| File | Caption | What it shows |
+|---|---|---|
+| `notifications-6-provider-1-sent.png` | Joey Saade \| Notification and Alert Management \| Requirement 6: Third-Party Notification Provider (mock) \| notification e-mailed through the provider | Both containers running; a new notification (201), then its delivery: `sent`, 1 attempt, the provider's `msg_...` id and the recipient's address |
+| `notifications-6-provider-2-outage-pending.png` | Joey Saade \| Notification and Alert Management \| Requirement 6: Third-Party Notification Provider (mock) \| provider outage | `docker compose stop mock-provider`; creating a notification still answers 201, and its delivery is `pending`, 1 attempt, `last_error: provider unreachable` |
+| `notifications-6-provider-3-recovered.png` | Joey Saade \| Notification and Alert Management \| Requirement 6: Third-Party Notification Provider (mock) \| recovery after the outage | `docker compose up --wait mock-provider`; the 15 s background loop had already retried, so the administrator retry finds nothing left (sent 0) and the same delivery is `sent` after 3 attempts |
+| `notifications-6-provider-4-console.png` | Joey Saade \| Notification and Alert Management \| Requirement 6: Third-Party Notification Provider (mock) \| provider side and idempotency | Inside the network, the mock provider's own list: after its restart it holds exactly one message for that notification, with Idempotency-Key `notification-11-email`. Notifications' delivery list shows every delivery `sent`, with attempt counts |
+

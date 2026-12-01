@@ -22,7 +22,11 @@ import time
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 
-from .common import db, queue_audit
+from functools import partial
+
+from .common import db as _shared_db, queue_audit
+
+db = partial(_shared_db, reuse=True)
 
 DEFAULTS = {"login": "5/300", "register": "3/60", "api": "120/60"}
 

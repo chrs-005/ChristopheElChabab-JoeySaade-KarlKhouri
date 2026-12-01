@@ -1,0 +1,27 @@
+Label:    after (working tree)
+Machine:  Windows-11-10.0.26300-SP0, 8 logical CPUs
+Python:   3.12.6
+Packages: fastapi 0.122.0, starlette 0.50.0, pydantic 2.9.2, line_profiler 5.1.0, memory-profiler 0.61.0, psutil 7.2.2, coverage 7.18.0, pytest 8.3.4, pytest-cov 7.1.0
+CPU mode: high priority
+Recorded: 2026-12-01 22:09
+
+Wall-clock seconds per phase, 3 clean runs (no profiler attached)
+phase                                   median       min       max
+list for one user x300                   2.433     2.333     3.133
+search by user x200                      1.454     1.451     1.599
+service delivery with dedup x400         4.571     4.441     4.692
+mark as read x300                        5.243     4.966     5.396
+total (sum of medians)                  13.701
+
+SQL (best of 7)
+  notifications of one user          0.389 ms   SEARCH notifications USING INDEX notifications_user (user_id=?) | USE TEMP B-TREE FOR ORDER BY
+  search user + status               0.297 ms   SEARCH notifications USING INDEX notifications_user (user_id=? AND status=?)
+  dedup by event_id                  0.174 ms   SEARCH notifications USING INDEX sqlite_autoindex_notifications_1 (event_id=?)
+
+Memory (process RSS)
+  list for one user x300             peak 78.3 MiB, growth 2.6 MiB
+  search by user x200                peak 78.8 MiB, growth 0.4 MiB
+  service delivery with dedup x400   peak 79.0 MiB, growth 0.2 MiB
+  mark as read x300                  peak 72.9 MiB, growth 0.0 MiB
+
+Workload coverage: 11.2% of all statements in the joey package (per-module figures in coverage.txt)

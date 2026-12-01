@@ -1,0 +1,30 @@
+Label:    before (code from commit c4256d8)
+Machine:  Windows-11-10.0.26300-SP0, 8 logical CPUs
+Python:   3.12.6
+Packages: fastapi 0.122.0, starlette 0.50.0, pydantic 2.9.2, line_profiler 5.1.0, memory-profiler 0.61.0, psutil 7.2.2, coverage 7.18.0, pytest 8.3.4, pytest-cov 7.1.0
+CPU mode: high priority
+Recorded: 2026-12-01 21:23
+
+Wall-clock seconds per phase, 3 clean runs (no profiler attached)
+phase                                   median       min       max
+list all assets x10                      9.670     9.403     9.942
+search by filters x180                  14.874    14.335    14.987
+asset history x300                      10.818    10.697    11.638
+get asset x300                           5.610     5.607     6.721
+create asset x150                        7.390     7.335     8.021
+total (sum of medians)                  48.361
+
+SQL (best of 7)
+  history of one asset               3.313 ms   SCAN asset_history
+  search type + criticality          4.019 ms   SCAN assets
+  search department                  8.305 ms   SCAN assets
+  search ip address                   1.68 ms   SCAN assets
+
+Memory (process RSS)
+  list all assets x10                peak 80.2 MiB, growth 17.0 MiB
+  search by filters x180             peak 92.1 MiB, growth 11.9 MiB
+  asset history x300                 peak 93.5 MiB, growth 1.4 MiB
+  get asset x300                     peak 91.8 MiB, growth 0.0 MiB
+  create asset x150                  peak 91.9 MiB, growth 0.1 MiB
+
+Workload coverage: 9.7% of all statements in the joey package (per-module figures in coverage.txt)

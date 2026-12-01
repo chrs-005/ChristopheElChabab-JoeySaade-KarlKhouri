@@ -1,0 +1,19 @@
+history of one asset
+  SQL:  SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id
+  plan: SCAN asset_history
+  best of 7: 3.313 ms
+
+search type + criticality
+  SQL:  SELECT * FROM assets WHERE type=? AND criticality=? ORDER BY id
+  plan: SCAN assets
+  best of 7: 4.019 ms
+
+search department
+  SQL:  SELECT * FROM assets WHERE department=? ORDER BY id
+  plan: SCAN assets
+  best of 7: 8.305 ms
+
+search ip address
+  SQL:  SELECT * FROM assets WHERE ip_address=? ORDER BY id
+  plan: SCAN assets
+  best of 7: 1.68 ms

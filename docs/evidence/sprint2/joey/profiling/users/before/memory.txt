@@ -1,0 +1,5 @@
+phase                                 start MiB   peak MiB  growth MiB
+list all users x30                         49.0       62.9        13.8
+get user by username x300                  62.9       78.1        15.2
+update profile x150                        58.7       58.8         0.0
+login by email x10                         58.8       58.8         0.1

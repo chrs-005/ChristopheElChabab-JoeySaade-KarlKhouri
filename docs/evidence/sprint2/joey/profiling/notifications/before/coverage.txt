@@ -1,0 +1,35 @@
+coverage.py over the workload (10.5% of all statements in the joey package, including modules this service never imports)
+Name                                                                    Stmts   Miss  Cover
+-------------------------------------------------------------------------------------------
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\__init__.py              0      0   100%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\assets.py              133    133     0%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\bootstrap_admin.py      16     16     0%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\common.py              164    117    29%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\health.py               79     79     0%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\mock_provider.py        63     63     0%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\notifications.py       147    105    29%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\outbox.py               27     27     0%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\providers.py            81     75     7%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\ratelimit.py            45     45     0%
+C:\Users\joeys\AppData\Local\Temp\tmpc6cmc0tp\joey\users.py               152    152     0%
+-------------------------------------------------------------------------------------------
+TOTAL                                                                     907    812    10%
+
+pytest-cov over the notifications suite
+joey\__init__.py                                              0      0   100%
+joey\assets.py                                              133    133     0%
+joey\bootstrap_admin.py                                      16     16     0%
+joey\common.py                                              164     35    79%
+joey\health.py                                               79     79     0%
+joey\mock_provider.py                                        63      6    90%
+joey\notifications.py                                       147      6    96%
+joey\outbox.py                                               27     20    26%
+joey\providers.py                                            81      5    94%
+joey\ratelimit.py                                            45     45     0%
+joey\services\joey_testkit.py                                33      0   100%
+joey\services\notifications\tests\conftest.py                33      0   100%
+joey\services\notifications\tests\test_notifications.py     165      0   100%
+joey\services\notifications\tests\test_provider.py          206      1    99%
+joey\users.py                                               152    152     0%
+TOTAL                                                      1344    498    63%
+110 passed, 1 warning in 80.40s (0:01:20)

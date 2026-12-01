@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -40,19 +41,54 @@ def error(status, message):
     raise HTTPException(status_code=status, detail=message)
 
 
-@contextmanager
-def db():
-    conn = sqlite3.connect(os.getenv("DATABASE_PATH", str(DB_PATH)), timeout=10)
+_local = threading.local()
+
+
+def _open(path):
+    conn = sqlite3.connect(path, timeout=10, check_same_thread=True)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+
+def _reused(path):
+    """This thread's open connection to path, opened on first use and replaced when DATABASE_PATH changes."""
+    cached = getattr(_local, "conn", None)
+    if cached is not None and _local.path == path:
+        return cached
+    if cached is not None:
+        cached.close()
+        _local.conn = None  # if the new open fails, nothing closed is left behind for the next request
+    _local.conn, _local.path = _open(path), path
+    return _local.conn
+
+
+@contextmanager
+def db(reuse=False):
+    """One transaction: commit on success, roll back on error.
+
+    reuse=False (default, the shared contract) opens and closes a connection each time. reuse=True (Joey Saade's
+    services, Sprint II requirement 4) keeps one open connection per worker thread, which saves the open, the PRAGMA
+    and the close on every request; the transaction boundaries are unchanged. A connection whose use failed is
+    closed and dropped, so the next request reconnects (for example after the database file was replaced).
+    """
+    path = os.getenv("DATABASE_PATH", str(DB_PATH))
+    conn = _reused(path) if reuse else _open(path)
     try:
         yield conn
         conn.commit()
-    except Exception:
-        conn.rollback()
+    except Exception as exc:
+        try:
+            conn.rollback()
+        except sqlite3.Error:
+            pass
+        if reuse and isinstance(exc, sqlite3.Error):
+            conn.close()
+            _local.conn = None
         raise
     finally:
-        conn.close()
+        if not reuse:
+            conn.close()
 
 
 def init_db():
@@ -144,15 +180,24 @@ def decode_token(token):
         error(401, "Invalid token")
 
 
-def current_user(authorization: str | None = Header(default=None)):
+def _resolve_user(authorization, reuse):
     if not authorization or not authorization.startswith("Bearer "):
         error(401, "Missing bearer token")
     payload = decode_token(authorization[7:])
-    with db() as conn:
+    with db(reuse=reuse) as conn:
         user = conn.execute("SELECT * FROM users WHERE id=?", (payload["sub"],)).fetchone()
     if not user or user["status"] != "Active":
         error(401, "Account unavailable")
     return row_dict(user, "password_hash")
+
+
+def current_user(authorization: str | None = Header(default=None)):
+    return _resolve_user(authorization, reuse=False)
+
+
+def current_user_reused(authorization: str | None = Header(default=None)):
+    """current_user on this thread's reused connection (opt-in, Joey Saade's services)."""
+    return _resolve_user(authorization, reuse=True)
 
 
 def require_role(user, *roles):

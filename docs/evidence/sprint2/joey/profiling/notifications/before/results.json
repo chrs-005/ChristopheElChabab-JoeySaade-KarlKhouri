@@ -1,0 +1,74 @@
+{
+  "service": "notifications",
+  "label": "before",
+  "commit": "c4256d8",
+  "timing": {
+    "list for one user x300": {
+      "median": 13.922044099999766,
+      "min": 13.677632800005085,
+      "max": 13.925025099997583
+    },
+    "search by user x200": {
+      "median": 9.017888599999424,
+      "min": 8.688365499998326,
+      "max": 9.055740399999195
+    },
+    "service delivery with dedup x400": {
+      "median": 6.926266099995701,
+      "min": 6.612818000001425,
+      "max": 7.10476049999852
+    },
+    "mark as read x300": {
+      "median": 8.461350999998103,
+      "min": 7.680089299996325,
+      "max": 8.59264339999936
+    }
+  },
+  "total_median_s": 38.327549799992994,
+  "queries": {
+    "notifications of one user": {
+      "sql": "SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC",
+      "plan": [
+        "SCAN notifications"
+      ],
+      "best_ms": 23.155
+    },
+    "search user + status": {
+      "sql": "SELECT * FROM notifications WHERE user_id=? AND status=? ORDER BY id DESC",
+      "plan": [
+        "SCAN notifications"
+      ],
+      "best_ms": 25.93
+    },
+    "dedup by event_id": {
+      "sql": "SELECT * FROM notifications WHERE event_id=?",
+      "plan": [
+        "SEARCH notifications USING INDEX sqlite_autoindex_notifications_1 (event_id=?)"
+      ],
+      "best_ms": 0.18
+    }
+  },
+  "memory": {
+    "list for one user x300": {
+      "start_mib": 65.1,
+      "peak_mib": 67.6,
+      "growth_mib": 2.5
+    },
+    "search by user x200": {
+      "start_mib": 67.6,
+      "peak_mib": 67.6,
+      "growth_mib": 0.0
+    },
+    "service delivery with dedup x400": {
+      "start_mib": 66.7,
+      "peak_mib": 66.8,
+      "growth_mib": 0.0
+    },
+    "mark as read x300": {
+      "start_mib": 66.8,
+      "peak_mib": 67.0,
+      "growth_mib": 0.3
+    }
+  },
+  "workload_coverage_pct": 10.5
+}

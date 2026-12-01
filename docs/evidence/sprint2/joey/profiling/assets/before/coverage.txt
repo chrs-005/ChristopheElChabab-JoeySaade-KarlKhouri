@@ -1,0 +1,35 @@
+coverage.py over the workload (9.7% of all statements in the joey package, including modules this service never imports)
+Name                                                                    Stmts   Miss  Cover
+-------------------------------------------------------------------------------------------
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\__init__.py              0      0   100%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\assets.py              133     93    30%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\bootstrap_admin.py      16     16     0%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\common.py              164    116    29%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\health.py               79     79     0%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\mock_provider.py        63     63     0%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\notifications.py       147    147     0%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\outbox.py               27     27     0%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\providers.py            81     81     0%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\ratelimit.py            45     45     0%
+C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\users.py               152    152     0%
+-------------------------------------------------------------------------------------------
+TOTAL                                                                     907    819    10%
+
+pytest-cov over the assets suite
+joey\__init__.py                                0      0   100%
+joey\assets.py                                133      0   100%
+joey\bootstrap_admin.py                        16     16     0%
+joey\common.py                                164     37    77%
+joey\health.py                                 79      6    92%
+joey\mock_provider.py                          63     63     0%
+joey\notifications.py                         147    147     0%
+joey\outbox.py                                 27     20    26%
+joey\providers.py                              81     81     0%
+joey\ratelimit.py                              45     45     0%
+joey\services\assets\tests\conftest.py         30      0   100%
+joey\services\assets\tests\test_assets.py     189      0   100%
+joey\services\assets\tests\test_health.py     114      0   100%
+joey\services\joey_testkit.py                  33      0   100%
+joey\users.py                                 152    152     0%
+TOTAL                                        1273    567    55%
+114 passed, 3 warnings in 34.88s

@@ -491,7 +491,13 @@ def test_database_held_by_another_writer_gives_503(database, monkeypatch):
         real_connect = sqlite3.connect
         holder = real_connect(str(database))
         holder.execute("BEGIN EXCLUSIVE")
-        monkeypatch.setattr(common.sqlite3, "connect", lambda path, timeout=10: real_connect(path, timeout=0.1))
+        monkeypatch.setattr(common.sqlite3, "connect", lambda path, timeout=10, **kw: real_connect(path, timeout=0.1, **kw))
+
+        def short_wait(path):  # the service's reused per-thread connections were opened earlier with the 10 s wait
+            conn = common._open(path)
+            conn.execute("PRAGMA busy_timeout=100")
+            return conn
+        monkeypatch.setattr(common, "_reused", short_wait)
         try:
             response = test_client.get(url("/users"), headers=admin["headers"])
         finally:
@@ -654,3 +660,44 @@ def test_concurrent_attempts_never_exceed_the_limit(client, people):
     with ThreadPoolExecutor(max_workers=8) as pool:
         codes = list(pool.map(lambda _: login_as(client, username, "WrongPassword999").status_code, range(12)))
     assert codes.count(401) == 5 and codes.count(429) == 7
+
+
+# ---------------------------------------------------------------- reused connections (requirement 4 optimisation)
+
+def test_reused_connection_is_kept_per_thread_and_default_stays_per_call(database):
+    with common.db(reuse=True) as first, common.db(reuse=True) as second:
+        assert first is second
+    with common.db() as a:
+        pass
+    with common.db() as b:
+        pass
+    assert a is not b  # the shared default (Karl's and Christophe's services) still opens and closes each time
+
+
+def test_reused_connection_still_rolls_back_a_failed_transaction(client):
+    testkit.add_user("keeper", "Regular Employee")
+    with pytest.raises(RuntimeError):
+        with common.db(reuse=True) as conn:
+            conn.execute("UPDATE users SET department='Gone' WHERE username='keeper'")
+            raise RuntimeError("abort")
+    assert testkit.count("SELECT COUNT(*) FROM users WHERE department='Gone'") == 0
+
+
+def test_reused_connection_is_replaced_after_a_database_error(database):
+    with common.db(reuse=True) as before:
+        pass
+    with pytest.raises(sqlite3.OperationalError):
+        with common.db(reuse=True) as conn:
+            conn.execute("SELECT * FROM no_such_table")
+    with common.db(reuse=True) as after:
+        assert after is not before and after.execute("SELECT 1").fetchone()[0] == 1
+
+
+def test_reused_connection_follows_a_new_database_path(database, monkeypatch, tmp_path):
+    with common.db(reuse=True) as first:
+        pass
+    other = tmp_path / "other.db"
+    monkeypatch.setenv("DATABASE_PATH", str(other))
+    with common.db(reuse=True) as second:
+        second.execute("CREATE TABLE marker(x)")
+    assert second is not first and other.exists()

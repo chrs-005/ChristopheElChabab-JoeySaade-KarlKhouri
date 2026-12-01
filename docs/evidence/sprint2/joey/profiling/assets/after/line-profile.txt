@@ -1,0 +1,54 @@
+Timer unit: 0.001 s
+
+Total time: 1.16149 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\assets.py
+Function: list_assets at line 121
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   121                                           @app.get(f"{PREFIX}/assets")
+   122                                           def list_assets(actor=Depends(current_user)):
+   123        10          0.1      0.0      0.0      require_role(actor, "Security Administrator", "Security Auditor")
+   124        20          2.8      0.1      0.2      with db() as conn:
+   125        10       1158.6    115.9     99.7          return JSONResponse([dict(x) for x in conn.execute("SELECT * FROM assets ORDER BY id")])
+
+Total time: 1.43885 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\assets.py
+Function: search_assets at line 107
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   107                                           @app.get(f"{PREFIX}/assets/search")
+   108                                           def search_assets(name: str | None = None, type: str | None = None, ip_address: str | None = None, department: str | None = None, criticality: str | None = None, actor=Depends(current_user)):
+   109       180          4.3      0.0      0.3      require_role(actor, "Security Administrator", "Security Analyst", "Security Auditor")
+   110       180          2.2      0.0      0.2      filters = {k: v for k, v in {"name": name, "type": type, "ip_address": ip_address, "department": department, "criticality": criticality}.items() if v is not None}
+   111       180          0.2      0.0      0.0      query = "SELECT * FROM assets"
+   112       180          0.1      0.0      0.0      args = []
+   113       180          0.3      0.0      0.0      if filters:
+   114       180          6.1      0.0      0.4          query += " WHERE " + " AND ".join(("name LIKE ?" if k == "name" else f"{k}=?") for k in filters)
+   115       180          1.0      0.0      0.1          args = [f"%{v}%" if k == "name" else v for k, v in filters.items()]
+   116                                               # Requirement 4: the rows are plain JSON values already, so they skip FastAPI's jsonable_encoder pass.
+   117       360         36.2      0.1      2.5      with db() as conn:
+   118       180       1388.4      7.7     96.5          return JSONResponse([dict(x) for x in conn.execute(query + " ORDER BY id", args)])
+
+Total time: 0.373381 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\assets.py
+Function: get_history at line 138
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   138                                           @app.get(f"{PREFIX}/assets/{{id}}/history")
+   139                                           def get_history(id: int, actor=Depends(current_user)):
+   140       300          4.8      0.0      1.3      require_role(actor, "Security Administrator", "Security Auditor")
+   141       600         42.5      0.1     11.4      with db() as conn:
+   142       300        326.1      1.1     87.3          return JSONResponse([dict(x) for x in conn.execute("SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id", (id,))])
+
+Total time: 0.0310102 s
+File: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\common.py
+Function: row_dict at line 116
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   116                                           def row_dict(row, *excluded):
+   117      1390         31.0      0.0    100.0      return {key: row[key] for key in row.keys() if key not in excluded}
+

@@ -1,0 +1,5 @@
+phase                                 start MiB   peak MiB  growth MiB
+list for one user x300                     75.7       78.3         2.6
+search by user x200                        78.3       78.8         0.4
+service delivery with dedup x400           78.8       79.0         0.2
+mark as read x300                          72.9       72.9         0.0

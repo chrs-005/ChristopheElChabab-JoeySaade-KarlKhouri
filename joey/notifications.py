@@ -3,13 +3,18 @@ import hmac
 import os
 import sqlite3
 from contextlib import asynccontextmanager, suppress
+from functools import partial
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Header
+from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import providers
-from .common import PREFIX, api_error_handler, current_user, db, error, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret
+from .common import PREFIX, api_error_handler, current_user_reused as current_user, db as _shared_db, error, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret
+
+# Requirement 4: one reused SQLite connection per worker thread instead of one per query (see common.db).
+db = partial(_shared_db, reuse=True)
 
 TYPES = ("Incident Assignment", "Security Alert", "System Notification", "Threat Alert", "Vulnerability Alert")
 SEVERITIES = ("Low", "Medium", "High", "Critical")
@@ -94,7 +99,8 @@ def list_for_user(user_id: int, actor=Depends(current_user)):
     with db() as conn:
         if not conn.execute("SELECT 1 FROM users WHERE id=?", (user_id,)).fetchone():
             error(404, "User not found")
-        return [row_dict(x) for x in conn.execute("SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC", (user_id,))]
+        # Requirement 4: the rows are plain JSON values already, so they skip FastAPI's jsonable_encoder pass.
+        return JSONResponse([dict(x) for x in conn.execute("SELECT * FROM notifications WHERE user_id=? ORDER BY id DESC", (user_id,))])
 
 
 @app.get(f"{PREFIX}/notifications/search")
@@ -110,7 +116,7 @@ def search_notifications(user_id: int | None = None, type: str | None = None, se
     if filters:
         query += " WHERE " + " AND ".join(f"{key}=?" for key in filters)
     with db() as conn:
-        return [row_dict(x) for x in conn.execute(query + " ORDER BY id DESC", list(filters.values()))]
+        return JSONResponse([dict(x) for x in conn.execute(query + " ORDER BY id DESC", list(filters.values()))])
 
 
 DELIVERY_STATUSES = ("pending", "sending", "sent", "failed")

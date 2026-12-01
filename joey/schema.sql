@@ -45,3 +45,9 @@ CREATE TABLE IF NOT EXISTS notification_deliveries (
  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(notification_id, channel)
 );
 CREATE INDEX IF NOT EXISTS notification_deliveries_due ON notification_deliveries(status, next_attempt_at);
+-- Requirement 4 (profiling): indexes for the lookups the profiles showed as full table scans.
+CREATE INDEX IF NOT EXISTS asset_history_asset ON asset_history(original_asset_id, id);
+CREATE INDEX IF NOT EXISTS assets_type_criticality ON assets(type, criticality);
+CREATE INDEX IF NOT EXISTS assets_department ON assets(department);
+CREATE INDEX IF NOT EXISTS assets_ip_address ON assets(ip_address);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications(user_id, status, id);

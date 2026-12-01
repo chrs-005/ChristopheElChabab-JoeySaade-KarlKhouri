@@ -1,0 +1,79 @@
+         7394035 function calls (7034163 primitive calls) in 44.680 seconds
+
+   Ordered by: cumulative time
+   List reduced from 601 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     1200    0.017    0.000   42.950    0.036 _client.py:964(_send_handling_redirects)
+     1200    0.107    0.000   42.925    0.036 _client.py:1001(_send_single_request)
+     1200    0.187    0.000   42.071    0.035 testclient.py:217(handle_request)
+    16408    0.414    0.000   41.901    0.003 base_events.py:1909(_run_once)
+26400/24000    0.282    0.000   39.882    0.002 {method 'run' of '_contextvars.Context' objects}
+      2/1    0.006    0.003   17.664   17.664 workloads.py:213(<lambda>)
+  501/300    0.006    0.000   17.655    0.059 testclient.py:461(get)
+  501/300    0.005    0.000   17.652    0.059 _client.py:1036(get)
+ 1201/300    0.023    0.000   17.648    0.059 testclient.py:421(request)
+ 1201/300    0.017    0.000   17.433    0.058 _client.py:771(request)
+ 1201/300    0.027    0.000   17.303    0.058 _client.py:879(send)
+ 1201/300    0.019    0.000   17.214    0.057 _client.py:930(_send_handling_auth)
+    21600    0.101    0.000   11.868    0.001 events.py:86(_run)
+        1    0.004    0.004   10.843   10.843 workloads.py:214(<lambda>)
+      300    8.448    0.028   10.775    0.036 notifications.py:91(list_for_user)
+23601/22401    0.085    0.000    8.555    0.000 {built-in method builtins.next}
+        1    0.005    0.005    8.462    8.462 workloads.py:216(<lambda>)
+      300    0.003    0.000    8.456    0.028 testclient.py:561(put)
+      300    0.003    0.000    8.453    0.028 _client.py:1160(put)
+     4000    0.080    0.000    8.444    0.002 common.py:43(db)
+     9600    0.057    0.000    7.840    0.001 _tasks.py:322(_run_coro)
+        1    0.009    0.009    7.742    7.742 workloads.py:207(deliver)
+      400    0.004    0.000    7.732    0.019 testclient.py:530(post)
+      400    0.002    0.000    7.728    0.019 _client.py:1123(post)
+     9600    0.078    0.000    7.670    0.001 from_thread.py:242(_call_func)
+     8400    0.023    0.000    7.272    0.001 applications.py:1131(__call__)
+     8400    0.023    0.000    7.249    0.001 applications.py:103(__call__)
+     8400    0.027    0.000    7.226    0.001 errors.py:149(__call__)
+     8400    0.036    0.000    7.199    0.001 exceptions.py:47(__call__)
+16800/8400    0.044    0.000    7.147    0.001 _exception_handler.py:31(wrapped_app)
+     8400    0.044    0.000    7.126    0.001 asyncexitstack.py:15(__call__)
+     8400    0.023    0.000    7.075    0.001 routing.py:712(__call__)
+     8400    0.058    0.000    7.052    0.001 routing.py:718(app)
+     8400    0.036    0.000    6.882    0.001 routing.py:281(handle)
+     8400    0.031    0.000    6.845    0.001 routing.py:101(app)
+
+
+
+
+===== sorted by internal time =====
+         7394035 function calls (7034163 primitive calls) in 44.680 seconds
+
+   Ordered by: internal time
+   List reduced from 601 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      300    8.448    0.028   10.775    0.036 notifications.py:91(list_for_user)
+     6200    5.336    0.001    5.336    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+      200    5.179    0.026    6.716    0.034 notifications.py:100(search_notifications)
+     2000    4.792    0.002    4.970    0.002 {built-in method _sqlite3.connect}
+     2000    2.352    0.001    2.352    0.001 {method 'commit' of 'sqlite3.Connection' objects}
+228728/1200    1.206    0.000    2.894    0.002 encoders.py:110(jsonable_encoder)
+    21208    1.115    0.000    1.115    0.000 {built-in method _overlapped.GetQueuedCompletionStatus}
+1836377/1833977    1.007    0.000    1.470    0.000 {built-in method builtins.isinstance}
+     2000    0.868    0.000    0.868    0.000 {method 'close' of 'sqlite3.Connection' objects}
+    16408    0.414    0.000   41.901    0.003 base_events.py:1909(_run_once)
+26400/24000    0.282    0.000   39.882    0.002 {method 'run' of '_contextvars.Context' objects}
+    16408    0.269    0.000    1.656    0.000 windows_events.py:761(_poll)
+   228728    0.256    0.000    0.398    0.000 dataclasses.py:1301(is_dataclass)
+   745364    0.243    0.000    0.243    0.000 {built-in method builtins.hasattr}
+    11668    0.207    0.000    0.271    0.000 common.py:80(row_dict)
+     2100    0.201    0.000    0.201    0.000 encoder.py:205(iterencode)
+6000/4800    0.197    0.000    2.501    0.001 utils.py:565(solve_dependencies)
+     1200    0.187    0.000   42.071    0.035 testclient.py:217(handle_request)
+     9600    0.180    0.000    0.973    0.000 _asyncio.py:2722(run_sync_in_worker_thread)
+4800/4779    0.150    0.000    0.149    0.000 {method 'send' of '_socket.socket' objects}
+4800/4779    0.136    0.000    0.394    0.000 proactor_events.py:820(_write_to_self)
+21314/105    0.135    0.000    0.001    0.000 {method 'acquire' of '_thread.lock' objects}
+    54602    0.135    0.000    0.135    0.000 {built-in method builtins.getattr}
+   229128    0.129    0.000    0.198    0.000 _model_construction.py:268(__instancecheck__)
+    21600    0.128    0.000    0.248    0.000 base_events.py:814(_call_soon)
+
+

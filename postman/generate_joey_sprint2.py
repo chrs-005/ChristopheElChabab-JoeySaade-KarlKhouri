@@ -160,8 +160,8 @@ provider_folder = folder("Enhancement - Third-party notification provider (Notif
             checks=["pm.test('pending with the reason', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('pending'); pm.expect(d.last_error).to.be.a('string'); });"]),
     request("Provider 5 - pending deliveries (auditor)", "GET", "notificationsUrl", "/notifications/deliveries?status=pending", "auditorToken", expect=200),
     request("Provider 6 - retry after the provider is back", "POST", "notificationsUrl", "/notifications/deliveries/retry?include_failed=true", "adminToken", expect=200,
-            description="Run after docker compose start mock-provider: due and failed deliveries are sent now.",
-            checks=["pm.test('at least one sent', () => pm.expect(pm.response.json().sent).to.be.above(0));"]),
+            description="Run after docker compose start mock-provider: due and failed deliveries are sent now. The background retry loop (every 15 s) may already have sent them, so sent can be 0.",
+            checks=["pm.test('counts reported', () => pm.expect(pm.response.json()).to.have.all.keys('requeued', 'sent', 'retry', 'failed'));"]),
     request("Provider 7 - the same delivery after recovery", "GET", "notificationsUrl", "/notifications/{{notificationId}}/deliveries", "adminToken", expect=200,
             checks=["pm.test('sent after retry', () => { const d = pm.response.json()[0]; pm.expect(d.status).to.eql('sent'); pm.expect(d.attempts).to.be.above(1); });"]),
 ], "Notification and Alert Management enhancement: e-mail copies through an external provider with retries, backoff and idempotency keys.")

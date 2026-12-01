@@ -1,13 +1,18 @@
 import json
 import sqlite3
 from contextlib import asynccontextmanager
+from functools import partial
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import ratelimit
-from .common import PREFIX, ROLES, api_error_handler, create_token, current_user, db, error, hash_password, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret, valid_email, valid_password, verify_password
+from .common import PREFIX, ROLES, api_error_handler, create_token, current_user_reused as current_user, db as _shared_db, error, hash_password, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret, valid_email, valid_password, verify_password
+
+# Requirement 4: one reused SQLite connection per worker thread instead of one per query (see common.db).
+db = partial(_shared_db, reuse=True)
 
 
 @asynccontextmanager
@@ -118,8 +123,11 @@ def login(data: Login, request: Request, response: Response):
 @app.get(f"{PREFIX}/users")
 def list_users(actor=Depends(current_user)):
     require_role(actor, "Security Administrator", "Security Auditor")
+    # Requirement 4: the rows are plain JSON values already, so they skip FastAPI's jsonable_encoder pass.
+    # Only the public columns are read, so the password hash never leaves SQLite.
     with db() as conn:
-        return [row_dict(x, "password_hash") for x in conn.execute("SELECT * FROM users ORDER BY id")]
+        rows = conn.execute("SELECT id,full_name,username,email,department,role,status,created_at,last_login_at FROM users ORDER BY id").fetchall()
+    return JSONResponse([dict(row) for row in rows])
 
 
 @app.put(f"{PREFIX}/users/{{id}}")

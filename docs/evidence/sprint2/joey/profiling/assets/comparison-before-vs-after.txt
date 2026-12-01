@@ -1,0 +1,30 @@
+assets: before (commit c4256d8) vs after (commit working tree)
+
+phase (median of 3 runs)                 before s    after s  speed-up
+list all assets x10                         9.670      1.224      7.9x
+search by filters x180                     14.874      2.756      5.4x
+asset history x300                         10.818      2.081      5.2x
+get asset x300                              5.610      2.007      2.8x
+create asset x150                           7.390      2.975      2.5x
+total                                      48.361     11.043      4.4x
+
+SQL statement (best of 7)               before ms   after ms  speed-up
+history of one asset                        3.313      0.190     17.4x
+    plan before: SCAN asset_history
+    plan after:  SEARCH asset_history USING INDEX asset_history_asset (original_asset_id=?)
+search type + criticality                   4.019      1.441      2.8x
+    plan before: SCAN assets
+    plan after:  SEARCH assets USING INDEX assets_type_criticality (type=? AND criticality=?)
+search department                           8.305      4.401      1.9x
+    plan before: SCAN assets
+    plan after:  SEARCH assets USING INDEX assets_department (department=?)
+search ip address                           1.680      0.189      8.9x
+    plan before: SCAN assets
+    plan after:  SEARCH assets USING INDEX assets_ip_address (ip_address=?)
+
+memory peak per phase (MiB)                before      after
+list all assets x10                          80.2      121.0
+search by filters x180                       92.1      130.3
+asset history x300                           93.5      131.4
+get asset x300                               91.8      131.4
+create asset x150                            91.9      131.6

@@ -191,3 +191,41 @@ Actual checks:
 - console: Docker marks the container unhealthy after three failed probes and healthy again after the repair, with 0 restarts.
 
 Next: Enhancement 3, mock notification provider (Notifications).
+
+## 2026-12-01 - Requirement 4: profiling and optimisation
+
+Added the `joey/services/profiling/` harness (same tools and pinned versions as Karl's). The baseline is commit `c4256d8`, profiled from a `git archive` export. The cProfile reports showed three causes: `jsonable_encoder` on list answers, a new SQLite connection per unit of work (three per Users request), and full scans for asset history, asset searches and per-user notifications.
+
+Optimisations:
+1. `common.db(reuse=True)` and `current_user_reused`: one connection per worker thread, opt-in for Joey's modules only. The shared default is unchanged for Karl and Christophe.
+2. Five indexes in `schema.sql`.
+3. `JSONResponse` for list answers; `list_users` selects only the public columns.
+
+Results (median of 3 runs):
+- Users 44.1 to 15.3 s (2.9x);
+- Assets 48.4 to 11.0 s (4.4x);
+- Notifications 38.3 to 13.7 s (2.8x);
+- per-user notification lookups 59-87x faster in SQL.
+
+Peak memory is higher after the change because reused connections stay open; growth per phase is about the same. This is documented as measured.
+
+A test that shortened SQLite's lock wait now also patches the reused-connection path. Four new tests cover reuse, rollback, replacement after an error and a path change. One bug was found and fixed while writing them: a failed reconnect left a closed connection cached. The slow setup of `tests/test_christophe*.py` was measured on committed code too (7.3 s against 6.4 s for the same test), so it is not caused by this change.
+
+For Karl and Christophe: nothing changes unless you call `db(reuse=True)`. The new indexes are on Joey's tables, and Reports' Users and Assets reads benefit from them.
+
+## 2026-12-01 - Enhancement 3: Third-Party Notification Provider (mock)
+
+Code in `c4256d8` (pushed). `joey/providers.py` adds `notification_deliveries`: an e-mail copy per notification, sent after the response through the provider at `NOTIFICATION_PROVIDER_URL`.
+- Each attempt carries an `Idempotency-Key`; 5xx, 429 and timeouts are retried with doubling backoff, other 4xx fail at once, and a final failure becomes an audit event.
+- Rows are claimed with a lease, and a background loop retries every 15 s.
+- `joey/mock_provider.py` runs as the `mock-provider` container. `NOTIFICATION_PROVIDER_API_KEY` is in the local `.env`, and `.env.example` lists it.
+
+Actual checks:
+- Notifications suite 110 passed (73 existing + 37 new);
+- full suite 835 passed before the commit;
+- the Compose deployment ran with `mock-provider` healthy;
+- console evidence through the host ports: delivery, an outage while the provider was stopped (pending, `provider unreachable`), and recovery (sent after 3 attempts, one message at the provider).
+
+The Postman screenshots for this enhancement were not taken. Automating Postman's import dialog failed twice (30-minute limit), so console captures were used; the requests are in the collection for a manual run.
+
+For Karl: playbook overdue alerts now also produce an e-mail delivery row when the provider is enabled. Event-id deduplication still applies, so a retried alert is e-mailed once.

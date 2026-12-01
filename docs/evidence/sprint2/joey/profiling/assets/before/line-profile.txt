@@ -1,0 +1,53 @@
+Timer unit: 0.001 s
+
+Total time: 0.967166 s
+File: C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\assets.py
+Function: list_assets at line 115
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   115                                           @app.get(f"{PREFIX}/assets")
+   116                                           def list_assets(actor=Depends(current_user)):
+   117        10          0.1      0.0      0.0      require_role(actor, "Security Administrator", "Security Auditor")
+   118        20         21.1      1.1      2.2      with db() as conn:
+   119        10        945.9     94.6     97.8          return [row_dict(x) for x in conn.execute("SELECT * FROM assets ORDER BY id")]
+
+Total time: 2.18332 s
+File: C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\assets.py
+Function: search_assets at line 102
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   102                                           @app.get(f"{PREFIX}/assets/search")
+   103                                           def search_assets(name: str | None = None, type: str | None = None, ip_address: str | None = None, department: str | None = None, criticality: str | None = None, actor=Depends(current_user)):
+   104       180          3.1      0.0      0.1      require_role(actor, "Security Administrator", "Security Analyst", "Security Auditor")
+   105       180          2.1      0.0      0.1      filters = {k: v for k, v in {"name": name, "type": type, "ip_address": ip_address, "department": department, "criticality": criticality}.items() if v is not None}
+   106       180          0.2      0.0      0.0      query = "SELECT * FROM assets"
+   107       180          0.2      0.0      0.0      args = []
+   108       180          0.3      0.0      0.0      if filters:
+   109       180          5.3      0.0      0.2          query += " WHERE " + " AND ".join(("name LIKE ?" if k == "name" else f"{k}=?") for k in filters)
+   110       180          0.6      0.0      0.0          args = [f"%{v}%" if k == "name" else v for k, v in filters.items()]
+   111       360        454.9      1.3     20.8      with db() as conn:
+   112       180       1716.6      9.5     78.6          return [row_dict(x) for x in conn.execute(query + " ORDER BY id", args)]
+
+Total time: 3.49832 s
+File: C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\assets.py
+Function: get_history at line 132
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   132                                           @app.get(f"{PREFIX}/assets/{{id}}/history")
+   133                                           def get_history(id: int, actor=Depends(current_user)):
+   134       300          4.7      0.0      0.1      require_role(actor, "Security Administrator", "Security Auditor")
+   135       600        750.9      1.3     21.5      with db() as conn:
+   136       300       2742.7      9.1     78.4          return [row_dict(x) for x in conn.execute("SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id", (id,))]
+
+Total time: 0.865702 s
+File: C:\Users\joeys\AppData\Local\Temp\tmp36n0zrna\joey\common.py
+Function: row_dict at line 80
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    80                                           def row_dict(row, *excluded):
+    81    102685        865.7      0.0    100.0      return {key: row[key] for key in row.keys() if key not in excluded}
+

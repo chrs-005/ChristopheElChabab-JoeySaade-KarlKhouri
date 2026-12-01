@@ -1,0 +1,14 @@
+login lookup
+  SQL:  SELECT * FROM users WHERE username=? OR email=?
+  plan: MULTI-INDEX OR | INDEX 1 | SEARCH users USING INDEX sqlite_autoindex_users_1 (username=?) | INDEX 2 | SEARCH users USING INDEX sqlite_autoindex_users_2 (email=?)
+  best of 7: 0.184 ms
+
+token check
+  SQL:  SELECT * FROM users WHERE id=?
+  plan: SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+  best of 7: 0.151 ms
+
+list users
+  SQL:  SELECT * FROM users ORDER BY id
+  plan: SCAN users
+  best of 7: 14.017 ms

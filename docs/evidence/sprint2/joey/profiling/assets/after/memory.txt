@@ -1,0 +1,6 @@
+phase                                 start MiB   peak MiB  growth MiB
+list all assets x10                       103.8      121.0        17.2
+search by filters x180                    121.0      130.3         9.3
+asset history x300                        130.3      131.4         1.1
+get asset x300                            131.4      131.4         0.0
+create asset x150                         131.4      131.6         0.2

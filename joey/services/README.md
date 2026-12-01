@@ -166,3 +166,11 @@ The `-e NAME` form passes each value from the shell environment by name, so it n
 ## Requirement 6: Health and Readiness Checks (Assets)
 
 `joey/health.py` (packaged and copied into the Assets image) adds `GET /health` (liveness, no database) and `GET /ready` (configuration, database, schema, disk and outbox checks; 503 with Retry-After when one fails). The Assets image's `HEALTHCHECK` now calls `/ready`. Thresholds: `READY_MIN_FREE_MB` (default 50) and `READY_MAX_OUTBOX` (default 1000). Details and evidence: [evidence README](../../docs/evidence/sprint2/joey/README.md#health-and-readiness-checks-asset-management).
+
+## Requirement 4: Profiling
+
+`profiling/` holds the harness: `workloads.py` (one seeded, repeatable workload per service) and `run_profile.py` (timing, SQL plans, cProfile, line_profiler, memory_profiler and coverage, each in its own run; `--commit` profiles an older commit from a `git archive` export; `--compare` writes the before/after table). Results and the three optimisations are in [docs/evidence/sprint2/joey/profiling/](../../docs/evidence/sprint2/joey/profiling/README.md).
+
+## Requirement 6: Third-Party Notification Provider (Notifications)
+
+`joey/providers.py` (packaged and copied into the Notifications image) e-mails each notification through an external provider, with retries, idempotency keys and an audit event when a delivery finally fails. `joey/mock_provider.py` is the provider used here; `mock-provider/` holds its Dockerfile, and Compose runs it as `mock-provider` (8110:8010). Notifications reads `NOTIFICATION_PROVIDER`, `NOTIFICATION_PROVIDER_URL`, `NOTIFICATION_PROVIDER_API_KEY` (from `.env`), `NOTIFICATION_PROVIDER_TIMEOUT`, `..._MAX_ATTEMPTS`, `..._BACKOFF_SECONDS` and `..._INTERVAL_SECONDS`. Details and evidence: [evidence README](../../docs/evidence/sprint2/joey/README.md#third-party-notification-provider-mock-notification-and-alert-management).

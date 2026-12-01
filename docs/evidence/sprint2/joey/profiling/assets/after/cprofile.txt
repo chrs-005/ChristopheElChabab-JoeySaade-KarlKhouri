@@ -1,0 +1,79 @@
+         3430555 function calls (3316183 primitive calls) in 17.444 seconds
+
+   Ordered by: cumulative time
+   List reduced from 609 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      940    0.017    0.000   15.973    0.017 _client.py:964(_send_handling_redirects)
+      940    0.101    0.000   15.947    0.017 _client.py:1001(_send_single_request)
+      940    0.164    0.000   15.150    0.016 testclient.py:217(handle_request)
+    13118    0.279    0.000   14.774    0.001 base_events.py:1909(_run_once)
+20680/18800    0.202    0.000   13.565    0.001 {method 'run' of '_contextvars.Context' objects}
+    16920    0.076    0.000    7.466    0.000 events.py:86(_run)
+        1    0.008    0.008    4.147    4.147 workloads.py:177(<lambda>)
+     7520    0.049    0.000    4.130    0.001 _tasks.py:322(_run_coro)
+        1    0.003    0.003    4.003    4.003 workloads.py:178(<lambda>)
+      150    0.002    0.000    4.000    0.027 testclient.py:530(post)
+      150    0.001    0.000    3.998    0.027 _client.py:1123(post)
+        1    0.004    0.004    3.997    3.997 workloads.py:175(<lambda>)
+     7520    0.064    0.000    3.986    0.001 from_thread.py:242(_call_func)
+        1    0.007    0.007    3.982    3.982 workloads.py:176(<lambda>)
+     6580    0.020    0.000    3.671    0.001 applications.py:1131(__call__)
+     6580    0.021    0.000    3.651    0.001 applications.py:103(__call__)
+     6580    0.023    0.000    3.630    0.001 errors.py:149(__call__)
+     6580    0.032    0.000    3.606    0.001 exceptions.py:47(__call__)
+13160/6580    0.030    0.000    3.559    0.001 _exception_handler.py:31(wrapped_app)
+     6580    0.037    0.000    3.543    0.001 asyncexitstack.py:15(__call__)
+     6580    0.019    0.000    3.500    0.001 routing.py:712(__call__)
+     6580    0.058    0.000    3.481    0.001 routing.py:718(app)
+     6580    0.026    0.000    3.308    0.001 routing.py:281(handle)
+     6580    0.025    0.000    3.281    0.000 routing.py:101(app)
+     6580    0.066    0.000    3.238    0.000 routing.py:104(app)
+     6580    0.071    0.000    3.037    0.000 routing.py:320(app)
+4700/3760    0.166    0.000    2.178    0.001 utils.py:565(solve_dependencies)
+     1880    0.023    0.000    1.935    0.001 from_thread.py:459(start_task_soon)
+     1880    0.090    0.000    1.886    0.001 from_thread.py:291(_spawn_task_from_thread)
+     2481    1.829    0.001    1.829    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+      150    0.020    0.000    1.817    0.012 assets.py:93(create_asset)
+    13118    0.064    0.000    1.573    0.000 windows_events.py:443(select)
+      180    0.888    0.005    1.467    0.008 assets.py:107(search_assets)
+    13118    0.190    0.000    1.404    0.000 windows_events.py:761(_poll)
+      2/1    0.000    0.000    1.341    1.341 workloads.py:174(<lambda>)
+
+
+
+
+===== sorted by internal time =====
+         3430555 function calls (3316183 primitive calls) in 17.444 seconds
+
+   Ordered by: internal time
+   List reduced from 609 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     2481    1.829    0.001    1.829    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+     1880    1.031    0.001    1.031    0.001 {method 'commit' of 'sqlite3.Connection' objects}
+    16878    0.994    0.000    0.994    0.000 {built-in method _overlapped.GetQueuedCompletionStatus}
+      180    0.888    0.005    1.467    0.008 assets.py:107(search_assets)
+     1540    0.829    0.001    0.829    0.001 encoder.py:205(iterencode)
+       10    0.695    0.069    1.097    0.110 assets.py:121(list_assets)
+    13118    0.279    0.000   14.774    0.001 base_events.py:1909(_run_once)
+478791/476911    0.258    0.000    0.361    0.000 {built-in method builtins.isinstance}
+20680/18800    0.202    0.000   13.565    0.001 {method 'run' of '_contextvars.Context' objects}
+    13118    0.190    0.000    1.404    0.000 windows_events.py:761(_poll)
+4700/3760    0.166    0.000    2.178    0.001 utils.py:565(solve_dependencies)
+      940    0.164    0.000   15.150    0.016 testclient.py:217(handle_request)
+     7520    0.153    0.000    0.826    0.000 _asyncio.py:2722(run_sync_in_worker_thread)
+     7520    0.120    0.000    0.996    0.000 concurrency.py:30(run_in_threadpool)
+16854/191    0.115    0.000    0.002    0.000 {method 'acquire' of '_thread.lock' objects}
+3760/3716    0.113    0.000    0.111    0.000 {method 'send' of '_socket.socket' objects}
+     1880    0.110    0.000    0.544    0.000 _urlparse.py:213(urlparse)
+     7520    0.102    0.000    1.181    0.000 utils.py:747(request_params_to_args)
+      940    0.101    0.000   15.947    0.017 _client.py:1001(_send_single_request)
+     3760    0.099    0.000    0.099    0.000 {method 'WSARecv' of '_overlapped.Overlapped' objects}
+    51580    0.094    0.000    0.179    0.000 typing.py:1492(__subclasscheck__)
+     1880    0.090    0.000    1.886    0.001 from_thread.py:291(_spawn_task_from_thread)
+75400/24760    0.086    0.000    0.239    0.000 {built-in method builtins.issubclass}
+    16920    0.085    0.000    0.165    0.000 base_events.py:814(_call_soon)
+    48342    0.084    0.000    0.084    0.000 {method 'encode' of 'str' objects}
+
+

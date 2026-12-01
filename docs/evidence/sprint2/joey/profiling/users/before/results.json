@@ -1,0 +1,78 @@
+{
+  "service": "users",
+  "label": "before",
+  "commit": "c4256d8",
+  "timing": {
+    "list all users x30": {
+      "median": 10.14374609999868,
+      "min": 9.756103899999289,
+      "max": 10.481973099998868
+    },
+    "get user by username x300": {
+      "median": 14.75901199999862,
+      "min": 14.633334999998624,
+      "max": 14.845479699997668
+    },
+    "update profile x150": {
+      "median": 11.234754000000976,
+      "min": 11.225056600000244,
+      "max": 11.42039880000084
+    },
+    "login by email x10": {
+      "median": 7.9821609999999055,
+      "min": 7.885749299999588,
+      "max": 9.541310000000522
+    }
+  },
+  "total_median_s": 44.11967309999818,
+  "queries": {
+    "login lookup": {
+      "sql": "SELECT * FROM users WHERE username=? OR email=?",
+      "plan": [
+        "MULTI-INDEX OR",
+        "INDEX 1",
+        "SEARCH users USING INDEX sqlite_autoindex_users_1 (username=?)",
+        "INDEX 2",
+        "SEARCH users USING INDEX sqlite_autoindex_users_2 (email=?)"
+      ],
+      "best_ms": 0.258
+    },
+    "token check": {
+      "sql": "SELECT * FROM users WHERE id=?",
+      "plan": [
+        "SEARCH users USING INTEGER PRIMARY KEY (rowid=?)"
+      ],
+      "best_ms": 0.241
+    },
+    "list users": {
+      "sql": "SELECT * FROM users ORDER BY id",
+      "plan": [
+        "SCAN users"
+      ],
+      "best_ms": 16.422
+    }
+  },
+  "memory": {
+    "list all users x30": {
+      "start_mib": 49.0,
+      "peak_mib": 62.9,
+      "growth_mib": 13.8
+    },
+    "get user by username x300": {
+      "start_mib": 62.9,
+      "peak_mib": 78.1,
+      "growth_mib": 15.2
+    },
+    "update profile x150": {
+      "start_mib": 58.7,
+      "peak_mib": 58.8,
+      "growth_mib": 0.0
+    },
+    "login by email x10": {
+      "start_mib": 58.8,
+      "peak_mib": 58.8,
+      "growth_mib": 0.1
+    }
+  },
+  "workload_coverage_pct": 12.9
+}

@@ -1,0 +1,25 @@
+notifications: before (commit c4256d8) vs after (commit working tree)
+
+phase (median of 3 runs)                 before s    after s  speed-up
+list for one user x300                     13.922      2.433      5.7x
+search by user x200                         9.018      1.454      6.2x
+service delivery with dedup x400            6.926      4.571      1.5x
+mark as read x300                           8.461      5.243      1.6x
+total                                      38.328     13.701      2.8x
+
+SQL statement (best of 7)               before ms   after ms  speed-up
+notifications of one user                  23.155      0.389     59.5x
+    plan before: SCAN notifications
+    plan after:  SEARCH notifications USING INDEX notifications_user (user_id=?) | USE TEMP B-TREE FOR ORDER BY
+search user + status                       25.930      0.297     87.3x
+    plan before: SCAN notifications
+    plan after:  SEARCH notifications USING INDEX notifications_user (user_id=? AND status=?)
+dedup by event_id                           0.180      0.174      1.0x
+    plan before: SEARCH notifications USING INDEX sqlite_autoindex_notifications_1 (event_id=?)
+    plan after:  SEARCH notifications USING INDEX sqlite_autoindex_notifications_1 (event_id=?)
+
+memory peak per phase (MiB)                before      after
+list for one user x300                       67.6       78.3
+search by user x200                          67.6       78.8
+service delivery with dedup x400             66.8       79.0
+mark as read x300                            67.0       72.9

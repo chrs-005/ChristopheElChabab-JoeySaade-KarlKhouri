@@ -1,0 +1,25 @@
+users: before (commit c4256d8) vs after (commit working tree)
+
+phase (median of 3 runs)                 before s    after s  speed-up
+list all users x30                         10.144      1.836      5.5x
+get user by username x300                  14.759      5.135      2.9x
+update profile x150                        11.235      4.110      2.7x
+login by email x10                          7.982      4.264      1.9x
+total                                      44.120     15.347      2.9x
+
+SQL statement (best of 7)               before ms   after ms  speed-up
+login lookup                                0.258      0.184      1.4x
+    plan before: MULTI-INDEX OR | INDEX 1 | SEARCH users USING INDEX sqlite_autoindex_users_1 (username=?) | INDEX 2 | SEARCH users USING INDEX sqlite_autoindex_users_2 (email=?)
+    plan after:  MULTI-INDEX OR | INDEX 1 | SEARCH users USING INDEX sqlite_autoindex_users_1 (username=?) | INDEX 2 | SEARCH users USING INDEX sqlite_autoindex_users_2 (email=?)
+token check                                 0.241      0.151      1.6x
+    plan before: SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+    plan after:  SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+list users                                 16.422     14.017      1.2x
+    plan before: SCAN users
+    plan after:  SCAN users
+
+memory peak per phase (MiB)                before      after
+list all users x30                           62.9       83.1
+get user by username x300                    78.1       80.3
+update profile x150                          58.8       79.0
+login by email x10                           58.8       79.0

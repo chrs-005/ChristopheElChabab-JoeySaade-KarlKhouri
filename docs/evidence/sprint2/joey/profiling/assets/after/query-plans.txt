@@ -1,0 +1,19 @@
+history of one asset
+  SQL:  SELECT * FROM asset_history WHERE original_asset_id=? ORDER BY id
+  plan: SEARCH asset_history USING INDEX asset_history_asset (original_asset_id=?)
+  best of 7: 0.19 ms
+
+search type + criticality
+  SQL:  SELECT * FROM assets WHERE type=? AND criticality=? ORDER BY id
+  plan: SEARCH assets USING INDEX assets_type_criticality (type=? AND criticality=?)
+  best of 7: 1.441 ms
+
+search department
+  SQL:  SELECT * FROM assets WHERE department=? ORDER BY id
+  plan: SEARCH assets USING INDEX assets_department (department=?)
+  best of 7: 4.401 ms
+
+search ip address
+  SQL:  SELECT * FROM assets WHERE ip_address=? ORDER BY id
+  plan: SEARCH assets USING INDEX assets_ip_address (ip_address=?)
+  best of 7: 0.189 ms

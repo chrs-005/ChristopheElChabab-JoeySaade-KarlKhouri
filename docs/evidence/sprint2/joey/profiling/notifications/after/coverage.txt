@@ -1,0 +1,35 @@
+coverage.py over the workload (11.2% of all statements in the joey package, including modules this service never imports)
+Name                      Stmts   Miss  Cover
+---------------------------------------------
+joey\__init__.py              0      0   100%
+joey\assets.py              136    136     0%
+joey\bootstrap_admin.py      16     16     0%
+joey\common.py              190    132    31%
+joey\health.py               79     79     0%
+joey\mock_provider.py        63     63     0%
+joey\notifications.py       150    108    28%
+joey\outbox.py               27     27     0%
+joey\providers.py            81     75     7%
+joey\ratelimit.py            47     47     0%
+joey\users.py               156    156     0%
+---------------------------------------------
+TOTAL                       945    839    11%
+
+pytest-cov over the notifications suite
+joey\__init__.py                                              0      0   100%
+joey\assets.py                                              136    136     0%
+joey\bootstrap_admin.py                                      16     16     0%
+joey\common.py                                              190     38    80%
+joey\health.py                                               79     79     0%
+joey\mock_provider.py                                        63      6    90%
+joey\notifications.py                                       150      6    96%
+joey\outbox.py                                               27     20    26%
+joey\providers.py                                            81      5    94%
+joey\ratelimit.py                                            47     47     0%
+joey\services\joey_testkit.py                                33      0   100%
+joey\services\notifications\tests\conftest.py                33      0   100%
+joey\services\notifications\tests\test_notifications.py     165      0   100%
+joey\services\notifications\tests\test_provider.py          206      1    99%
+joey\users.py                                               156    156     0%
+TOTAL                                                      1382    510    63%
+110 passed, 1 warning in 48.80s

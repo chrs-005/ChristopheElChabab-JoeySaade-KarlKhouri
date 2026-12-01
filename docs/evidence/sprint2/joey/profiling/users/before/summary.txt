@@ -1,0 +1,27 @@
+Label:    before (code from commit c4256d8)
+Machine:  Windows-11-10.0.26300-SP0, 8 logical CPUs
+Python:   3.12.6
+Packages: fastapi 0.122.0, starlette 0.50.0, pydantic 2.9.2, line_profiler 5.1.0, memory-profiler 0.61.0, psutil 7.2.2, coverage 7.18.0, pytest 8.3.4, pytest-cov 7.1.0
+CPU mode: high priority
+Recorded: 2026-12-01 21:10
+
+Wall-clock seconds per phase, 3 clean runs (no profiler attached)
+phase                                   median       min       max
+list all users x30                      10.144     9.756    10.482
+get user by username x300               14.759    14.633    14.845
+update profile x150                     11.235    11.225    11.420
+login by email x10                       7.982     7.886     9.541
+total (sum of medians)                  44.120
+
+SQL (best of 7)
+  login lookup                       0.258 ms   MULTI-INDEX OR | INDEX 1 | SEARCH users USING INDEX sqlite_autoindex_users_1 (username=?) | INDEX 2 | SEARCH users USING INDEX sqlite_autoindex_users_2 (email=?)
+  token check                        0.241 ms   SEARCH users USING INTEGER PRIMARY KEY (rowid=?)
+  list users                        16.422 ms   SCAN users
+
+Memory (process RSS)
+  list all users x30                 peak 62.9 MiB, growth 13.8 MiB
+  get user by username x300          peak 78.1 MiB, growth 15.2 MiB
+  update profile x150                peak 58.8 MiB, growth 0.0 MiB
+  login by email x10                 peak 58.8 MiB, growth 0.1 MiB
+
+Workload coverage: 12.9% of all statements in the joey package (per-module figures in coverage.txt)

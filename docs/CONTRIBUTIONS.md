@@ -1,5 +1,13 @@
 # Contribution record
 
+## Joey Saade: Sprint II requirement 4 profiling and optimisation, 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), built a profiling harness for the three services. It covers timing, SQL plans, cProfile, line_profiler, memory_profiler and coverage, and profiles the baseline from a git archive export. Three optimisations were implemented from the profiles: reused per-thread SQLite connections (opt-in, leaving the shared default unchanged), five indexes, and direct JSON list answers. Measured overall speed-ups: Users 2.9x, Assets 4.4x, Notifications 2.8x; the higher peak memory is reported as measured. All numbers are actual output from Joey's laptop.
+
+## Joey Saade: Sprint II enhancement Third-Party Notification Provider (Notifications), 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), added e-mail delivery of notifications through an external provider. It uses idempotency keys, retries with backoff, leases for concurrent workers and audit events on final failure, plus a mock provider container and delivery endpoints. There are 37 tests. The evidence is console screenshots of real HTTP calls against the Compose deployment, including a provider outage and its recovery. All results are actual output.
+
 ## Joey Saade: Sprint II enhancement Health and Readiness Checks (Assets), 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), added liveness and readiness endpoints to Asset Management. Readiness covers configuration, database, schema, disk and outbox checks, answers 503 with Retry-After on failure, and drives the Docker health check. There are 19 tests. The evidence is Postman screenshots with controlled database faults and a console capture of Docker's health status going unhealthy and recovering. All results are actual output.
