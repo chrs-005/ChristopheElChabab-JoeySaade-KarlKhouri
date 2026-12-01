@@ -1,85 +1,85 @@
-(node:44688) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:48084) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Sprint II - Christophe ElChabab services
 
 □ 01 Setup
 └ Log in as administrator
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 91ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 73ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Reject incorrect password
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [401 Unauthorized, 185B, 50ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [401 Unauthorized, 185B, 55ms]
   √  Expected HTTP 401
   √  Clear error response
 
 └ Register analyst
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 399B, 108ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 399B, 116ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
 
 └ Assign Security Analyst
-  PATCH http://127.0.0.1:8101/api/Joey-Saade/users/2/admin [200 OK, 394B, 20ms]
+  PATCH http://127.0.0.1:8101/api/Joey-Saade/users/7/admin [200 OK, 394B, 16ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Log in as analyst
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 49ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 71ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Register auditor
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 399B, 49ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 399B, 50ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
 
 └ Assign Security Auditor
-  PATCH http://127.0.0.1:8101/api/Joey-Saade/users/3/admin [200 OK, 394B, 14ms]
+  PATCH http://127.0.0.1:8101/api/Joey-Saade/users/8/admin [200 OK, 394B, 12ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Log in as auditor
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 47ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 56ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Register employee
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 402B, 66ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 402B, 48ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
 
 └ Log in as employee
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 69ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 68ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Register otherEmployee
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 417B, 75ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 418B, 55ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
 
 └ Log in as otherEmployee
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 77ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 301B, 98ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Register otherAnalyst
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 414B, 46ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/register [201 Created, 415B, 49ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
 
 └ Assign Security Analyst
-  PATCH http://127.0.0.1:8101/api/Joey-Saade/users/6/admin [200 OK, 409B, 21ms]
+  PATCH http://127.0.0.1:8101/api/Joey-Saade/users/11/admin [200 OK, 410B, 31ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Log in as otherAnalyst
-  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 300B, 57ms]
+  POST http://127.0.0.1:8101/api/Joey-Saade/users/login [200 OK, 301B, 53ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Create affected asset
-  POST http://127.0.0.1:8102/api/Joey-Saade/assets [201 Created, 439B, 28ms]
+  POST http://127.0.0.1:8102/api/Joey-Saade/assets [201 Created, 439B, 55ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
 
@@ -91,38 +91,38 @@ Sprint II - Christophe ElChabab services
   √  Returned fields match the submitted request
 
 └ Create IP threat
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [201 Created, 387B, 65ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [201 Created, 387B, 19ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Reject duplicate domain
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [409 Conflict, 217B, 9ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [409 Conflict, 217B, 34ms]
   √  Expected HTTP 409
   √  Clear error response
 
 └ Reject invalid IP
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 260B, 15ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 260B, 60ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject invalid hash
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 287B, 7ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 287B, 11ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject malformed domain terminator
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 256B, 6ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 256B, 7ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject missing fields
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 451B, 5ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 451B, 6ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject employee reading threats
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats [403 Forbidden, 218B, 11ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats [403 Forbidden, 218B, 12ms]
   √  Expected HTTP 403
   √  Clear error response
 
@@ -132,92 +132,92 @@ Sprint II - Christophe ElChabab services
   √  Clear error response
 
 └ List threats as auditor
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats [200 OK, 1.38kB, 7ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats [200 OK, 1.64kB, 7ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Get threat as analyst
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/4 [200 OK, 385B, 7ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/5 [200 OK, 385B, 7ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Reject unknown threat ID
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/999999999 [404 Not Found, 179B, 6ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/999999999 [404 Not Found, 179B, 5ms]
   √  Expected HTTP 404
   √  Clear error response
 
 └ Search by type
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?type=Domain [200 OK, 881B, 7ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?type=Domain [200 OK, 1.14kB, 6ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Search threats as auditor
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?type=Domain&value=cc-1796138201471.example [200 OK, 387B, 6ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?type=Domain&value=cc-1796139689354.example [200 OK, 387B, 7ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Auditor can search the created threat
 
 └ Search by severity and source
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?severity=High&source=SOC [200 OK, 387B, 5ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?severity=High&source=SOC [200 OK, 387B, 6ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Search by value
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?value=cc-1796138201471.example [200 OK, 387B, 6ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/search?value=cc-1796139689354.example [200 OK, 387B, 7ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Update threat
-  PUT http://127.0.0.1:8104/api/Christophe-ElChabab/threats/4 [200 OK, 387B, 20ms]
+  PUT http://127.0.0.1:8104/api/Christophe-ElChabab/threats/5 [200 OK, 387B, 14ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Reject analyst threat update
-  PUT http://127.0.0.1:8104/api/Christophe-ElChabab/threats/4 [403 Forbidden, 218B, 12ms]
+  PUT http://127.0.0.1:8104/api/Christophe-ElChabab/threats/5 [403 Forbidden, 218B, 23ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ Reject analyst threat deletion
-  DELETE http://127.0.0.1:8104/api/Christophe-ElChabab/threats/4 [403 Forbidden, 218B, 12ms]
+  DELETE http://127.0.0.1:8104/api/Christophe-ElChabab/threats/5 [403 Forbidden, 218B, 17ms]
   √  Expected HTTP 403
   √  Clear error response
 
 □ 03 Vulnerability Management
 └ Create vulnerability
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [201 Created, 453B, 21ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [201 Created, 453B, 61ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Create second vulnerability
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [201 Created, 457B, 59ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [201 Created, 457B, 27ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Reject CVSS outside range
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 273B, 11ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 273B, 14ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject boolean CVSS
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 287B, 23ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 287B, 67ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject boolean vulnerability asset
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 285B, 6ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 285B, 8ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject invalid CVE
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 283B, 6ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 283B, 44ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject nonstandard CVE digits
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 283B, 6ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [400 Bad Request, 283B, 5ms]
   √  Expected HTTP 400
   √  Clear error response
 
@@ -227,126 +227,126 @@ Sprint II - Christophe ElChabab services
   √  Clear error response
 
 └ List vulnerabilities as auditor
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [200 OK, 777B, 7ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [200 OK, 777B, 6ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Get vulnerability
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 448B, 5ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 448B, 7ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Reject unknown vulnerability
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/999999999 [404 Not Found, 186B, 5ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/999999999 [404 Not Found, 186B, 7ms]
   √  Expected HTTP 404
   √  Clear error response
 
 └ Search CVE
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/search?cve_id=CVE-2026-12345 [200 OK, 777B, 8ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/search?cve_id=CVE-2026-12345 [200 OK, 777B, 6ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Search asset and severity
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/search?asset_id=1&severity=High [200 OK, 450B, 7ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/search?asset_id=2&severity=High [200 OK, 450B, 8ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Reject auditor update
-  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [403 Forbidden, 218B, 14ms]
+  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [403 Forbidden, 218B, 19ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ Reject lifecycle skip
-  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [409 Conflict, 203B, 10ms]
+  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [409 Conflict, 203B, 26ms]
   √  Expected HTTP 409
   √  Clear error response
 
 └ Update vulnerability information
-  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 461B, 12ms]
+  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 461B, 14ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Vulnerability -> Under Investigation
-  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 476B, 21ms]
+  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 476B, 13ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Vulnerability -> In Progress
-  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 468B, 13ms]
+  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 468B, 18ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Vulnerability -> Resolved
-  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 495B, 14ms]
+  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 495B, 71ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Vulnerability -> Closed
-  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 493B, 68ms]
+  PUT http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 493B, 23ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Search closed vulnerabilities
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/search?status=Closed [200 OK, 495B, 7ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/search?status=Closed [200 OK, 495B, 16ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Reject analyst deletion
-  DELETE http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [403 Forbidden, 218B, 12ms]
+  DELETE http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [403 Forbidden, 218B, 15ms]
   √  Expected HTTP 403
   √  Clear error response
 
 □ 04 Incident Management
 └ Report incident as employee
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [201 Created, 465B, 26ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [201 Created, 465B, 20ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Create second incident
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [201 Created, 469B, 16ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [201 Created, 469B, 19ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Report incident as other employee
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [201 Created, 473B, 15ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [201 Created, 474B, 13ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Reject invalid severity
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 284B, 15ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 284B, 5ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject boolean reporter
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 288B, 8ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 288B, 10ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject boolean incident asset
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 285B, 5ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 285B, 10ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Reject reporter impersonation
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [403 Forbidden, 204B, 17ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [403 Forbidden, 204B, 92ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ List incidents as administrator
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [200 OK, 1.11kB, 10ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [200 OK, 2.13kB, 26ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ List incidents as auditor
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [200 OK, 1.11kB, 8ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [200 OK, 2.13kB, 8ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Auditor sees both reporters
@@ -358,43 +358,43 @@ Sprint II - Christophe ElChabab services
   √  Only own reports returned
 
 └ Employee scope cannot be overridden by query
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents?reporter_id=5&assigned_to=2&role=Security%20Administrator [200 OK, 779B, 7ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents?reporter_id=10&assigned_to=7&role=Security%20Administrator [200 OK, 779B, 6ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Query cannot change employee identity or scope
 
 └ Get own incident
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1 [200 OK, 460B, 8ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4 [200 OK, 460B, 7ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Reject another employee reading incident
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1 [403 Forbidden, 199B, 13ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4 [403 Forbidden, 199B, 12ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ Reject unassigned analyst reading incident
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1 [403 Forbidden, 203B, 21ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4 [403 Forbidden, 203B, 21ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ Reject unknown incident ID
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/999999999 [404 Not Found, 181B, 17ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/999999999 [404 Not Found, 181B, 9ms]
   √  Expected HTTP 404
   √  Clear error response
 
 └ Reject employee assignment
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/assign [403 Forbidden, 218B, 12ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/assign [403 Forbidden, 218B, 15ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ Reject nonanalyst assignee
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/assign [400 Bad Request, 208B, 6ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/assign [400 Bad Request, 208B, 12ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Assign incident to analyst
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/assign [200 OK, 457B, 14ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/assign [200 OK, 457B, 16ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
@@ -407,145 +407,145 @@ Sprint II - Christophe ElChabab services
   √  Only assigned incidents returned
 
 └ Analyst scope cannot be overridden by query
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents?assigned_to=4&reporter_id=5&role=Security%20Administrator [200 OK, 448B, 25ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents?assigned_to=9&reporter_id=10&role=Security%20Administrator [200 OK, 448B, 26ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Query cannot change analyst identity or scope
 
 └ Reject incident lifecycle skip
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/status [409 Conflict, 203B, 6ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/status [409 Conflict, 203B, 7ms]
   √  Expected HTTP 409
   √  Clear error response
 
 └ Reject employee changing status
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/status [403 Forbidden, 218B, 12ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/status [403 Forbidden, 218B, 13ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ Add investigation note
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/notes [201 Created, 296B, 25ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/notes [201 Created, 296B, 24ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Reject empty note
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/notes [400 Bad Request, 269B, 9ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/notes [400 Bad Request, 269B, 7ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ Retrieve incident with notes
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1 [200 OK, 622B, 8ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4 [200 OK, 622B, 8ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Incident -> Under Investigation
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/status [200 OK, 637B, 13ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/status [200 OK, 637B, 12ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Incident -> Mitigated
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/status [200 OK, 627B, 26ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/status [200 OK, 627B, 19ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Incident -> Resolved
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/status [200 OK, 656B, 13ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/status [200 OK, 656B, 11ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 └ Incident -> Closed
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/status [200 OK, 654B, 14ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/status [200 OK, 654B, 12ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
 
 □ 05 Peer integration
 └ Verify assignment notification
-  GET http://127.0.0.1:8103/api/Joey-Saade/notifications/user/2 [200 OK, 645B, 7ms]
-  GET http://127.0.0.1:8103/api/Joey-Saade/notifications/user/2 [200 OK, 645B, 5ms]
+  GET http://127.0.0.1:8103/api/Joey-Saade/notifications/user/7 [200 OK, 646B, 5ms]
+  GET http://127.0.0.1:8103/api/Joey-Saade/notifications/user/7 [200 OK, 646B, 4ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Assignment notice exists
   √  This run produced the expected event
 
 └ Verify threat audit entries
-  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?related_service=threats [200 OK, 2.48kB, 8ms]
-  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?related_service=threats [200 OK, 2.48kB, 5ms]
+  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?related_service=threats [200 OK, 4.8kB, 5ms]
+  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?related_service=threats [200 OK, 4.8kB, 5ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Real audit records exist
   √  This run produced the expected event
 
 └ Verify incident assignment audit
-  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=incident_assigned [200 OK, 536B, 4ms]
-  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=incident_assigned [200 OK, 535B, 4ms]
+  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=incident_assigned [200 OK, 1.72kB, 5ms]
+  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=incident_assigned [200 OK, 1.72kB, 5ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Real audit records exist
   √  This run produced the expected event
 
 └ Verify permission violation audit
-  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=unauthorized_access [200 OK, 4.83kB, 5ms]
-  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=unauthorized_access [200 OK, 4.83kB, 7ms]
+  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=unauthorized_access [200 OK, 11.39kB, 6ms]
+  GET http://127.0.0.1:8107/api/Karl-Khouri/logs/search?action=unauthorized_access [200 OK, 11.39kB, 5ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Real audit records exist
   √  This run produced the expected event
 
 └ Verify threats report
-  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/threats [200 OK, 377B, 23ms]
+  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/threats [200 OK, 377B, 59ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Verify vulnerabilities report
-  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/vulnerabilities [200 OK, 401B, 22ms]
+  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/vulnerabilities [200 OK, 401B, 19ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Verify incidents report
-  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/incidents [200 OK, 399B, 26ms]
+  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/incidents [200 OK, 399B, 20ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Verify summary report
-  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/summary [200 OK, 2.99kB, 33ms]
+  GET http://127.0.0.1:8109/api/Karl-Khouri/reports/summary [200 OK, 3.18kB, 33ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  All report sources available
 
 □ 06 Professional enhancements
 └ Import configured mock threat feed
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats/feed/import [200 OK, 192B, 15ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats/feed/import [200 OK, 192B, 22ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  All mock indicators processed
 
 └ Retry feed without duplicates
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats/feed/import [200 OK, 192B, 14ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats/feed/import [200 OK, 192B, 13ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Repeat import is idempotent
 
 └ Reject analyst feed import
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats/feed/import [403 Forbidden, 218B, 13ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats/feed/import [403 Forbidden, 218B, 11ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ Save assigned incident
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/saved [201 Created, 158B, 20ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/saved [201 Created, 158B, 33ms]
   √  Expected HTTP 201
   √  Response has expected JSON shape
 
 └ Reject duplicate save
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/saved [409 Conflict, 187B, 15ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/saved [409 Conflict, 187B, 7ms]
   √  Expected HTTP 409
   √  Clear error response
 
 └ List own saved incidents
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/saved [200 OK, 539B, 7ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/saved [200 OK, 539B, 5ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Own incident is saved
@@ -557,12 +557,12 @@ Sprint II - Christophe ElChabab services
   √  Bookmarks are private
 
 └ Reject removing another analyst bookmark
-  DELETE http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/saved [404 Not Found, 187B, 6ms]
+  DELETE http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/saved [404 Not Found, 187B, 4ms]
   √  Expected HTTP 404
   √  Clear error response
 
 └ Reassign saved incident
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/assign [200 OK, 654B, 11ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/assign [200 OK, 655B, 12ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
@@ -570,18 +570,18 @@ Sprint II - Christophe ElChabab services
   √  New analyst assigned
 
 └ Hide saved incident after reassignment
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/saved [200 OK, 126B, 7ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/saved [200 OK, 126B, 26ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Access loss hides saved incident
 
 └ Remove own bookmark after reassignment
-  DELETE http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/saved [200 OK, 161B, 17ms]
+  DELETE http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/saved [200 OK, 161B, 9ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Restore original incident assignee
-  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/1/assign [200 OK, 654B, 13ms]
+  PUT http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/4/assign [200 OK, 654B, 19ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
   √  Returned fields match the submitted request
@@ -589,22 +589,22 @@ Sprint II - Christophe ElChabab services
 
 □ 07 HTTP error distinctions
 └ threats HTTP 400
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 451B, 24ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [400 Bad Request, 451B, 9ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ threats HTTP 401
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats [401 Unauthorized, 186B, 3ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats [401 Unauthorized, 186B, 5ms]
   √  Expected HTTP 401
   √  Clear error response
 
 └ threats HTTP 403
-  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [403 Forbidden, 218B, 11ms]
+  POST http://127.0.0.1:8104/api/Christophe-ElChabab/threats [403 Forbidden, 218B, 12ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ threats HTTP 404
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/999999999 [404 Not Found, 179B, 15ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/999999999 [404 Not Found, 179B, 16ms]
   √  Expected HTTP 404
   √  Clear error response
 
@@ -614,68 +614,68 @@ Sprint II - Christophe ElChabab services
   √  Clear error response
 
 └ vulnerabilities HTTP 401
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [401 Unauthorized, 186B, 5ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [401 Unauthorized, 186B, 4ms]
   √  Expected HTTP 401
   √  Clear error response
 
 └ vulnerabilities HTTP 403
-  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [403 Forbidden, 218B, 15ms]
+  POST http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities [403 Forbidden, 218B, 14ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ vulnerabilities HTTP 404
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/999999999 [404 Not Found, 186B, 9ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/999999999 [404 Not Found, 186B, 14ms]
   √  Expected HTTP 404
   √  Clear error response
 
 └ incidents HTTP 400
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 513B, 6ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [400 Bad Request, 513B, 4ms]
   √  Expected HTTP 400
   √  Clear error response
 
 └ incidents HTTP 401
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [401 Unauthorized, 186B, 5ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [401 Unauthorized, 186B, 4ms]
   √  Expected HTTP 401
   √  Clear error response
 
 └ incidents HTTP 403
-  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [403 Forbidden, 218B, 12ms]
+  POST http://127.0.0.1:8106/api/Christophe-ElChabab/incidents [403 Forbidden, 218B, 11ms]
   √  Expected HTTP 403
   √  Clear error response
 
 └ incidents HTTP 404
-  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/999999999 [404 Not Found, 181B, 16ms]
+  GET http://127.0.0.1:8106/api/Christophe-ElChabab/incidents/999999999 [404 Not Found, 181B, 7ms]
   √  Expected HTTP 404
   √  Clear error response
 
 □ 08 Cleanup
 └ Delete domain threat
-  DELETE http://127.0.0.1:8104/api/Christophe-ElChabab/threats/4 [200 OK, 153B, 14ms]
+  DELETE http://127.0.0.1:8104/api/Christophe-ElChabab/threats/5 [200 OK, 153B, 9ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Confirm deleted threat
-  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/4 [404 Not Found, 179B, 10ms]
+  GET http://127.0.0.1:8104/api/Christophe-ElChabab/threats/5 [404 Not Found, 179B, 15ms]
   √  Expected HTTP 404
   √  Clear error response
 
 └ Delete IP threat
-  DELETE http://127.0.0.1:8104/api/Christophe-ElChabab/threats/5 [200 OK, 153B, 12ms]
+  DELETE http://127.0.0.1:8104/api/Christophe-ElChabab/threats/6 [200 OK, 153B, 11ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Delete vulnerability
-  DELETE http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 160B, 16ms]
+  DELETE http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [200 OK, 160B, 14ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
 └ Confirm deleted vulnerability
-  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [404 Not Found, 186B, 15ms]
+  GET http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/1 [404 Not Found, 186B, 6ms]
   √  Expected HTTP 404
   √  Clear error response
 
 └ Delete second vulnerability
-  DELETE http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/2 [200 OK, 160B, 12ms]
+  DELETE http://127.0.0.1:8105/api/Christophe-ElChabab/vulnerabilities/2 [200 OK, 160B, 19ms]
   √  Expected HTTP 200
   √  Response has expected JSON shape
 
@@ -692,9 +692,9 @@ Sprint II - Christophe ElChabab services
 ├─────────────────────────┼───────────────────┼──────────────────┤
 │              assertions │               293 │                0 │
 ├─────────────────────────┴───────────────────┴──────────────────┤
-│ total run duration: 4.2s                                       │
+│ total run duration: 4.4s                                       │
 ├────────────────────────────────────────────────────────────────┤
-│ total data received: 47.2kB (approx)                           │
+│ total data received: 70.08kB (approx)                          │
 ├────────────────────────────────────────────────────────────────┤
-│ average response time: 18ms [min: 3ms, max: 108ms, s.d.: 19ms] │
+│ average response time: 20ms [min: 4ms, max: 116ms, s.d.: 21ms] │
 └────────────────────────────────────────────────────────────────┘
