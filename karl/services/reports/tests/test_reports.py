@@ -391,3 +391,16 @@ def test_invalid_breaker_settings_stop_startup(monkeypatch, variable, value):
     monkeypatch.setenv(variable, value)
     with pytest.raises(RuntimeError):
         reports.breaker_settings()
+
+
+# ---------------------------------------------------------------- requirement 5: unexpected server error
+
+def test_database_fault_returns_a_safe_500(people, tmp_path, monkeypatch):
+    """Controlled fault: the database path becomes a folder, so SQLite cannot open it while the service runs."""
+    from fastapi.testclient import TestClient
+    with TestClient(reports.app, raise_server_exceptions=False) as faulty:
+        monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
+        response = faulty.get(url("/reports/summary"), headers=people["admin"]["headers"])
+    assert response.status_code == 500
+    assert response.json() == {"status": "error", "message": "Internal server error"}
+    assert str(tmp_path) not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text

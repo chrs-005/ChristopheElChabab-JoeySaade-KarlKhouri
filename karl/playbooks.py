@@ -114,7 +114,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Karl Khouri — Security Playbook and Response Automation", lifespan=lifespan)
-api_error_handler(app)
+api_error_handler(app, validation_status=400)
 
 
 class StepCreate(BaseModel):

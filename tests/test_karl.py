@@ -89,7 +89,7 @@ def test_log_creation_rules_and_deduplication(clients):
     assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": None}, headers=service).status_code == 400
     assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": "evt-2", "severity": "Loud"}, headers=service).status_code == 400
     assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": "evt-3", "occurred_at": "2999-01-01T00:00:00Z"}, headers=service).status_code == 400
-    assert c["logs"].post(f"{PREFIX}/logs", json={"action": "Bad Action"}, headers=admin_h).status_code == 422  # Pydantic validation: 422 until the shared handler's 400 switch
+    assert c["logs"].post(f"{PREFIX}/logs", json={"action": "Bad Action"}, headers=admin_h).status_code == 400  # Pydantic validation
     # Users cannot choose who an entry is attributed to.
     assert c["logs"].post(f"{PREFIX}/logs", json={"action": "manual_note", "actor_label": "someone_else"}, headers=admin_h).status_code == 400
     manual = c["logs"].post(f"{PREFIX}/logs", json={"action": "manual_note", "description": "Reviewed firewall"}, headers=admin_h)
@@ -186,7 +186,7 @@ def test_playbook_ordering_transitions_and_history(clients):
     pid = playbook["id"]
     first, second = (a["id"] for a in playbook["actions"])
     step = {"description": "Warn staff", "step_order": 3}
-    assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={"description": "Warn staff"}, headers=admin_h).status_code == 422  # step number required (Pydantic validation: 422 until the shared handler's 400 switch)
+    assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={"description": "Warn staff"}, headers=admin_h).status_code == 400  # step number required (Pydantic validation)
     assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={**step, "step_order": 2}, headers=admin_h).status_code == 409
     assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={**step, "step_order": 5}, headers=admin_h).status_code == 400
     assert c["playbooks"].post(f"{PREFIX}/playbooks/999999/actions", json=step, headers=admin_h).status_code == 404

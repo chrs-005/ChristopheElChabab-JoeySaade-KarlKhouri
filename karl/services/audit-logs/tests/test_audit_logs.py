@@ -222,7 +222,7 @@ def test_search_date_boundaries(client, people, seeded, query, count):
     ("?severity=Loud", 400),
     ("?start_date=yesterday", 400),
     ("?start_date=2026-10-05&end_date=2026-10-01", 400),
-    ("?actor_user_id=abc", 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+    ("?actor_user_id=abc", 400),  # Pydantic validation
 ])
 def test_search_rejects_invalid_filters(client, people, query, expected):
     response = client.get(url(f"/logs/search{query}"), headers=people["admin"]["headers"])
@@ -238,7 +238,7 @@ def test_search_returns_actor_history_after_seeded_events(client, people, seeded
 
 def test_missing_and_malformed_ids(client, people):
     assert client.get(url("/logs/999999"), headers=people["admin"]["headers"]).status_code == 404
-    assert client.get(url("/logs/abc"), headers=people["admin"]["headers"]).status_code == 422
+    assert client.get(url("/logs/abc"), headers=people["admin"]["headers"]).status_code == 400
 
 
 def test_user_without_activity_gets_an_empty_list(client, people):
@@ -446,3 +446,16 @@ def test_replaced_database_with_the_same_counter_is_not_served_from_cache(client
         conn.execute("UPDATE audit_log_version SET version=?", (counter,))  # same counter value, different database
     response = get(client, admin, "/logs")
     assert response.headers["X-Cache"] == "MISS" and response.json() == [] and first.json() != []
+
+
+# ---------------------------------------------------------------- requirement 5: unexpected server error
+
+def test_database_fault_returns_a_safe_500(people, tmp_path, monkeypatch):
+    """Controlled fault: the database path becomes a folder, so SQLite cannot open it while the service runs."""
+    from fastapi.testclient import TestClient
+    with TestClient(audit_logs.app, raise_server_exceptions=False) as faulty:
+        monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
+        response = faulty.get(url("/logs"), headers=people["admin"]["headers"])
+    assert response.status_code == 500
+    assert response.json() == {"status": "error", "message": "Internal server error"}
+    assert str(tmp_path) not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text

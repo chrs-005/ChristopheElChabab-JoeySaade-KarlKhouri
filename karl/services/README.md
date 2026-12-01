@@ -83,7 +83,7 @@ Each recipe is a single `python` or `pyb` command, so the targets behave the sam
 **API tests** drive each FastAPI app through `TestClient`. They cover:
 
 - successful and failing requests;
-- missing records (404) and invalid input (400; body and parameter type errors return 422 until the shared handler's 400 switch);
+- missing records (404) and invalid input (400, including body and parameter type errors);
 - conflicts (409);
 - the handout's role matrix (200/201 against 401 and 403);
 - side effects, such as outbox rows, history rows and immutability.
@@ -92,9 +92,9 @@ Each recipe is a single `python` or `pyb` command, so the targets behave the sam
 
 | Service | Tests | Representative cases |
 |---|---|---|
-| Audit Logging | 118 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (400); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down; read-cache hits, invalidation by any writer and access rules |
-| Playbooks | 103 | Next-step-number rule (409/400); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration; overdue-action alerts, recipients and duplicate prevention |
-| Reports | 109 | Grouping with `Unspecified`; record timestamps parsed exactly like request dates; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/401/403; circuit breaker states, transitions and fallback; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
+| Audit Logging | 119 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (400); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down; read-cache hits, invalidation by any writer and access rules |
+| Playbooks | 104 | Next-step-number rule (409/400); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration; overdue-action alerts, recipients and duplicate prevention |
+| Reports | 110 | Grouping with `Unspecified`; record timestamps parsed exactly like request dates; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/401/403; circuit breaker states, transitions and fallback; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
 
 To check that the tests catch real defects, six rules were broken one at a time in the service code. Each break made its suite fail:
 

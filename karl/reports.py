@@ -37,7 +37,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Karl Khouri — Security Reports", lifespan=lifespan)
-api_error_handler(app)
+api_error_handler(app, validation_status=400)
 
 
 _client = None

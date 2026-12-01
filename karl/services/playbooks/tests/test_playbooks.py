@@ -110,12 +110,12 @@ def test_creator_steps_and_timestamps_come_from_the_server(client, people, playb
 @pytest.mark.parametrize("change, expected", [
     ({"category": "Weather"}, 400),
     ({"severity": "Huge"}, 400),
-    ({"name": ""}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+    ({"name": ""}, 400),  # Pydantic validation
     ({"steps": [{"description": "d", "step_order": 2}]}, 400),                              # gap: must start at 1
     ({"steps": [{"description": "a", "step_order": 1}, {"description": "b", "step_order": 1}]}, 400),  # duplicate number
     ({"steps": [{"description": "d", "assigned_to": 999999}]}, 400),                        # unknown assignee
-    ({"steps": [{"description": "d"}] * 51}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
-    ({"created_by": 1}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+    ({"steps": [{"description": "d"}] * 51}, 400),  # Pydantic validation
+    ({"created_by": 1}, 400),  # Pydantic validation
 ])
 def test_invalid_playbooks_are_rejected_and_nothing_is_stored(client, people, body, change, expected):
     response = client.post(url("/playbooks"), json={**body, **change}, headers=people["admin"]["headers"])
@@ -220,7 +220,7 @@ def test_status_update_permissions(client, people, playbook, change, role, expec
     ({}, 400),                                                    # nothing to change
     ({"status": "Done"}, 400),
     ({"note": "only a note"}, 400),
-    ({"assigned_to": "x"}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+    ({"assigned_to": "x"}, 400),  # Pydantic validation
     ({"status": "In Progress", "completion_date": "2026-10-01T00:00:00Z"}, 400),  # date only with Completed
 ])
 def test_invalid_status_requests(client, people, playbook, change, fields, expected):
@@ -525,3 +525,16 @@ def test_invalid_alert_settings_stop_startup(monkeypatch, variable, value):
     monkeypatch.setenv(variable, value)
     with pytest.raises(RuntimeError):
         playbooks.alert_settings()
+
+
+# ---------------------------------------------------------------- requirement 5: unexpected server error
+
+def test_database_fault_returns_a_safe_500(people, tmp_path, monkeypatch):
+    """Controlled fault: the database path becomes a folder, so SQLite cannot open it while the service runs."""
+    from fastapi.testclient import TestClient
+    with TestClient(playbooks.app, raise_server_exceptions=False) as faulty:
+        monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
+        response = faulty.get(url("/playbooks"), headers=people["admin"]["headers"])
+    assert response.status_code == 500
+    assert response.json() == {"status": "error", "message": "Internal server error"}
+    assert str(tmp_path) not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text

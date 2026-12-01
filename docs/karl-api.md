@@ -2,7 +2,7 @@
 
 Karl Khouri owns Security Audit Logging, Security Playbook and Response Automation, and Security Reports. Each runs as its own FastAPI process under `/api/Karl-Khouri`; OpenAPI is at each process's `/docs`. Code is in [`karl/`](../karl/), tables in [`karl/schema.sql`](../karl/schema.sql). The services use the team's bearer tokens and error format from [`joey/common.py`](../joey/common.py) and the same SQLite file (`DATABASE_PATH`) so foreign keys to `users(id)` hold. Run commands are in the [README](../README.md).
 
-Errors use `{status: "error", message: "..."}` like the other services. 401 missing/invalid token or service key, 403 forbidden role or object, 404 absent record, 409 conflict or invalid workflow transition, 400 invalid input (Sprint II; request-body and parameter type errors still return 422 until the shared handler's 400 switch is enabled), 503 upstream failure (reports only). Unknown body fields are rejected. Dates in filters accept `YYYY-MM-DD` or ISO-8601 datetimes; a bare `end_date` covers the whole day.
+Errors use `{status: "error", message: "..."}` like the other services. 401 missing/invalid token or service key, 403 forbidden role or object, 404 absent record, 409 conflict or invalid workflow transition, 400 invalid input, including request-body and parameter type errors (Sprint II), 500 unexpected error with no internal details, 503 upstream failure (reports only). Unknown body fields are rejected. Dates in filters accept `YYYY-MM-DD` or ISO-8601 datetimes; a bare `end_date` covers the whole day.
 
 ## Security Audit Logging (port 8007)
 
