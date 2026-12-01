@@ -1,0 +1,11 @@
+**
+!joey/
+!joey/__init__.py
+!joey/common.py
+!joey/schema.sql
+!christophe/
+!christophe/*.py
+!christophe/schema.sql
+!christophe/services/
+!christophe/services/incidents/
+!christophe/services/incidents/requirements.txt
