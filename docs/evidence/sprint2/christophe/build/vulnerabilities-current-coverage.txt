@@ -1,0 +1,17 @@
+..........................                                               [100%]
+============================== warnings summary ===============================
+christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+christophe/services/vulnerabilities/tests/test_vulnerabilities_errors.py: 14 warnings
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\pydantic\main.py:1086: PydanticDeprecatedSince20: The `__fields__` attribute is deprecated, use `model_fields` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+26 passed, 15 warnings in 1.79s
+Name                            Stmts   Miss  Cover   Missing
+-------------------------------------------------------------
+christophe\vulnerabilities.py      92      3    97%   97, 101, 107
+-------------------------------------------------------------
+TOTAL                              92      3    97%

@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "Sprint II - Christophe controlled database faults",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run http_fault_demo.py for the named service/status, import its private environment, and run only the matching folder. These are real requests against the actual application with a disposable faulty database."
+  },
+  "item": [
+    {
+      "name": "HTTP 500",
+      "item": [
+        {
+          "name": "Unexpected database schema error",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{faultToken}}"
+              }
+            ],
+            "url": "{{faultUrl}}/api/Christophe-ElChabab/{{faultService}}",
+            "description": "Christophe ElChabab \u2014 Unexpected database schema error. Expected HTTP 500. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HTTP 503",
+      "item": [
+        {
+          "name": "Database temporarily unavailable",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{faultToken}}"
+              }
+            ],
+            "url": "{{faultUrl}}/api/Christophe-ElChabab/{{faultService}}",
+            "description": "Christophe ElChabab \u2014 Database temporarily unavailable. Expected HTTP 503. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

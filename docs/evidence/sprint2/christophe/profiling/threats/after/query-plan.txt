@@ -1,0 +1,3 @@
+SELECT * FROM threats WHERE severity=? AND source=? ORDER BY id
+('High', 'Feed 3')
+[(4, 0, 61, 'SEARCH threats USING INDEX threats_severity_source (severity=? AND source=?)')]

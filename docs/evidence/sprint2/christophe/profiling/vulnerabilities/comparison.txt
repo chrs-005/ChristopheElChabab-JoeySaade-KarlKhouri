@@ -1,0 +1,5 @@
+Christophe ElChabab | vulnerabilities | Requirement 4 | before/after
+Median seconds: 0.603218 -> 0.113613
+Ratio before/after: 5.309
+Peak RSS MiB: 62.770 -> 61.344
+Same workload and row count; use the coverage and profiler outputs alongside these timings.

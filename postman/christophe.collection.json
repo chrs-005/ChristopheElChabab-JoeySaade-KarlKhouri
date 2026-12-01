@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "Sprint I \u2014 Christophe ElChabab services",
+    "name": "Sprint II - Christophe ElChabab services",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run folders in order against your own system. Fill administrator credentials and newUserPassword locally. Setup creates role accounts and an asset through Joey APIs. Threats/vulnerabilities/incidents are Christophe ElChabab routes; integration calls verify Karl/Joey services. No saved response is fabricated. Capture actual screenshots before Cleanup."
+    "description": "Run folders in order against your own system. Fill administrator credentials and newUserPassword locally. Setup creates role accounts and an asset through Joey APIs. Threats/vulnerabilities/incidents are Christophe ElChabab routes; integration calls verify Karl/Joey services. Capture actual screenshots before Cleanup."
   },
   "item": [
     {
@@ -451,6 +451,118 @@
           ]
         },
         {
+          "name": "Register otherAnalyst",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{userUrl}}/api/Joey-Saade/users/register",
+            "description": "Christophe ElChabab \u2014 Register otherAnalyst. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Christophe ElChabab otherAnalyst\",\n  \"username\": \"cc_otherAnalyst_{{runTag}}\",\n  \"email\": \"cc_otherAnalyst_{{runTag}}@example.test\",\n  \"password\": \"{{newUserPassword}}\",\n  \"department\": \"SOC\",\n  \"role\": \"Regular Employee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
+                  "if (pm.response.code === 201) pm.environment.set('otherAnalystId', pm.response.json().id);",
+                  "if (pm.response.code === 201) pm.environment.set('otherAnalystUsername', pm.response.json().username);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Assign Security Analyst",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{userUrl}}/api/Joey-Saade/users/{{otherAnalystId}}/admin",
+            "description": "Christophe ElChabab \u2014 Assign Security Analyst. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Security Analyst\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log in as otherAnalyst",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{userUrl}}/api/Joey-Saade/users/login",
+            "description": "Christophe ElChabab \u2014 Log in as otherAnalyst. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username_or_email\": \"{{otherAnalystUsername}}\",\n  \"password\": \"{{newUserPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
+                  "if (pm.response.code === 200) pm.environment.set('otherAnalystToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Create affected asset",
           "request": {
             "method": "POST",
@@ -631,7 +743,7 @@
               }
             ],
             "url": "{{threatUrl}}/api/Christophe-ElChabab/threats",
-            "description": "Christophe ElChabab \u2014 Reject invalid IP. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject invalid IP. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"IP Address\",\n  \"value\": \"999.1.2.3\",\n  \"description\": \"Phishing indicator investigated by Christophe ElChabab\",\n  \"severity\": \"High\",\n  \"source\": \"SOC\"\n}",
@@ -648,7 +760,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -670,7 +782,7 @@
               }
             ],
             "url": "{{threatUrl}}/api/Christophe-ElChabab/threats",
-            "description": "Christophe ElChabab \u2014 Reject invalid hash. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject invalid hash. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"File Hash\",\n  \"value\": \"not-a-hash\",\n  \"description\": \"Phishing indicator investigated by Christophe ElChabab\",\n  \"severity\": \"High\",\n  \"source\": \"SOC\"\n}",
@@ -687,7 +799,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -709,7 +821,7 @@
               }
             ],
             "url": "{{threatUrl}}/api/Christophe-ElChabab/threats",
-            "description": "Christophe ElChabab \u2014 Reject malformed domain terminator. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject malformed domain terminator. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"Domain\",\n  \"value\": \"evil.example..\",\n  \"description\": \"Phishing indicator investigated by Christophe ElChabab\",\n  \"severity\": \"High\",\n  \"source\": \"SOC\"\n}",
@@ -726,7 +838,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -748,7 +860,7 @@
               }
             ],
             "url": "{{threatUrl}}/api/Christophe-ElChabab/threats",
-            "description": "Christophe ElChabab \u2014 Reject missing fields. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject missing fields. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{}",
@@ -765,7 +877,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1209,7 +1321,7 @@
               }
             ],
             "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
-            "description": "Christophe ElChabab \u2014 Reject CVSS outside range. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject CVSS outside range. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab gateway finding\",\n  \"description\": \"Missing security update\",\n  \"cve_id\": \"CVE-2026-12345\",\n  \"cvss_score\": 11,\n  \"severity\": \"High\",\n  \"asset_id\": \"{{assetId}}\",\n  \"source\": \"Scanner\"\n}",
@@ -1226,7 +1338,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1248,7 +1360,7 @@
               }
             ],
             "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
-            "description": "Christophe ElChabab \u2014 Reject boolean CVSS. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject boolean CVSS. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab gateway finding\",\n  \"description\": \"Missing security update\",\n  \"cve_id\": \"CVE-2026-12345\",\n  \"cvss_score\": true,\n  \"severity\": \"High\",\n  \"asset_id\": \"{{assetId}}\",\n  \"source\": \"Scanner\"\n}",
@@ -1265,7 +1377,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1287,7 +1399,7 @@
               }
             ],
             "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
-            "description": "Christophe ElChabab \u2014 Reject boolean vulnerability asset. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject boolean vulnerability asset. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab gateway finding\",\n  \"description\": \"Missing security update\",\n  \"cve_id\": \"CVE-2026-12345\",\n  \"cvss_score\": 8.1,\n  \"severity\": \"High\",\n  \"asset_id\": true,\n  \"source\": \"Scanner\"\n}",
@@ -1304,7 +1416,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1326,7 +1438,7 @@
               }
             ],
             "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
-            "description": "Christophe ElChabab \u2014 Reject invalid CVE. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject invalid CVE. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab gateway finding\",\n  \"description\": \"Missing security update\",\n  \"cve_id\": \"invalid\",\n  \"cvss_score\": 8.1,\n  \"severity\": \"High\",\n  \"asset_id\": \"{{assetId}}\",\n  \"source\": \"Scanner\"\n}",
@@ -1343,7 +1455,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1365,7 +1477,7 @@
               }
             ],
             "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
-            "description": "Christophe ElChabab \u2014 Reject nonstandard CVE digits. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject nonstandard CVE digits. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab gateway finding\",\n  \"description\": \"Missing security update\",\n  \"cve_id\": \"CVE-\\uff12\\uff10\\uff12\\uff16-\\uff11\\uff12\\uff13\\uff14\\uff15\",\n  \"cvss_score\": 8.1,\n  \"severity\": \"High\",\n  \"asset_id\": \"{{assetId}}\",\n  \"source\": \"Scanner\"\n}",
@@ -1382,7 +1494,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -1404,7 +1516,7 @@
               }
             ],
             "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
-            "description": "Christophe ElChabab \u2014 Reject unknown asset. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject unknown asset. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab gateway finding\",\n  \"description\": \"Missing security update\",\n  \"cve_id\": \"CVE-2026-12345\",\n  \"cvss_score\": 8.1,\n  \"severity\": \"High\",\n  \"asset_id\": 999999999,\n  \"source\": \"Scanner\"\n}",
@@ -1421,7 +1533,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2031,7 +2143,7 @@
               }
             ],
             "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents",
-            "description": "Christophe ElChabab \u2014 Reject invalid severity. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject invalid severity. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab phishing incident\",\n  \"description\": \"Suspicious message received\",\n  \"category\": \"Phishing\",\n  \"severity\": \"Extreme\",\n  \"reporter_id\": \"{{employeeId}}\",\n  \"asset_id\": \"{{assetId}}\"\n}",
@@ -2048,7 +2160,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2070,7 +2182,7 @@
               }
             ],
             "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents",
-            "description": "Christophe ElChabab \u2014 Reject boolean reporter. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject boolean reporter. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab phishing incident\",\n  \"description\": \"Suspicious message received\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"reporter_id\": true,\n  \"asset_id\": \"{{assetId}}\"\n}",
@@ -2087,7 +2199,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2109,7 +2221,7 @@
               }
             ],
             "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents",
-            "description": "Christophe ElChabab \u2014 Reject boolean incident asset. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject boolean incident asset. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"title\": \"Christophe ElChabab phishing incident\",\n  \"description\": \"Suspicious message received\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"reporter_id\": \"{{employeeId}}\",\n  \"asset_id\": true\n}",
@@ -2126,7 +2238,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2437,7 +2549,7 @@
               }
             ],
             "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/assign",
-            "description": "Christophe ElChabab \u2014 Reject nonanalyst assignee. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject nonanalyst assignee. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"analyst_id\": \"{{employeeId}}\"\n}",
@@ -2454,7 +2566,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -2496,7 +2608,7 @@
                   "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
                   "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
                   "pm.test('Returned fields match the submitted request', () => { const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw)); const got = pm.response.json(); for (const [key, value] of Object.entries(sent)) { if (Object.prototype.hasOwnProperty.call(got, key)) pm.expect(got[key]).to.eql(typeof got[key] === 'number' ? Number(value) : value); } });",
-                  "pm.test('Assigned to requested analyst', () => pm.expect(pm.response.json().assigned_to).to.eql(Number(pm.environment.get('analystId'))));"
+                  "pm.test('Assigned to requested analyst', () => pm.expect(pm.response.json().assigned_to).to.eql(Number(JSON.parse(pm.variables.replaceIn(pm.request.body.raw)).analyst_id))); "
                 ]
               }
             }
@@ -2689,7 +2801,7 @@
               }
             ],
             "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/notes",
-            "description": "Christophe ElChabab \u2014 Reject empty note. Expected HTTP 422. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Reject empty note. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"content\": \" \"\n}",
@@ -2706,7 +2818,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expected HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
                   "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
                 ]
               }
@@ -3204,7 +3316,740 @@
       ]
     },
     {
-      "name": "06 Cleanup",
+      "name": "06 Professional enhancements",
+      "item": [
+        {
+          "name": "Import configured mock threat feed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{threatUrl}}/api/Christophe-ElChabab/threats/feed/import",
+            "description": "Christophe ElChabab \u2014 Import configured mock threat feed. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
+                  "pm.test('All mock indicators processed', () => { const r = pm.response.json(); pm.expect(r.imported + r.skipped).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Retry feed without duplicates",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{threatUrl}}/api/Christophe-ElChabab/threats/feed/import",
+            "description": "Christophe ElChabab \u2014 Retry feed without duplicates. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
+                  "pm.test('Repeat import is idempotent', () => pm.expect(pm.response.json().skipped).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject analyst feed import",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              }
+            ],
+            "url": "{{threatUrl}}/api/Christophe-ElChabab/threats/feed/import",
+            "description": "Christophe ElChabab \u2014 Reject analyst feed import. Expected HTTP 403. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save assigned incident",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/saved",
+            "description": "Christophe ElChabab \u2014 Save assigned incident. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate save",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/saved",
+            "description": "Christophe ElChabab \u2014 Reject duplicate save. Expected HTTP 409. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List own saved incidents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/saved",
+            "description": "Christophe ElChabab \u2014 List own saved incidents. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Own incident is saved', () => pm.expect(pm.response.json().some(r => r.incident.id === Number(pm.environment.get('incidentId')))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Another analyst has no saved incidents",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherAnalystToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/saved",
+            "description": "Christophe ElChabab \u2014 Another analyst has no saved incidents. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Bookmarks are private', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject removing another analyst bookmark",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherAnalystToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/saved",
+            "description": "Christophe ElChabab \u2014 Reject removing another analyst bookmark. Expected HTTP 404. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reassign saved incident",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/assign",
+            "description": "Christophe ElChabab \u2014 Reassign saved incident. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"analyst_id\": \"{{otherAnalystId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
+                  "pm.test('Returned fields match the submitted request', () => { const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw)); const got = pm.response.json(); for (const [key, value] of Object.entries(sent)) { if (Object.prototype.hasOwnProperty.call(got, key)) pm.expect(got[key]).to.eql(typeof got[key] === 'number' ? Number(value) : value); } });",
+                  "pm.test('Assigned to requested analyst', () => pm.expect(pm.response.json().assigned_to).to.eql(Number(JSON.parse(pm.variables.replaceIn(pm.request.body.raw)).analyst_id))); ",
+                  "pm.test('New analyst assigned', () => pm.expect(pm.response.json().assigned_to).to.eql(Number(pm.environment.get('otherAnalystId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hide saved incident after reassignment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/saved",
+            "description": "Christophe ElChabab \u2014 Hide saved incident after reassignment. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "pm.test('Access loss hides saved incident', () => pm.expect(pm.response.json()).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove own bookmark after reassignment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/saved",
+            "description": "Christophe ElChabab \u2014 Remove own bookmark after reassignment. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore original incident assignee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/{{incidentId}}/assign",
+            "description": "Christophe ElChabab \u2014 Restore original incident assignee. Expected HTTP 200. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"analyst_id\": \"{{analystId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
+                  "pm.test('Returned fields match the submitted request', () => { const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw)); const got = pm.response.json(); for (const [key, value] of Object.entries(sent)) { if (Object.prototype.hasOwnProperty.call(got, key)) pm.expect(got[key]).to.eql(typeof got[key] === 'number' ? Number(value) : value); } });",
+                  "pm.test('Assigned to requested analyst', () => pm.expect(pm.response.json().assigned_to).to.eql(Number(JSON.parse(pm.variables.replaceIn(pm.request.body.raw)).analyst_id))); "
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 HTTP error distinctions",
+      "item": [
+        {
+          "name": "threats HTTP 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{threatUrl}}/api/Christophe-ElChabab/threats",
+            "description": "Christophe ElChabab \u2014 threats HTTP 400. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "threats HTTP 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{threatUrl}}/api/Christophe-ElChabab/threats",
+            "description": "Christophe ElChabab \u2014 threats HTTP 401. Expected HTTP 401. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "threats HTTP 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{threatUrl}}/api/Christophe-ElChabab/threats",
+            "description": "Christophe ElChabab \u2014 threats HTTP 403. Expected HTTP 403. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Domain\",\n  \"value\": \"cc-{{runTag}}.example\",\n  \"description\": \"Phishing indicator investigated by Christophe ElChabab\",\n  \"severity\": \"High\",\n  \"source\": \"SOC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "threats HTTP 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{threatUrl}}/api/Christophe-ElChabab/threats/999999999",
+            "description": "Christophe ElChabab \u2014 threats HTTP 404. Expected HTTP 404. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "vulnerabilities HTTP 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
+            "description": "Christophe ElChabab \u2014 vulnerabilities HTTP 400. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "vulnerabilities HTTP 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
+            "description": "Christophe ElChabab \u2014 vulnerabilities HTTP 401. Expected HTTP 401. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "vulnerabilities HTTP 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities",
+            "description": "Christophe ElChabab \u2014 vulnerabilities HTTP 403. Expected HTTP 403. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Christophe ElChabab gateway finding\",\n  \"description\": \"Missing security update\",\n  \"cve_id\": \"CVE-2026-12345\",\n  \"cvss_score\": 8.1,\n  \"severity\": \"High\",\n  \"asset_id\": \"{{assetId}}\",\n  \"source\": \"Scanner\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "vulnerabilities HTTP 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{vulnerabilityUrl}}/api/Christophe-ElChabab/vulnerabilities/999999999",
+            "description": "Christophe ElChabab \u2014 vulnerabilities HTTP 404. Expected HTTP 404. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "incidents HTTP 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents",
+            "description": "Christophe ElChabab \u2014 incidents HTTP 400. Expected HTTP 400. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "incidents HTTP 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents",
+            "description": "Christophe ElChabab \u2014 incidents HTTP 401. Expected HTTP 401. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "incidents HTTP 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analystToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents",
+            "description": "Christophe ElChabab \u2014 incidents HTTP 403. Expected HTTP 403. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Christophe ElChabab phishing incident\",\n  \"description\": \"Suspicious message received\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"reporter_id\": \"{{employeeId}}\",\n  \"asset_id\": \"{{assetId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "incidents HTTP 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{incidentUrl}}/api/Christophe-ElChabab/incidents/999999999",
+            "description": "Christophe ElChabab \u2014 incidents HTTP 404. Expected HTTP 404. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Cleanup",
       "item": [
         {
           "name": "Delete domain threat",

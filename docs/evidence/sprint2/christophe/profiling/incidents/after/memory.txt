@@ -1,0 +1,3 @@
+Process RSS before workload: 61.879 MiB
+Peak workload RSS: 62.785 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.

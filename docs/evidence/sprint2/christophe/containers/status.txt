@@ -1,0 +1,11 @@
+NAME                                 IMAGE                                       COMMAND                  SERVICE           CREATED         STATUS                    PORTS
+christophe-check-assets-1            christophe-elchabab/threats:2.0.0           "python -m uvicorn jâ€¦"   assets            6 minutes ago   Up 6 minutes (healthy)    0.0.0.0:8102->8002/tcp, [::]:8102->8002/tcp
+christophe-check-audit-logs-1        christophe-elchabab/threats:2.0.0           "python -m uvicorn kâ€¦"   audit-logs        6 minutes ago   Up 6 minutes (healthy)    0.0.0.0:8107->8007/tcp, [::]:8107->8007/tcp
+christophe-check-feed-1              christophe-elchabab/threats:2.0.0           "python /demo/mock_fâ€¦"   feed              6 minutes ago   Up Less than a second     8004/tcp
+christophe-check-incidents-1         christophe-elchabab/incidents:2.0.0         "python -m uvicorn câ€¦"   incidents         6 minutes ago   Up 16 seconds (healthy)   0.0.0.0:8106->8006/tcp, [::]:8106->8006/tcp
+christophe-check-notifications-1     christophe-elchabab/threats:2.0.0           "python -m uvicorn jâ€¦"   notifications     6 minutes ago   Up 6 minutes (healthy)    0.0.0.0:8103->8003/tcp, [::]:8103->8003/tcp
+christophe-check-playbooks-1         christophe-elchabab/threats:2.0.0           "python -m uvicorn kâ€¦"   playbooks         6 minutes ago   Up 6 minutes (healthy)    0.0.0.0:8108->8008/tcp, [::]:8108->8008/tcp
+christophe-check-reports-1           christophe-elchabab/threats:2.0.0           "python -m uvicorn kâ€¦"   reports           6 minutes ago   Up 6 minutes (healthy)    0.0.0.0:8109->8009/tcp, [::]:8109->8009/tcp
+christophe-check-threats-1           christophe-elchabab/threats:2.0.0           "python -m uvicorn câ€¦"   threats           6 minutes ago   Up 17 seconds (healthy)   0.0.0.0:8104->8004/tcp, [::]:8104->8004/tcp
+christophe-check-users-1             christophe-elchabab/threats:2.0.0           "python -m uvicorn jâ€¦"   users             6 minutes ago   Up 6 minutes (healthy)    0.0.0.0:8101->8001/tcp, [::]:8101->8001/tcp
+christophe-check-vulnerabilities-1   christophe-elchabab/vulnerabilities:2.0.0   "python -m uvicorn câ€¦"   vulnerabilities   6 minutes ago   Up 6 minutes (healthy)    0.0.0.0:8105->8005/tcp, [::]:8105->8005/tcp

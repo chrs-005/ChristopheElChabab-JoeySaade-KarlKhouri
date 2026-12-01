@@ -1,0 +1,15 @@
+Christophe ElChabab | requirements 3,5,6 | actual container HTTP checks
+POST 8101/api/Joey-Saade/users/login: HTTP 200
+GET 8104/api/Christophe-ElChabab/threats/search?value=container-check-1796139181.example.test: HTTP 200
+POST 8104/api/Christophe-ElChabab/threats: HTTP 201
+GET 8104/api/Christophe-ElChabab/threats/4: HTTP 200
+POST 8104/api/Christophe-ElChabab/threats/feed/import: HTTP 200
+POST 8104/api/Christophe-ElChabab/threats/feed/import: HTTP 503
+GET 8104/api/Christophe-ElChabab/threats: HTTP 200
+GET 8109/api/Karl-Khouri/reports/threats: HTTP 200
+GET 8105/api/Christophe-ElChabab/vulnerabilities: HTTP 200
+GET 8109/api/Karl-Khouri/reports/vulnerabilities: HTTP 200
+GET 8106/api/Christophe-ElChabab/incidents: HTTP 200
+GET 8109/api/Karl-Khouri/reports/incidents: HTTP 200
+GET 8107/api/Karl-Khouri/logs/search?related_service=threats: HTTP 200
+PASS: three images, real peer APIs, feed failure/recovery, JSON list contracts, persistence and audit delivery.

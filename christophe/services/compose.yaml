@@ -1,0 +1,51 @@
+name: security-platform
+
+x-environment: &environment
+  DATABASE_PATH: /data/sprint2.db
+  AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET}
+  SERVICE_AUTH_SECRET: ${SERVICE_AUTH_SECRET:?set SERVICE_AUTH_SECRET}
+  AUDIT_SERVICE_AUTH_SECRET: ${AUDIT_SERVICE_AUTH_SECRET:?set AUDIT_SERVICE_AUTH_SECRET}
+  AUDIT_SERVICE_URL: http://audit-logs:8007
+  NOTIFICATION_SERVICE_URL: http://notifications:8003
+
+services:
+  threats:
+    build:
+      context: ../..
+      dockerfile: christophe/services/threats/Dockerfile
+    image: christophe-elchabab/threats:2.0.0
+    environment:
+      <<: *environment
+      THREAT_FEED_URL: ${THREAT_FEED_URL:-}
+      THREAT_FEED_TIMEOUT: ${THREAT_FEED_TIMEOUT:-3}
+    ports: ["8104:8004"]
+    volumes: ["sprint2-data:/data"]
+    networks: [security-net]
+    restart: unless-stopped
+  vulnerabilities:
+    build:
+      context: ../..
+      dockerfile: christophe/services/vulnerabilities/Dockerfile
+    image: christophe-elchabab/vulnerabilities:2.0.0
+    environment: *environment
+    ports: ["8105:8005"]
+    volumes: ["sprint2-data:/data"]
+    networks: [security-net]
+    restart: unless-stopped
+  incidents:
+    build:
+      context: ../..
+      dockerfile: christophe/services/incidents/Dockerfile
+    image: christophe-elchabab/incidents:2.0.0
+    environment: *environment
+    ports: ["8106:8006"]
+    volumes: ["sprint2-data:/data"]
+    networks: [security-net]
+    restart: unless-stopped
+
+networks:
+  security-net:
+    name: security-net
+volumes:
+  sprint2-data:
+    name: sprint2-data

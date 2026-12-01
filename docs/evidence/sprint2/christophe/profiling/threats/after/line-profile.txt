@@ -1,0 +1,51 @@
+Timer unit: 1e-07 s
+
+Total time: 0.117122 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py
+Function: profile.<locals>.<lambda> at line 61
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    61       100    1171220.0  11712.2    100.0              query = lambda: module.search_threats(type=None, value=None, severity='High', source='Feed 3', actor=admin)
+
+Total time: 0.117855 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py
+Function: profile.<locals>.work at line 70
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    70                                                   def work():
+    71         1          7.0      7.0      0.0              total = 0
+    72       101        390.0      3.9      0.0              for _ in range(REQUESTS):
+    73       100    1178142.0  11781.4    100.0                  total += len(query())
+    74         1          8.0      8.0      0.0              return total
+
+Total time: 0.0858979 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\common.py
+Function: filter_records at line 147
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   147                                           def filter_records(conn, table, filters):
+   148       100       1915.0     19.1      0.2      selected = {key: value for key, value in filters.items() if value is not None}
+   149       100       4573.0     45.7      0.5      where = ' WHERE ' + ' AND '.join(f'{key}=?' for key in selected) if selected else ''
+   150       100     852491.0   8524.9     99.2      return [row_dict(row) for row in conn.execute(f'SELECT * FROM {table}{where} ORDER BY id', list(selected.values()))]
+
+Total time: 0.116747 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\threats.py
+Function: search_threats at line 109
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   109                                           @app.get(f'{PREFIX}/threats/search', response_model=list[ThreatRecord],
+   110                                                    summary='Search Threat Indicators', description='Administrator, analyst or auditor searches by threat type, value, severity and source. Filters are combined with AND; no matches returns an empty list.')
+   111                                           def search_threats(type: ThreatType | None = None, value: str | None = None, severity: Severity | None = None, source: str | None = None, actor=Depends(current_user)):
+   112       100       1893.0     18.9      0.2      require_role(actor, ADMIN, ANALYST, AUDITOR)
+   113       100        217.0      2.2      0.0      if value is not None and type is not None:
+   114                                                   try:
+   115                                                       value = indicator(type, value.strip())
+   116                                                   except ValueError as exc:
+   117                                                       error(422, str(exc))
+   118       200     303148.0   1515.7     26.0      with db() as conn:
+   119       100     862211.0   8622.1     73.9          return filter_records(conn, 'threats', dict(type=type, value=value, severity=severity, source=source))
+

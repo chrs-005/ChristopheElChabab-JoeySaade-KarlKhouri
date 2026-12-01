@@ -1,0 +1,26 @@
+{
+  "owner": "Christophe ElChabab",
+  "service": "vulnerabilities",
+  "label": "after",
+  "commit": "8691bedbc54738e78c8e931269de74bc90269ee4",
+  "rows": 30000,
+  "queries": 100,
+  "result_rows": 10000,
+  "seconds": [
+    0.11900889999742503,
+    0.11361270000270451,
+    0.10726969999814173
+  ],
+  "median_seconds": 0.11361270000270451,
+  "rss_before_mib": 60.6171875,
+  "peak_rss_mib": 61.34375,
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "tools": {
+    "line_profiler": "5.1.0",
+    "memory-profiler": "0.61.0",
+    "coverage": "7.18.0",
+    "pytest": "8.3.4",
+    "fastapi": "0.122.0"
+  }
+}

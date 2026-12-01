@@ -1,0 +1,3 @@
+SELECT * FROM vulnerabilities WHERE cve_id=? ORDER BY id
+('CVE-2026-0102',)
+[(4, 0, 61, 'SEARCH vulnerabilities USING INDEX vulnerabilities_cve (cve_id=?)')]

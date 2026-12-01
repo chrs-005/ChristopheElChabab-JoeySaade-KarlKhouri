@@ -1,0 +1,37 @@
+Christophe ElChabab | incidents | requirements 1-2 | make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\incidents
+plugins: anyio-4.16.0
+collecting ... collected 16 items
+
+tests/test_incidents.py::test_analyst_cannot_access_other_assignment PASSED [  6%]
+tests/test_incidents.py::test_scoped_lists_notes_and_lifecycle PASSED    [ 12%]
+tests/test_incidents.py::test_missing_authentication PASSED              [ 18%]
+tests/test_incidents_errors.py::test_bad_request PASSED                  [ 25%]
+tests/test_incidents_errors.py::test_missing_resource PASSED             [ 31%]
+tests/test_incidents_errors.py::test_unexpected_error_is_safe PASSED     [ 37%]
+tests/test_incidents_errors.py::test_database_unavailable PASSED         [ 43%]
+tests/test_incidents_errors.py::test_openapi_matches_validation_status PASSED [ 50%]
+tests/test_incidents_validation.py::test_invalid_creation[change0] PASSED [ 56%]
+tests/test_incidents_validation.py::test_invalid_creation[change1] PASSED [ 62%]
+tests/test_incidents_validation.py::test_invalid_creation[change2] PASSED [ 68%]
+tests/test_incidents_validation.py::test_invalid_creation[change3] PASSED [ 75%]
+tests/test_incidents_validation.py::test_invalid_creation[change4] PASSED [ 81%]
+tests/test_incidents_validation.py::test_reporter_impersonation_and_assignment_validation PASSED [ 87%]
+tests/test_saved_incidents.py::test_save_list_remove_and_duplicate PASSED [ 93%]
+tests/test_saved_incidents.py::test_access_and_reassignment PASSED       [100%]
+
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\starlette\testclient.py:45
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_incidents_errors.py: 20 warnings
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\pydantic\main.py:1086: PydanticDeprecatedSince20: The `__fields__` attribute is deprecated, use `model_fields` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 16 passed, 21 warnings in 1.21s =======================

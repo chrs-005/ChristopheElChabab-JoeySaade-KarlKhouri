@@ -13,3 +13,6 @@ karl/services/*/.pybuilder/
 # Sprint II build output for Joey Saade's services (PyBuilder)
 joey/services/*/target/
 joey/services/*/.pybuilder/
+
+christophe/services/*/target/
+christophe/services/*/.pybuilder/

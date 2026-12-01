@@ -66,7 +66,7 @@ def test_threat_crud_search_normalization_and_duplicate(system):
 @pytest.mark.parametrize('fields', [dict(type='Weather'), dict(type='IP Address', value='999.1.2.3'), dict(value='not a domain'), dict(type='File Hash', value='abc'), dict(value=' '), dict(severity='Extreme'), dict(source=' '), dict(description=''), dict(unexpected=True)])
 def test_threat_validation(system, fields):
     c, h = system
-    assert c['threats'].post(f'{PREFIX}/threats', json=dict(THREAT, **fields), headers=h[1]).status_code == 422
+    assert c['threats'].post(f'{PREFIX}/threats', json=dict(THREAT, **fields), headers=h[1]).status_code == 400
 
 
 @pytest.mark.parametrize('service,body', [('threats', THREAT), ('vulnerabilities', VULN)])
@@ -89,8 +89,8 @@ def test_read_write_permissions_and_missing_resources(system, service, body):
         if data is not None:
             kwargs['json'] = data
         assert getattr(c[service], method)(path + suffix, **kwargs).status_code == 404
-    assert c[service].put(path + f'/{item["id"]}', json={}, headers=h[1]).status_code == 422
-    assert c[service].put(path + f'/{item["id"]}', json=dict(description=None), headers=h[1]).status_code == 422
+    assert c[service].put(path + f'/{item["id"]}', json={}, headers=h[1]).status_code == 400
+    assert c[service].put(path + f'/{item["id"]}', json=dict(description=None), headers=h[1]).status_code == 400
     assert c[service].put(path + f'/{item["id"]}', json=dict(description='Updated'), headers=h[3]).status_code == 403
     allowed = 200 if service == 'vulnerabilities' else 403
     assert c[service].put(path + f'/{item["id"]}', json=dict(description='Updated'), headers=h[2]).status_code == allowed
@@ -102,16 +102,16 @@ def test_vulnerability_lifecycle_references_dates_and_search(system):
     path = f'{PREFIX}/vulnerabilities/{item["id"]}'
     assert c['assets'].delete(f'{JOEY}/assets/1', headers=h[1]).status_code == 409
     assert c['vulnerabilities'].put(path, json=dict(status='Resolved'), headers=h[2]).status_code == 409
-    assert c['vulnerabilities'].put(path, json=dict(resolution_date=now()), headers=h[2]).status_code == 422
+    assert c['vulnerabilities'].put(path, json=dict(resolution_date=now()), headers=h[2]).status_code == 400
     for status in ('Under Investigation', 'In Progress', 'Resolved', 'Closed'):
         result = c['vulnerabilities'].put(path, json=dict(status=status), headers=h[2])
         assert result.status_code == 200, result.text
         assert result.json()['status'] == status
     assert result.json()['resolution_date'] is not None
     assert c['vulnerabilities'].put(path, json=dict(status='Open'), headers=h[1]).status_code == 409
-    assert c['vulnerabilities'].put(path, json=dict(resolution_date='2000-01-01T00:00:00Z'), headers=h[1]).status_code == 422
-    assert c['vulnerabilities'].put(path, json=dict(resolution_date='2999-01-01T00:00:00Z'), headers=h[1]).status_code == 422
-    assert c['vulnerabilities'].put(path, json=dict(resolution_date='2026-01-01T00:00:00'), headers=h[1]).status_code == 422
+    assert c['vulnerabilities'].put(path, json=dict(resolution_date='2000-01-01T00:00:00Z'), headers=h[1]).status_code == 400
+    assert c['vulnerabilities'].put(path, json=dict(resolution_date='2999-01-01T00:00:00Z'), headers=h[1]).status_code == 400
+    assert c['vulnerabilities'].put(path, json=dict(resolution_date='2026-01-01T00:00:00'), headers=h[1]).status_code == 400
     for params in [dict(cve_id=VULN['cve_id']), dict(severity='High'), dict(asset_id=1), dict(status='Closed')]:
         assert len(c['vulnerabilities'].get(f'{PREFIX}/vulnerabilities/search', params=params, headers=h[3]).json()) == 1
     assert c['vulnerabilities'].delete(path, headers=h[1]).status_code == 200
@@ -120,7 +120,7 @@ def test_vulnerability_lifecycle_references_dates_and_search(system):
 @pytest.mark.parametrize('fields', [dict(cvss_score=-1), dict(cvss_score=11), dict(cve_id='bad'), dict(asset_id=99999), dict(title=' '), dict(severity='Extreme'), dict(status='Closed'), dict(source='')])
 def test_vulnerability_validation(system, fields):
     c, h = system
-    assert c['vulnerabilities'].post(f'{PREFIX}/vulnerabilities', json=dict(VULN, **fields), headers=h[1]).status_code == 422
+    assert c['vulnerabilities'].post(f'{PREFIX}/vulnerabilities', json=dict(VULN, **fields), headers=h[1]).status_code == 400
 
 
 def test_incident_ownership_assignment_notes_and_complete_lifecycle(system):
@@ -138,7 +138,7 @@ def test_incident_ownership_assignment_notes_and_complete_lifecycle(system):
     for role in (2, 5, 6):
         assert c['incidents'].get(path + f'/{id}', headers=h[role]).status_code == 403
     for invalid in (1, 3, 4, 99999):
-        assert c['incidents'].put(path + f'/{id}/assign', json=dict(analyst_id=invalid), headers=h[1]).status_code == 422
+        assert c['incidents'].put(path + f'/{id}/assign', json=dict(analyst_id=invalid), headers=h[1]).status_code == 400
     assert c['incidents'].put(path + f'/{id}/assign', json=dict(analyst_id=2), headers=h[4]).status_code == 403
     assert c['incidents'].put(path + f'/{id}/assign', json=dict(analyst_id=2), headers=h[1]).json()['assigned_to'] == 2
     assert len(c['incidents'].get(path, headers=h[2]).json()) == 1
@@ -155,20 +155,20 @@ def test_incident_ownership_assignment_notes_and_complete_lifecycle(system):
         assert result.status_code == 200 and result.json()['status'] == status
     assert result.json()['resolution_date'] is not None
     assert c['incidents'].get(path + '/999999', headers=h[1]).status_code == 404
-    assert c['incidents'].post(path + f'/{id}/notes', json=dict(content=' '), headers=h[2]).status_code == 422
+    assert c['incidents'].post(path + f'/{id}/notes', json=dict(content=' '), headers=h[2]).status_code == 400
 
 
 @pytest.mark.parametrize('fields', [dict(title=''), dict(description=' '), dict(category=' '), dict(severity='Extreme'), dict(asset_id=99999), dict(reporter_id=99999), dict(status='Closed')])
 def test_incident_validation(system, fields):
     c, h = system
-    assert c['incidents'].post(f'{PREFIX}/incidents', json=dict(INCIDENT, **fields), headers=h[1]).status_code == 422
+    assert c['incidents'].post(f'{PREFIX}/incidents', json=dict(INCIDENT, **fields), headers=h[1]).status_code == 400
 
 
 def test_authentication_live_account_status_and_required_fields(system):
     c, h = system
     for name in ('threats', 'vulnerabilities', 'incidents'):
         assert c[name].get(f'{PREFIX}/{name}').status_code == 401
-        assert c[name].post(f'{PREFIX}/{name}', json={}, headers=h[1]).status_code == 422
+        assert c[name].post(f'{PREFIX}/{name}', json={}, headers=h[1]).status_code == 400
     with db() as conn:
         conn.execute("UPDATE users SET status='Suspended' WHERE id=1")
     assert c['threats'].get(f'{PREFIX}/threats', headers=h[1]).status_code == 401
