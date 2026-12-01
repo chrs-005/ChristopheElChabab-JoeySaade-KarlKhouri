@@ -48,6 +48,8 @@ services:
     environment:
       <<: *secrets
       NOTIFICATION_SERVICE_URL: http://notifications:8003
+      PLAYBOOK_ALERT_PENDING_MINUTES: "1440"
+      PLAYBOOK_ALERT_INTERVAL_SECONDS: "300"
       AUDIT_SERVICE_URL: http://audit-logs:8007
     ports:
       - "8108:8008"

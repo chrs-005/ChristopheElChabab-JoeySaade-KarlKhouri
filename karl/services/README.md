@@ -93,7 +93,7 @@ Each recipe is a single `python` or `pyb` command, so the targets behave the sam
 | Service | Tests | Representative cases |
 |---|---|---|
 | Audit Logging | 118 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (400); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down; read-cache hits, invalidation by any writer and access rules |
-| Playbooks | 79 | Next-step-number rule (409/400); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration |
+| Playbooks | 103 | Next-step-number rule (409/400); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration; overdue-action alerts, recipients and duplicate prevention |
 | Reports | 109 | Grouping with `Unspecified`; record timestamps parsed exactly like request dates; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/401/403; circuit breaker states, transitions and fallback; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
 
 To check that the tests catch real defects, six rules were broken one at a time in the service code. Each break made its suite fail:
@@ -254,5 +254,55 @@ Four deliberate breaks were each caught: never clearing the cache, no trigger fo
 - The cache is in memory per process: each uvicorn worker has its own, and a restart starts empty.
 - Restoring an older backup of the same database file while the service runs keeps its generation. Restart the service after a restore.
 - The requirement 4 profiling harness runs with the cache off (`AUDIT_CACHE_MAX_ENTRIES=0`), so those numbers stay comparable with the commit they were measured on.
+
+## Enhancement: Incomplete Workflow Alerts on Security Playbooks
+
+A response action that nobody starts holds up its whole playbook, because later steps cannot begin before it. `karl/playbooks.py` (`scan_overdue_actions`, `alert_loop`) now finds actions left `Pending` too long and tells the person responsible.
+
+**Detection.**
+- An action is overdue when its status is still `Pending` and it was created more than `PLAYBOOK_ALERT_PENDING_MINUTES` ago (default 1440, one day).
+- Actions that are `In Progress` or `Completed` are never alerted.
+- The responsible user is the assignee. An unassigned action goes to the playbook's creator, and the message says it has no assignee.
+
+**When it runs.**
+- A background task started with the app checks every `PLAYBOOK_ALERT_INTERVAL_SECONDS` (default 300). A failed run is logged and the next one tries again. `0` turns the background check off.
+- An administrator can run the same check at once with `POST /api/Karl-Khouri/actions/alerts/scan`.
+- `GET /api/Karl-Khouri/actions/alerts` (administrators, analysts, auditors) lists the alerts sent and each action's current status.
+
+**Notification.**
+- Each new alert is written in one transaction: an `action_alerts` row, a `Security Alert` notification in the outbox, and a `response_action_overdue` audit event.
+- The notification uses the playbook's severity, with the title "Response action overdue" and a message naming the step, playbook, wait and limit.
+- The existing outbox delivers the notification to the Notifications service and retries it if that service is down.
+
+**Duplicate prevention**, in three layers:
+1. `action_alerts` has `UNIQUE(original_action_id, user_id)`, written with `INSERT OR IGNORE`, so a repeated check, overlapping checks or a second worker add nothing.
+2. The notification's `event_id` (`playbook-action-{id}-overdue-{user}`) is unique in the outbox.
+3. The Notifications service returns the stored notification when the same `event_id` arrives again, so a delivery retried after a lost reply is not stored twice.
+
+A reassigned action alerts its new assignee once, and the previous assignee is not alerted again.
+
+**Tests.** 24 new tests in `playbooks/tests/test_playbooks.py` cover:
+- the threshold boundary (1439 vs 1441 minutes) and a configurable threshold;
+- the assignee and creator recipients, and the message;
+- repeated and overlapping checks (four threads at once);
+- reassignment, and started or completed actions;
+- delivery to the real Notifications app, including a redelivery that must not duplicate;
+- the scan and list endpoints and their access rules;
+- history after a playbook is deleted;
+- the background task running on its own;
+- the settings check.
+
+Four deliberate breaks were each caught: removing the duplicate guard, ignoring the threshold, alerting in-progress actions, and not routing unassigned actions to the creator.
+
+**Live check.** Real uvicorn servers for Playbooks and Notifications shared one temporary database, with a 3-second limit and a 2-second check:
+- the background check alerted the analyst within one cycle;
+- the Notifications service stored one "Response action overdue" notification;
+- seven more checks and a manual scan added nothing (`already_alerted: 1`).
+
+**Limitations and assumptions.**
+- The wait is measured from the action's creation, so a reassigned action that is already overdue alerts its new assignee at the next check.
+- An action is alerted once per responsible user; there are no repeat reminders.
+- With several workers, each runs the background check, which is safe because of the unique row.
+- The requirement 4 profiling harness turns the background check off.
 
 Recorded output is in [`docs/evidence/sprint2/karl/`](../../docs/evidence/sprint2/karl/).

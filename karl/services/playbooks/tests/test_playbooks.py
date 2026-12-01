@@ -343,3 +343,185 @@ def test_older_database_is_upgraded_without_losing_rows(tmp_path, monkeypatch):
         assert conn.execute("SELECT name FROM playbooks WHERE id=2").fetchone()[0] == "P"
         sequence = dict(conn.execute("SELECT name, seq FROM sqlite_sequence").fetchall())
     assert sequence["playbooks"] == 5 and sequence["response_actions"] == 9  # IDs still referenced elsewhere are skipped
+
+
+# ---------------------------------------------------------------- incomplete-workflow alerts (Sprint II enhancement)
+
+import threading  # noqa: E402
+
+import httpx  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from joey import notifications  # noqa: E402
+from joey.outbox import deliver_pending as real_deliver_pending  # noqa: E402  (captured before testkit switches it off)
+
+
+def created_at(action_id):
+    with db() as conn:
+        return datetime.fromisoformat(conn.execute("SELECT created_at FROM response_actions WHERE id=?", (action_id,)).fetchone()[0])
+
+
+def scan_after(action_id, minutes):
+    """Run the check as if `minutes` had passed since the action was created (threshold: 1440 minutes by default)."""
+    return playbooks.scan_overdue_actions(created_at(action_id) + timedelta(minutes=minutes))
+
+
+def overdue_notifications():
+    with db() as conn:
+        rows = conn.execute("SELECT payload_json FROM outbox WHERE destination='notification' AND event_id LIKE '%-overdue-%' ORDER BY id")
+        return [json.loads(r[0]) for r in rows]
+
+
+def test_action_within_the_threshold_is_not_alerted(playbook):
+    summary = scan_after(playbook["actions"][0]["id"], 1439)
+    assert summary["pending"] == 2 and summary["overdue"] == 0 and summary["alerted"] == [] and overdue_notifications() == []
+
+
+def test_overdue_pending_actions_notify_the_assignee(playbook, people):
+    summary = scan_after(playbook["actions"][1]["id"], 1441)
+    analyst = people["analyst"]["id"]
+    alerted = [(a["step_order"], a["user_id"], a["recipient"]) for a in summary["alerted"]]
+    assert summary["overdue"] == 2 and alerted == [(1, analyst, "assignee"), (2, analyst, "assignee")]
+    first = overdue_notifications()[0]
+    assert first["user_id"] == analyst and first["title"] == "Response action overdue"
+    assert first["type"] == "Security Alert" and first["severity"] == "High"
+    assert "Step 1 of playbook 'Phishing response' (Block sender) has been Pending for 1d 0h 1m" in first["message"]
+    assert testkit.count("SELECT COUNT(*) FROM outbox WHERE destination='audit' AND payload_json LIKE '%response_action_overdue%'") == 2
+
+
+def test_repeated_scans_do_not_alert_twice(playbook):
+    first_action = playbook["actions"][0]["id"]
+    scan_after(first_action, 1441)
+    for minutes in (1442, 3000, 10000):
+        summary = scan_after(first_action, minutes)
+        assert summary["overdue"] == 2 and summary["alerted"] == [] and summary["already_alerted"] == 2
+    assert len(overdue_notifications()) == 2 and testkit.count("SELECT COUNT(*) FROM action_alerts") == 2
+
+
+def test_overlapping_scans_alert_once(playbook):
+    at = created_at(playbook["actions"][1]["id"]) + timedelta(minutes=1441)
+    start, results = threading.Barrier(4), []
+
+    def scan():
+        start.wait()
+        results.append(playbooks.scan_overdue_actions(at))
+
+    workers = [threading.Thread(target=scan) for _ in range(4)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join()
+    assert sum(len(r["alerted"]) for r in results) == 2 and len(overdue_notifications()) == 2
+
+
+def test_unassigned_action_alerts_the_playbook_creator(client, people, body):
+    body = {**body, "steps": [{"title": "Triage", "description": "Decide the owner"}]}
+    created = client.post(url("/playbooks"), json=body, headers=people["admin"]["headers"]).json()
+    alert = scan_after(created["actions"][0]["id"], 1441)["alerted"][0]
+    assert (alert["user_id"], alert["recipient"]) == (people["admin"]["id"], "playbook creator")
+    assert "It has no assignee; you created this playbook." in overdue_notifications()[0]["message"]
+
+
+def test_reassignment_alerts_the_new_assignee_once(playbook, people, change):
+    first = playbook["actions"][0]["id"]
+    scan_after(first, 1441)
+    other = testkit.add_user("analyst2", "Security Analyst")
+    assert change(first, people["admin"], assigned_to=other["id"]).status_code == 200
+    summary = scan_after(first, 1500)
+    assert [(a["action_id"], a["user_id"]) for a in summary["alerted"]] == [(first, other["id"])]
+    assert summary["already_alerted"] == 1  # step 2, still with the first analyst
+    assert scan_after(first, 1600)["alerted"] == []
+
+
+def test_started_and_completed_actions_are_not_alerted(playbook, people, change):
+    first, second = (a["id"] for a in playbook["actions"])
+    change(first, people["analyst"], status="In Progress")
+    assert [a["action_id"] for a in scan_after(second, 1441)["alerted"]] == [second]  # only the step still Pending
+    change(first, people["analyst"], status="Completed")
+    change(second, people["analyst"], status="In Progress")
+    summary = scan_after(second, 5000)
+    assert summary["pending"] == 0 and summary["alerted"] == []
+
+
+def test_alert_reaches_the_notifications_service_once_even_when_redelivered(playbook, people, monkeypatch):
+    monkeypatch.setenv("NOTIFICATION_SERVICE_URL", "http://notifications.test")
+    with TestClient(notifications.app) as notify:
+        def post(target, json, headers, timeout):
+            if "notifications.test" in target:
+                return notify.post(target.replace("http://notifications.test", ""), json=json, headers=headers)
+            return httpx.Response(503, request=httpx.Request("POST", target))
+        monkeypatch.setattr("joey.outbox.httpx.post", post)
+        scan_after(playbook["actions"][0]["id"], 1441)
+        real_deliver_pending()
+        with db() as conn:  # the reply was lost, so the outbox sends the same events again
+            conn.execute("UPDATE outbox SET delivered_at=NULL WHERE event_id LIKE '%-overdue-%'")
+        real_deliver_pending()
+        with db() as conn:
+            stored = conn.execute("SELECT event_id FROM notifications WHERE title='Response action overdue'").fetchall()
+    assert sorted(r[0] for r in stored) == sorted(e["event_id"] for e in overdue_notifications())
+    assert len(stored) == 2
+    assert testkit.count("SELECT COUNT(*) FROM outbox WHERE event_id LIKE '%-overdue-%' AND delivered_at IS NULL") == 0
+
+
+def test_scan_endpoint_and_alert_list(client, people, playbook):
+    with db() as conn:
+        backdated = (datetime.now(timezone.utc) - timedelta(hours=25)).isoformat()
+        conn.execute("UPDATE response_actions SET created_at=? WHERE id=?", (backdated, playbook["actions"][0]["id"]))
+    first = client.post(url("/actions/alerts/scan"), headers=people["admin"]["headers"]).json()
+    again = client.post(url("/actions/alerts/scan"), headers=people["admin"]["headers"]).json()
+    assert (first["threshold_minutes"], first["overdue"], len(first["alerted"])) == (1440, 1, 1)
+    assert (again["overdue"], again["alerted"], again["already_alerted"]) == (1, [], 1)
+    rows = client.get(url("/actions/alerts"), headers=people["auditor"]["headers"]).json()
+    assert len(rows) == 1 and rows[0]["original_action_id"] == playbook["actions"][0]["id"] and rows[0]["current_status"] == "Pending"
+    assert client.get(url(f"/actions/alerts?user_id={people['admin']['id']}"), headers=people["admin"]["headers"]).json() == []
+
+
+@pytest.mark.parametrize("role, expected", [("admin", 200), ("analyst", 403), ("auditor", 403), ("employee", 403)])
+def test_only_administrators_trigger_a_scan(client, people, role, expected):
+    assert client.post(url("/actions/alerts/scan"), headers=people[role]["headers"]).status_code == expected
+
+
+@pytest.mark.parametrize("role, expected", [("admin", 200), ("analyst", 200), ("auditor", 200), ("employee", 403)])
+def test_alert_list_access(client, people, role, expected):
+    assert client.get(url("/actions/alerts"), headers=people[role]["headers"]).status_code == expected
+
+
+def test_alert_endpoints_require_a_token(client):
+    assert client.get(url("/actions/alerts")).status_code == 401
+    assert client.post(url("/actions/alerts/scan")).status_code == 401
+
+
+def test_alert_history_survives_playbook_deletion(client, people, playbook):
+    scan_after(playbook["actions"][0]["id"], 1441)
+    assert client.delete(url(f"/playbooks/{playbook['id']}"), headers=people["admin"]["headers"]).status_code == 200
+    rows = client.get(url("/actions/alerts"), headers=people["admin"]["headers"]).json()
+    assert len(rows) == 2 and {r["action_id"] for r in rows} == {None} and {r["current_status"] for r in rows} == {None}
+
+
+def test_threshold_is_configurable(playbook, monkeypatch):
+    monkeypatch.setenv("PLAYBOOK_ALERT_PENDING_MINUTES", "30")
+    first = playbook["actions"][0]["id"]
+    assert scan_after(first, 29)["alerted"] == []
+    summary = scan_after(first, 31)
+    assert summary["threshold_minutes"] == 30 and len(summary["alerted"]) == 2
+    assert "over the 30-minute limit" in overdue_notifications()[0]["message"]
+
+
+def test_background_check_runs_on_its_own(people, body, monkeypatch):
+    monkeypatch.setenv("PLAYBOOK_ALERT_PENDING_MINUTES", "0.001")  # 60 ms
+    monkeypatch.setenv("PLAYBOOK_ALERT_INTERVAL_SECONDS", "0.05")
+    with TestClient(playbooks.app) as live:  # a second app start, which reads the short interval
+        live.post(url("/playbooks"), json=body, headers=people["admin"]["headers"])
+        for _ in range(100):
+            if testkit.count("SELECT COUNT(*) FROM action_alerts") == 2:
+                break
+            threading.Event().wait(0.05)
+    assert testkit.count("SELECT COUNT(*) FROM action_alerts") == 2
+
+
+@pytest.mark.parametrize("variable, value", [("PLAYBOOK_ALERT_PENDING_MINUTES", "0"), ("PLAYBOOK_ALERT_PENDING_MINUTES", "soon"),
+                                             ("PLAYBOOK_ALERT_INTERVAL_SECONDS", "-1")])
+def test_invalid_alert_settings_stop_startup(monkeypatch, variable, value):
+    monkeypatch.setenv(variable, value)
+    with pytest.raises(RuntimeError):
+        playbooks.alert_settings()

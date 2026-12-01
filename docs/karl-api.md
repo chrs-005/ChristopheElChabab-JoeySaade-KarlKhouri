@@ -51,6 +51,15 @@ Response workflow:
 5. Start and completion times, the completing user, and an `action_history` row are recorded for each change.
 6. Assigning a step queues a notification to the assignee (event ID `playbook-action-{id}-assigned` at creation, a unique ID for later assignments). Playbook and action changes queue audit events.
 
+Incomplete-workflow alerts (Sprint II enhancement):
+
+| Method and suffix | Access | Body / behavior |
+|---|---|---|
+| `GET /actions/alerts` | Administrator, Analyst, Auditor | Overdue alerts already sent, newest first, optional `user_id` filter; each row has the action, playbook, recipient, `pending_since`, `threshold_minutes`, `alerted_at`, `event_id` and the action's `current_status` (null once its playbook is deleted) |
+| `POST /actions/alerts/scan` | Administrator | Runs the overdue check now; returns `pending`, `overdue`, `alerted` (new alerts) and `already_alerted` |
+
+A response action still `Pending` more than `PLAYBOOK_ALERT_PENDING_MINUTES` (default 1440) after it was created is overdue. The check also runs on its own every `PLAYBOOK_ALERT_INTERVAL_SECONDS` (default 300; 0 turns the background check off). Its assignee, or the playbook's creator when it is unassigned, receives one `Security Alert` notification ("Response action overdue") through the outbox and the Notifications service, and a `response_action_overdue` audit event is queued. Each action alerts each responsible user once: `action_alerts` has `UNIQUE(original_action_id, user_id)`, the notification's `event_id` is `playbook-action-{id}-overdue-{user}` (unique in the outbox), and the Notifications service returns the stored notification for a repeated `event_id`. A reassigned action alerts the new assignee once.
+
 ## Security Reports (port 8009)
 
 | Suffix | Source API | Content |

@@ -58,3 +58,13 @@ CREATE TABLE IF NOT EXISTS action_history (
 );
 -- Playbook history is read by original_playbook_id; without this index every read scanned the whole table.
 CREATE INDEX IF NOT EXISTS action_history_playbook ON action_history(original_playbook_id);
+-- Incomplete-workflow alerts (Sprint II enhancement): one row per overdue Pending action and responsible user.
+-- The UNIQUE pair is the duplicate guard: a second scan, a second worker or a retry cannot alert the same person twice
+-- for the same action. Rows outlive a deleted playbook, like the execution history.
+CREATE TABLE IF NOT EXISTS action_alerts (
+ id INTEGER PRIMARY KEY, action_id INTEGER REFERENCES response_actions(id) ON DELETE SET NULL, original_action_id INTEGER NOT NULL,
+ playbook_id INTEGER REFERENCES playbooks(id) ON DELETE SET NULL, original_playbook_id INTEGER NOT NULL,
+ user_id INTEGER NOT NULL, recipient TEXT NOT NULL CHECK(recipient IN ('assignee','playbook creator')),
+ pending_since TEXT NOT NULL, threshold_minutes REAL NOT NULL, alerted_at TEXT NOT NULL, event_id TEXT NOT NULL UNIQUE,
+ UNIQUE(original_action_id, user_id)
+);
