@@ -169,7 +169,7 @@ def test_register_normalizes_email_case(client, registration):
 
 def test_register_rejects_email_with_surrounding_spaces(client, registration):
     # The format check runs on the raw value, so whitespace around an address is rejected rather than trimmed.
-    assert client.post(url("/users/register"), json={**registration, "email": " newperson@example.test "}).status_code == 422
+    assert client.post(url("/users/register"), json={**registration, "email": " newperson@example.test "}).status_code == 400
 
 
 @pytest.mark.parametrize("change", [{"username": "NEWPERSON", "email": "other@example.test"}, {"username": "other", "email": "NEWPERSON@example.test"}])
@@ -190,7 +190,7 @@ def test_public_registration_cannot_choose_a_privileged_role(client, registratio
 @pytest.mark.parametrize("change", [{"email": "not-an-email"}, {"password": "short1"}, {"password": "lettersonlypassword"}])
 def test_register_rejects_bad_email_or_weak_password(client, registration, change):
     response = client.post(url("/users/register"), json={**registration, **change})
-    assert response.status_code == 422
+    assert response.status_code == 400
     assert response.json()["status"] == "error"
 
 
@@ -198,13 +198,13 @@ def test_register_rejects_bad_email_or_weak_password(client, registration, chang
 def test_register_missing_required_field(client, registration, missing):
     body = {k: v for k, v in registration.items() if k != missing}
     response = client.post(url("/users/register"), json=body)
-    assert response.status_code == 422
+    assert response.status_code == 400
     assert response.json()["errors"][0]["field"] == f"body.{missing}"
 
 
 def test_register_malformed_json_body(client):
     response = client.post(url("/users/register"), content="{not json", headers={"Content-Type": "application/json"})
-    assert response.status_code == 422
+    assert response.status_code == 400
     assert response.json()["message"] == "Invalid request"
 
 
@@ -248,8 +248,8 @@ def test_login_to_a_non_active_account_is_403(client, status):
     assert response.json()["message"] == "Account is not active"
 
 
-def test_login_missing_password_is_422(client):
-    assert client.post(url("/users/login"), json={"username_or_email": "employee"}).status_code == 422
+def test_login_missing_password_is_400(client):
+    assert client.post(url("/users/login"), json={"username_or_email": "employee"}).status_code == 400
 
 
 # ---------------------------------------------------------------- authentication on protected routes
@@ -327,7 +327,7 @@ def test_user_cannot_update_another_profile(client, people):
 @pytest.mark.parametrize("body", [{}, {"full_name": None}, {"email": "broken"}, {"role": "Security Administrator"}, {"status": "Active"}])
 def test_profile_update_rejects_empty_invalid_or_privileged_fields(client, people, body):
     me = people["employee"]
-    assert client.put(url(f"/users/{me['id']}"), headers=me["headers"], json=body).status_code == 422
+    assert client.put(url(f"/users/{me['id']}"), headers=me["headers"], json=body).status_code == 400
     with db() as conn:
         assert conn.execute("SELECT role FROM users WHERE id=?", (me["id"],)).fetchone()[0] == "Regular Employee"
 
@@ -365,7 +365,7 @@ def test_only_administrators_change_roles(client, people, role):
 
 @pytest.mark.parametrize("body", [{}, {"role": "Superuser"}, {"status": "Deleted"}, {"role": None}])
 def test_admin_update_rejects_invalid_values(client, people, body):
-    assert client.patch(url(f"/users/{people['employee']['id']}/admin"), headers=people["admin"]["headers"], json=body).status_code == 422
+    assert client.patch(url(f"/users/{people['employee']['id']}/admin"), headers=people["admin"]["headers"], json=body).status_code == 400
 
 
 def test_admin_update_of_missing_user_is_404(client, people):
@@ -403,3 +403,65 @@ def test_delete_user_who_owns_an_asset_is_409(client, people):
     response = client.delete(url(f"/users/{people['employee']['id']}"), headers=people["admin"]["headers"])
     assert response.status_code == 409
     assert testkit.count("SELECT COUNT(*) FROM users WHERE id=?", people["employee"]["id"]) == 1
+
+
+# ---------------------------------------------------------------- shared error handler (requirement 5)
+
+def handler_app(**options):
+    """A minimal app wired with the shared handler, so its behaviour is tested apart from any one service."""
+    from fastapi import FastAPI
+    from pydantic import BaseModel
+
+    app = FastAPI()
+    common.api_error_handler(app, **options)
+
+    class Body(BaseModel):
+        name: str
+
+    @app.post("/echo")
+    def echo(body: Body):
+        return body
+
+    @app.get("/crash")
+    def crash():
+        raise RuntimeError("database password is hunter2")  # must never reach the client
+
+    return app
+
+
+@pytest.mark.parametrize("options, expected", [({}, 422), ({"validation_status": 400}, 400)])
+def test_validation_status_is_opt_in(options, expected):
+    with TestClient(handler_app(**options)) as test_client:
+        response = test_client.post("/echo", json={})
+    assert response.status_code == expected
+    assert response.json()["status"] == "error" and response.json()["errors"][0]["field"] == "body.name"
+
+
+def test_unexpected_error_is_a_generic_500_without_details():
+    with TestClient(handler_app(), raise_server_exceptions=False) as test_client:
+        response = test_client.get("/crash")
+    assert response.status_code == 500
+    assert response.json() == {"status": "error", "message": "Internal server error"}
+    assert "hunter2" not in response.text and "RuntimeError" not in response.text
+
+
+def test_database_failure_in_users_returns_safe_500(database, monkeypatch):
+    with TestClient(users.app, raise_server_exceptions=False) as test_client:
+        admin = testkit.add_user("admin", "Security Administrator")
+
+        def broken_db():
+            raise __import__("sqlite3").OperationalError("unable to open database file C:/secret/path.db")
+
+        monkeypatch.setattr(users, "db", broken_db)
+        response = test_client.get(url("/users"), headers=admin["headers"])
+    assert response.status_code == 500
+    assert response.json() == {"status": "error", "message": "Internal server error"}
+    assert "secret" not in response.text
+
+
+def test_unknown_route_and_wrong_method_use_the_error_shape(client):
+    missing = client.get(url("/no-such-route"))
+    assert missing.status_code == 404 and missing.json() == {"status": "error", "message": "Not Found"}
+    wrong = client.delete(url("/users"))  # only GET is defined on this path
+    assert wrong.status_code == 405 and wrong.json()["status"] == "error"
+    assert wrong.headers["allow"] == "GET"

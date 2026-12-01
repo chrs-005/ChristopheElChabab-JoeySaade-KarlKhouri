@@ -36,7 +36,13 @@ def main():
             for port in PORTS.values():
                 wait_ready(port)
             print("All nine real HTTP services are ready", flush=True)
-            args = [npx, "--yes", "newman@6.2.1", "run", "postman/joey.collection.json", "-e", "postman/joey.environment.template.json", "--reporters", "cli", "--reporter-cli-no-banner", "--timeout-request", "30000"]
+            # The exported collection targets the default local ports 8001-8003; this run uses disposable ports.
+            collection = (Path(__file__).resolve().parents[1] / "postman" / "joey.collection.json").read_text(encoding="utf-8")
+            for name, default in (("users", 8001), ("assets", 8002), ("notifications", 8003)):
+                collection = collection.replace(f"http://127.0.0.1:{default}/", f"http://127.0.0.1:{PORTS[name]}/")
+            run_copy = Path(temp) / "joey.collection.json"
+            run_copy.write_text(collection, encoding="utf-8")
+            args = [npx, "--yes", "newman@6.2.1", "run", str(run_copy), "-e", "postman/joey.environment.template.json", "--reporters", "cli", "--reporter-cli-no-banner", "--timeout-request", "30000"]
             values = {"username": "joey_admin", "userPassword": PASSWORD, "serviceKey": env["SERVICE_AUTH_SECRET"]}
             for key, value in values.items():
                 args += ["--env-var", f"{key}={value}"]

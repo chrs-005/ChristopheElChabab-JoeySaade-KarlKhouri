@@ -55,10 +55,10 @@ notifications = [
 ]
 
 negative = [
-    request("Reject invalid registration email", "POST", "/users/register", {"full_name": "Bad", "username": "badmail", "email": "invalid", "password": "SecurePassword123", "department": "IT", "role": "Regular Employee"}, headers=[], tests=["pm.test('Validation rejected', () => pm.response.to.have.status(422));"]),
+    request("Reject invalid registration email", "POST", "/users/register", {"full_name": "Bad", "username": "badmail", "email": "invalid", "password": "SecurePassword123", "department": "IT", "role": "Regular Employee"}, headers=[], tests=["pm.test('Validation rejected', () => pm.response.to.have.status(400));"]),
     request("Reject privileged public registration", "POST", "/users/register", {"full_name": "Bad", "username": "badadmin", "email": "badadmin@example.test", "password": "SecurePassword123", "department": "IT", "role": "Security Administrator"}, headers=[], tests=["pm.test('Privilege escalation rejected', () => pm.response.to.have.status(403));"]),
     request("Reject unauthenticated users listing", "GET", "/users", headers=[], tests=["pm.test('Authentication required', () => pm.response.to.have.status(401));"]),
-    request("Reject invalid asset IP", "POST", "/assets", {**asset_body, "ip_address": "not-an-ip"}, tests=["pm.test('Validation rejected', () => pm.response.to.have.status(422));"]),
+    request("Reject invalid asset IP", "POST", "/assets", {**asset_body, "ip_address": "not-an-ip"}, tests=["pm.test('Validation rejected', () => pm.response.to.have.status(400));"]),
     request("Reject missing asset", "GET", "/assets/999999999", tests=["pm.test('Missing resource', () => pm.response.to.have.status(404));"]),
     request("Reject notification without auth", "POST", "/notifications", notification_body, headers=[], tests=["pm.test('Authentication required', () => pm.response.to.have.status(401));"]),
 ]

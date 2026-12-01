@@ -1,0 +1,141 @@
+Administrator created
+All nine real HTTP services are ready
+npm notice run npx
+npm notice run ^"newman^" run C:\Users\joeys\AppData\Local\Temp\tmpzk6ckb69\joey.collection.json -e postman/joey.environment.template.json --reporters cli --reporter-cli-no-banner --timeout-request 30000 --env-var username=joey_admin --env-var userPassword=SecurePassword123 --env-var serviceKey=postman-service-secret-at-least-32-characters
+Sprint I — Joey Saade services
+
+□ Users and Identity — Joey Saade
+└ Register employee
+  POST http://127.0.0.1:18001/api/Joey-Saade/users/register [201 Created, 395B, 425ms]
+  √  Created
+  √  No hash in response
+
+└ Login
+  POST http://127.0.0.1:18001/api/Joey-Saade/users/login [200 OK, 300B, 300ms]
+  √  Authenticated
+
+└ Update profile
+  PUT http://127.0.0.1:18001/api/Joey-Saade/users/2 [200 OK, 396B, 27ms]
+  √  Successful response
+
+└ List users
+  GET http://127.0.0.1:18001/api/Joey-Saade/users [200 OK, 657B, 10ms]
+  √  Successful response
+
+└ Get user by username
+  GET http://127.0.0.1:18001/api/Joey-Saade/users/joey_employee_mx4kstk6257th0 [200 OK, 396B, 8ms]
+  √  Successful response
+
+└ Admin role/status update
+  PATCH http://127.0.0.1:18001/api/Joey-Saade/users/2/admin [200 OK, 396B, 15ms]
+  √  Successful response
+
+□ Asset Management — Joey Saade
+└ Create asset
+  POST http://127.0.0.1:18002/api/Joey-Saade/assets [201 Created, 406B, 64ms]
+  √  Created
+
+└ Update asset
+  PUT http://127.0.0.1:18002/api/Joey-Saade/assets/1 [200 OK, 412B, 25ms]
+  √  Successful response
+
+└ List assets
+  GET http://127.0.0.1:18002/api/Joey-Saade/assets [200 OK, 414B, 12ms]
+  √  Successful response
+
+└ Get asset
+  GET http://127.0.0.1:18002/api/Joey-Saade/assets/1 [200 OK, 412B, 6ms]
+  √  Successful response
+
+└ Search assets
+  GET http://127.0.0.1:18002/api/Joey-Saade/assets/search?name=Server [200 OK, 414B, 35ms]
+  √  Successful response
+
+└ Asset history
+  GET http://127.0.0.1:18002/api/Joey-Saade/assets/1/history [200 OK, 1.48kB, 18ms]
+  √  Successful response
+
+□ Notification and Alert Management — Joey Saade
+└ Create notification as service
+  POST http://127.0.0.1:18003/api/Joey-Saade/notifications [201 Created, 367B, 24ms]
+  √  Created
+
+└ List user notifications
+  GET http://127.0.0.1:18003/api/Joey-Saade/notifications/user/2 [200 OK, 592B, 11ms]
+  √  Listed
+  √  One welcome notification for this user
+
+└ Get notification
+  GET http://127.0.0.1:18003/api/Joey-Saade/notifications/2 [200 OK, 362B, 8ms]
+  √  Successful response
+
+└ Mark notification read
+  PUT http://127.0.0.1:18003/api/Joey-Saade/notifications/2/read [200 OK, 390B, 23ms]
+  √  Successful response
+
+└ Search notifications
+  GET http://127.0.0.1:18003/api/Joey-Saade/notifications/search?status=Unread [200 OK, 355B, 10ms]
+  √  Successful response
+
+□ Negative checks — Joey Saade
+└ Reject invalid registration email
+  POST http://127.0.0.1:18001/api/Joey-Saade/users/register [400 Bad Request, 249B, 5ms]
+  √  Validation rejected
+
+└ Reject privileged public registration
+  POST http://127.0.0.1:18001/api/Joey-Saade/users/register [403 Forbidden, 213B, 20ms]
+  √  Privilege escalation rejected
+
+└ Reject unauthenticated users listing
+  GET http://127.0.0.1:18001/api/Joey-Saade/users [401 Unauthorized, 186B, 6ms]
+  √  Authentication required
+
+└ Reject invalid asset IP
+  POST http://127.0.0.1:18002/api/Joey-Saade/assets [400 Bad Request, 183B, 9ms]
+  √  Validation rejected
+
+└ Reject missing asset
+  GET http://127.0.0.1:18002/api/Joey-Saade/assets/999999999 [404 Not Found, 178B, 7ms]
+  √  Missing resource
+
+└ Reject notification without auth
+  POST http://127.0.0.1:18003/api/Joey-Saade/notifications [401 Unauthorized, 186B, 3ms]
+  √  Authentication required
+
+□ Cleanup — Joey Saade
+└ Delete asset
+  DELETE http://127.0.0.1:18002/api/Joey-Saade/assets/1 [200 OK, 152B, 15ms]
+  √  Successful response
+
+└ Delete created notification
+  DELETE http://127.0.0.1:18003/api/Joey-Saade/notifications/2 [200 OK, 159B, 24ms]
+  √  Successful response
+
+└ Delete welcome notification
+  DELETE http://127.0.0.1:18003/api/Joey-Saade/notifications/1 [200 OK, 159B, 18ms]
+  √  Successful response
+
+└ Delete user
+  DELETE http://127.0.0.1:18001/api/Joey-Saade/users/2 [200 OK, 151B, 19ms]
+  √  Successful response
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                29 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 3.3s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 6.5kB (approx)                            │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 42ms [min: 3ms, max: 425ms, s.d.: 92ms] │
+└────────────────────────────────────────────────────────────────┘
+PASS: Joey Saade's exported Postman collection against nine actual servers; no server tracebacks

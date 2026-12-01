@@ -581,7 +581,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Validation rejected', () => pm.response.to.have.status(422));"
+                  "pm.test('Validation rejected', () => pm.response.to.have.status(400));"
                 ]
               }
             }
@@ -673,7 +673,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Validation rejected', () => pm.response.to.have.status(422));"
+                  "pm.test('Validation rejected', () => pm.response.to.have.status(400));"
                 ]
               }
             }

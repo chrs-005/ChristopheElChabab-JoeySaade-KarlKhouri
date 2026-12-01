@@ -174,15 +174,27 @@ def valid_email(email):
     return bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email))
 
 
-def api_error_handler(app, record_denial=None):
+def api_error_handler(app, record_denial=None, validation_status=422):
+    """Give every error the same JSON shape: {"status": "error", "message": ...}.
+
+    validation_status is the code for request-body/parameter validation failures. It defaults to 422 (Sprint I
+    behaviour) so services switch to 400 (Sprint II requirement 5) by passing validation_status=400 themselves.
+    Unhandled exceptions become a generic 500 without exception details; the traceback goes only to the server log.
+    """
     # The audit service passes a direct writer so its own denials are not sent back to itself over HTTP.
     record_denial = record_denial or queue_audit
+    import logging
+
     from fastapi import Request
     from fastapi.exceptions import RequestValidationError
     from fastapi.responses import JSONResponse
+    from starlette.exceptions import HTTPException as StarletteHTTPException
 
-    @app.exception_handler(HTTPException)
-    async def http_error(request: Request, exc: HTTPException):
+    logger = logging.getLogger("joey.errors")
+
+    # Registered for Starlette's base class so unknown routes (404) and wrong methods (405) use the same shape.
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
         if exc.status_code == 403:
             try:
                 header = request.headers.get("authorization", "")
@@ -191,8 +203,14 @@ def api_error_handler(app, record_denial=None):
                     record_denial(conn, "unauthorized_access", actor_id, related_service=app.title, description=f"Forbidden {request.method} {request.url.path}", severity="Warning")
             except Exception:
                 pass  # Denial must not become a server error when audit storage is unavailable.
-        return JSONResponse(status_code=exc.status_code, content={"status": "error", "message": exc.detail})
+        return JSONResponse(status_code=exc.status_code, content={"status": "error", "message": exc.detail}, headers=getattr(exc, "headers", None))
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_: Request, exc: RequestValidationError):
-        return JSONResponse(status_code=422, content={"status": "error", "message": "Invalid request", "errors": [{"field": ".".join(map(str, x["loc"])), "message": x["msg"]} for x in exc.errors()]})
+        return JSONResponse(status_code=validation_status, content={"status": "error", "message": "Invalid request", "errors": [{"field": ".".join(map(str, x["loc"])), "message": x["msg"]} for x in exc.errors()]})
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(request: Request, exc: Exception):
+        # Only the exception type is logged here; uvicorn logs the traceback. The client never sees either.
+        logger.error("Unhandled %s on %s %s", type(exc).__name__, request.method, request.url.path)
+        return JSONResponse(status_code=500, content={"status": "error", "message": "Internal server error"})

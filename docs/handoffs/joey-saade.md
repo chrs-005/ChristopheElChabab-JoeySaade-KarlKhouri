@@ -87,3 +87,27 @@ Ran in real console windows and captured: `make help`, `make clean` + `make pack
 **Proposal for requirement 5 (needs Karl and Christophe's agreement):** `api_error_handler()` in `joey/common.py` turns every `RequestValidationError` into HTTP 422. The brief requires 400 for invalid input, missing fields and malformed requests. Joey proposes changing that handler to 400, with the same body format (`{"status":"error","message":"Invalid request","errors":[...]}`), and changing the explicit `error(422, ...)` calls in Joey's services to 400. Karl's services call `api_error_handler()`, so their 422 validation responses and the tests that assert 422 would change to 400 too. Christophe's services should also be checked. Alternative: add an opt-in parameter, e.g. `api_error_handler(app, validation_status=400)`, so each owner switches on their own schedule. Please reply before Joey edits `joey/common.py`.
 
 Next unblocked: Assets requirements 1-2, then Notifications.
+
+## 2026-12-01 - Shared error handler (requirement 5, part 1)
+
+Karl agreed to the opt-in design. `api_error_handler(app, record_denial=None, validation_status=422)` in `joey/common.py` now:
+
+- returns `validation_status` for `RequestValidationError`;
+- handles Starlette's base `HTTPException`, so unknown routes (404) and wrong methods (405, with its `Allow` header) use `{"status":"error","message":...}`;
+- adds an `Exception` handler that returns `500 {"status":"error","message":"Internal server error"}`. Only the exception type and path are logged by `joey.errors`; uvicorn logs the traceback, and the client sees neither.
+
+Users, Assets and Notifications pass `validation_status=400`, and their own `error(422, ...)` calls are now 400. Karl's and Christophe's services keep 422 until they pass the option.
+
+The Postman validation tests now expect 400 (`postman/generate.py`, collection regenerated). `tests/test_joey.py`, the Users suite (four new handler tests) and the docs `joey-api.md`/`api-contracts.md` were updated.
+
+`tests/postman_joey.py` now rewrites the collection's 8001-8003 URLs to the runner's disposable ports in a temporary copy. This fixes the port mismatch recorded on 2026-10-20; the exported collection is unchanged.
+
+Checks: Joey suites 116 passed; full repository 510 passed; Newman 27 requests / 29 assertions / 0 failures, no server tracebacks ([transcript](../evidence/sprint2/joey/joey-postman-newman-2026-12-01.txt)).
+
+For teammates:
+
+- Karl can switch his three services with `validation_status=400`.
+- Notification `event_id` deduplication is unchanged; Karl's `playbook-action-{id}-overdue-{user}` alerts rely on it.
+- The Users and Assets list routes still return plain lists, which Karl's Reports needs.
+
+Remaining for requirement 5: 503 scenarios for Joey's services, Postman GUI screenshots and explanations. Next: Assets and Notifications requirements 1-2.

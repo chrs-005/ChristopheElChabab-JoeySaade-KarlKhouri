@@ -12,7 +12,7 @@ Source: `Final_Project_2026-2027-Sprint II.pdf` and [Sprint II plan](sprint2-pla
 | J2-N-1, J2-N-2 | Notifications | 1-2 | TODO | - |
 | J2-*-3 | All three | 3. Docker + nine-service Compose (`include` Karl's `karl/services/compose.yaml`) | TODO | - |
 | J2-*-4 | All three | 4. Profiling (waiting for Karl's shared folder layout; baseline workload can start) | TODO | - |
-| J2-*-5 | All three | 5. HTTP 400/401/403/404/500/503. `joey/common.py` returns 422 for validation errors and is shared with Karl's services. Change proposal recorded in Joey's handoff on 2026-12-01; needs Karl and Christophe's agreement | BLOCKED | [proposal](handoffs/joey-saade.md) |
+| J2-*-5 | All three | 5. HTTP 400/401/403/404/500/503. Done: the shared handler has an opt-in `validation_status=400` (agreed with Karl; default stays 422 for Christophe), a catch-all JSON 500 and JSON 404/405. Joey's three services return 400 for invalid input. Remaining: 503 cases, Postman GUI screenshots and explanations for each service | IN_PROGRESS | [Newman 27/29, 0 failures](evidence/sprint2/joey/joey-postman-newman-2026-12-01.txt) |
 | J2-E-1 | Users | Rate Limiting and Throttling | TODO | - |
 | J2-E-2 | Assets | Health and Readiness Checks | TODO | - |
 | J2-E-3 | Notifications | Third-Party Notification Provider (mock) | TODO | - |

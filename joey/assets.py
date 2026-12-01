@@ -20,7 +20,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Joey Saade — Asset Management", lifespan=lifespan)
-api_error_handler(app)
+api_error_handler(app, validation_status=400)
 
 
 class AssetCreate(BaseModel):
@@ -51,18 +51,18 @@ class AssetUpdate(BaseModel):
 
 def validate(fields, conn):
     if "type" in fields and fields["type"] not in ASSET_TYPES:
-        error(422, "Invalid asset type")
+        error(400, "Invalid asset type")
     if "criticality" in fields and fields["criticality"] not in CRITICALITY:
-        error(422, "Invalid criticality")
+        error(400, "Invalid criticality")
     if "status" in fields and fields["status"] not in STATUSES:
-        error(422, "Invalid asset status")
+        error(400, "Invalid asset status")
     if "ip_address" in fields:
         try:
             ipaddress.ip_address(fields["ip_address"])
         except ValueError:
-            error(422, "Invalid IP address")
+            error(400, "Invalid IP address")
     if "owner_id" in fields and not conn.execute("SELECT 1 FROM users WHERE id=?", (fields["owner_id"],)).fetchone():
-        error(422, "Owner does not exist")
+        error(400, "Owner does not exist")
 
 
 def history(conn, asset_id, actor_id, action, before, after):
@@ -125,7 +125,7 @@ def update_asset(id: int, data: AssetUpdate, actor=Depends(current_user)):
     require_role(actor, "Security Administrator")
     fields = data.model_dump(exclude_unset=True)
     if not fields or any(v is None for k, v in fields.items() if k != "operating_system"):
-        error(422, "Provide non-null asset fields")
+        error(400, "Provide non-null asset fields")
     with db() as conn:
         before = conn.execute("SELECT * FROM assets WHERE id=?", (id,)).fetchone()
         if not before:

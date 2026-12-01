@@ -15,7 +15,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Joey Saade — Users and Identity", lifespan=lifespan)
-api_error_handler(app)
+api_error_handler(app, validation_status=400)
 
 
 class Registration(BaseModel):
@@ -52,7 +52,7 @@ def register(data: Registration, background_tasks: BackgroundTasks):
     if data.role != "Regular Employee":
         error(403, "Public registration cannot assign privileged roles")
     if not valid_email(data.email) or not valid_password(data.password):
-        error(422, "Invalid email or password; password needs 12-128 characters with letters and digits")
+        error(400, "Invalid email or password; password needs 12-128 characters with letters and digits")
     with db() as conn:
         try:
             user_id = conn.execute("INSERT INTO user_id_allocations DEFAULT VALUES").lastrowid
@@ -104,9 +104,9 @@ def update_user(id: int, data: ProfileUpdate, actor=Depends(current_user)):
         error(403, "Users may update only their own profile")
     changes = data.model_dump(exclude_unset=True)
     if not changes or any(v is None for v in changes.values()):
-        error(422, "Provide at least one non-null profile field")
+        error(400, "Provide at least one non-null profile field")
     if "email" in changes and not valid_email(changes["email"]):
-        error(422, "Invalid email")
+        error(400, "Invalid email")
     with db() as conn:
         if not conn.execute("SELECT 1 FROM users WHERE id=?", (id,)).fetchone():
             error(404, "User not found")
@@ -123,11 +123,11 @@ def admin_update(id: int, data: AdminUpdate, actor=Depends(current_user)):
     require_role(actor, "Security Administrator")
     changes = data.model_dump(exclude_unset=True)
     if not changes or any(v is None for v in changes.values()):
-        error(422, "Provide role or status")
+        error(400, "Provide role or status")
     if "role" in changes and changes["role"] not in ROLES:
-        error(422, "Invalid role")
+        error(400, "Invalid role")
     if "status" in changes and changes["status"] not in ("Active", "Inactive", "Suspended"):
-        error(422, "Invalid status")
+        error(400, "Invalid status")
     with db() as conn:
         if not conn.execute("SELECT 1 FROM users WHERE id=?", (id,)).fetchone():
             error(404, "User not found")

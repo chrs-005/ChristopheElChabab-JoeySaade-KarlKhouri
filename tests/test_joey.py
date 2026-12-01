@@ -48,7 +48,7 @@ def test_registration_login_and_permissions(clients):
     other = register(u, "other").json()
     assert u.get(f"{PREFIX}/users/other", headers=headers).status_code == 403
     assert u.put(f"{PREFIX}/users/{other['id']}", headers=headers, json={"department": "HR"}).status_code == 403
-    assert u.put(f"{PREFIX}/users/{user.json()['id']}", headers=headers, json={"role": "Security Administrator"}).status_code == 422
+    assert u.put(f"{PREFIX}/users/{user.json()['id']}", headers=headers, json={"role": "Security Administrator"}).status_code == 400
     promote(user.json()["id"], "Security Administrator")
     admin = login(u, "employee")
     assert len(u.get(f"{PREFIX}/users", headers=admin).json()) == 2
@@ -105,7 +105,7 @@ def test_assets_history_and_notification_scope(clients):
     emp = login(u, "employee")
     data = {"name": "Server One", "type": "Server", "ip_address": "10.0.0.1", "department": "IT", "owner_id": employee["id"], "location": "Lab", "criticality": "High"}
     assert a.post(f"{PREFIX}/assets", json=data, headers=emp).status_code == 403
-    assert a.post(f"{PREFIX}/assets", json={**data, "ip_address": "bad"}, headers=admin).status_code == 422
+    assert a.post(f"{PREFIX}/assets", json={**data, "ip_address": "bad"}, headers=admin).status_code == 400
     created = a.post(f"{PREFIX}/assets", json=data, headers=admin)
     assert created.status_code == 201, created.text
     asset_id = created.json()["id"]

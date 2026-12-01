@@ -1,5 +1,16 @@
 # Contribution record
 
+## Joey Saade: shared error handler for Sprint II requirement 5, 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), changed `api_error_handler()` in `joey/common.py` as agreed with Karl Khouri:
+- an opt-in `validation_status` parameter (default 422, so Christophe's services are unchanged until he switches);
+- a catch-all 500 returning `{"status":"error","message":"Internal server error"}` with no exception details;
+- the same JSON error format for Starlette's own 404 and 405 responses.
+
+Joey's three services now use 400 for invalid input. The Postman validation assertions, the tests and the API docs were updated to match. The Newman runner had a port mismatch, already recorded on 2026-10-20, which is now fixed.
+
+Actual checks: the Joey suites passed 116 tests and the full repository passed 510. Newman ran 27 requests with 29 assertions against nine real services: 0 failures and no server tracebacks.
+
 ## Joey Saade: Sprint II Users requirements 1-2, 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), added `joey/services/` with shared `buildsupport.py` and `joey_testkit.py`. For Users it added `build.py`, `Makefile`, requirements files, and a 104-test pytest suite. The layout follows Karl Khouri's `karl/services/` pattern. No service source code changed. Actual checks: users suite 104 passed; `pyb publish` BUILD SUCCESSFUL; full repository suite 422 passed. The shared test helper was named `joey_testkit` after a check found that a module named `testkit` shadowed Karl's helper in a combined run. GNU Make 4.4.1 was then installed. `make help`, `make clean`, `make package` and `make test` were run in real console windows, captured as screenshots with captions, and recorded as text in `docs/evidence/sprint2/joey/`. The Makefile help text was made safe for Make's `sh` shell; an apostrophe and a semicolon had broken `make help`. The AI ran these commands on Joey's laptop at Joey's request; the results are actual output.

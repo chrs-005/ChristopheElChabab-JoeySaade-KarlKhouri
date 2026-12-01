@@ -18,7 +18,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Joey Saade — Notification and Alert Management", lifespan=lifespan)
-api_error_handler(app)
+api_error_handler(app, validation_status=400)
 
 
 class NotificationCreate(BaseModel):
@@ -47,12 +47,12 @@ def create_notification(data: NotificationCreate, actor=Depends(principal)):
     if not actor.get("service"):
         require_role(actor, "Security Administrator")
     if data.type not in TYPES or data.severity not in SEVERITIES:
-        error(422, "Invalid notification type or severity")
+        error(400, "Invalid notification type or severity")
     if actor.get("service") and not data.event_id:
-        error(422, "Service notifications require event_id")
+        error(400, "Service notifications require event_id")
     with db() as conn:
         if not conn.execute("SELECT 1 FROM users WHERE id=?", (data.user_id,)).fetchone():
-            error(422, "Recipient does not exist")
+            error(400, "Recipient does not exist")
         if data.event_id:
             existing = conn.execute("SELECT * FROM notifications WHERE event_id=?", (data.event_id,)).fetchone()
             if existing:
