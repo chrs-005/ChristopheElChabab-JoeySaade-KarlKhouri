@@ -1,0 +1,24 @@
+PASS  Users 400 invalid email and password
+PASS  Users 400 missing required field (email)
+PASS  Users 401 missing token
+PASS  Users 401 wrong password
+PASS  Users 403 employee cannot list users
+PASS  Users 403 registration cannot assign a privileged role
+PASS  Users 404 user does not exist
+PASS  Users 500 schema fault (controlled)
+PASS  Users 503 database unavailable (controlled)
+PASS  Assets 400 invalid IP address
+PASS  Assets 400 owner does not exist
+PASS  Assets 401 missing token
+PASS  Assets 403 analyst cannot create assets
+PASS  Assets 404 asset does not exist
+PASS  Assets 500 schema fault (controlled)
+PASS  Assets 503 database unavailable (controlled)
+PASS  Notifications 400 invalid notification type
+PASS  Notifications 400 recipient does not exist
+PASS  Notifications 401 missing token
+PASS  Notifications 403 employee cannot search all notifications
+PASS  Notifications 404 notification does not exist
+PASS  Notifications 500 schema fault (controlled)
+PASS  Notifications 503 database unavailable (controlled)
+23/23 requests passed every check

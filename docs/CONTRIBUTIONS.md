@@ -1,5 +1,9 @@
 # Contribution record
 
+## Joey Saade: Sprint II requirement 5 status codes and Postman evidence, 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), added an opt-in 503 (with Retry-After) for a temporarily unreachable database to the shared error handler, used by Joey's three services, with tests for real directory and lock failures. A generated Postman collection covers 400/401/403/404/500/503 for each service. The AI drove Joey's Postman desktop app at Joey's request, after Joey signed in again, and captured 23 screenshots against the Compose deployment. The 500 and 503 cases used controlled database faults that were applied and reverted from outside the containers. A Newman run of the same requests passed 23/23. All results are actual output.
+
 ## Joey Saade: Sprint II requirement 3 Docker and nine-service Compose, 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), added Dockerfiles and build-context allowlists for Users, Assets and Notifications, and the root `compose.yaml`, which includes Karl Khouri's `karl/services/compose.yaml` and Christophe El Chabab's `christophe/services/compose.yaml` unchanged. Joey's images were built without cache and all nine containers were run on Joey's laptop with Docker Desktop. The screenshots in `docs/evidence/sprint2/joey/` show the build, image configuration, a fresh start, port mappings, a signed-in flow across containers, service-name DNS, logs, stop/start/restart and persistence. Secrets stayed in the git-ignored `.env`. All results are actual output.

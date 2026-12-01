@@ -1,0 +1,62 @@
+{
+  "name": "Joey Saade - Sprint II (Compose)",
+  "values": [
+    {
+      "key": "usersUrl",
+      "value": "http://127.0.0.1:8101/api/Joey-Saade",
+      "enabled": true
+    },
+    {
+      "key": "assetsUrl",
+      "value": "http://127.0.0.1:8102/api/Joey-Saade",
+      "enabled": true
+    },
+    {
+      "key": "notificationsUrl",
+      "value": "http://127.0.0.1:8103/api/Joey-Saade",
+      "enabled": true
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "analystToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "auditorToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "employeeToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "employeeUsername",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "employeeId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "assetId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ]
+}

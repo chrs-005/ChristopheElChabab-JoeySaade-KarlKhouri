@@ -248,3 +248,28 @@ def test_recipient_with_notifications_cannot_be_deleted(client, people, send):
     send()
     with db() as conn, pytest.raises(sqlite3.IntegrityError):  # ON DELETE RESTRICT
         conn.execute("DELETE FROM users WHERE id=?", (people["employee"]["id"],))
+
+
+# ---------------------------------------------------------------- 503 vs 500 (requirement 5)
+
+def test_unreachable_database_gives_503_with_retry_after(database, monkeypatch, tmp_path):
+    # A real failure: after startup the database path points at a directory, which SQLite cannot open.
+    with TestClient(notifications.app, raise_server_exceptions=False) as test_client:
+        admin = testkit.add_user("admin", "Security Administrator")
+        monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
+        response = test_client.get(url("/notifications/search"), headers=admin["headers"])
+    assert response.status_code == 503 and response.headers["retry-after"] == "5"
+    assert response.json() == {"status": "error", "message": "Service temporarily unavailable, please retry later"}
+
+
+def test_schema_fault_stays_a_generic_500(database, monkeypatch):
+    with TestClient(notifications.app, raise_server_exceptions=False) as test_client:
+        admin = testkit.add_user("admin", "Security Administrator")
+
+        def broken_db():
+            raise sqlite3.OperationalError("no such column: secret_column")
+
+        monkeypatch.setattr(notifications, "db", broken_db)
+        response = test_client.get(url("/notifications/search"), headers=admin["headers"])
+    assert response.status_code == 500 and "retry-after" not in response.headers
+    assert response.json() == {"status": "error", "message": "Internal server error"} and "secret" not in response.text

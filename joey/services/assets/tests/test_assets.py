@@ -294,3 +294,28 @@ def test_database_check_constraint_backs_up_the_api(client, people):
     with db() as conn, pytest.raises(sqlite3.IntegrityError):
         conn.execute("INSERT INTO assets(name,type,ip_address,department,owner_id,location,criticality,status,created_at,updated_at) "
                      "VALUES('X','Server','10.0.0.1','IT',?,'Lab','Severe','Active','t','t')", (people["admin"]["id"],))
+
+
+# ---------------------------------------------------------------- 503 vs 500 (requirement 5)
+
+def test_unreachable_database_gives_503_with_retry_after(database, monkeypatch, tmp_path):
+    # A real failure: after startup the database path points at a directory, which SQLite cannot open.
+    with TestClient(assets.app, raise_server_exceptions=False) as test_client:
+        admin = testkit.add_user("admin", "Security Administrator")
+        monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
+        response = test_client.get(url("/assets"), headers=admin["headers"])
+    assert response.status_code == 503 and response.headers["retry-after"] == "5"
+    assert response.json() == {"status": "error", "message": "Service temporarily unavailable, please retry later"}
+
+
+def test_schema_fault_stays_a_generic_500(database, monkeypatch):
+    with TestClient(assets.app, raise_server_exceptions=False) as test_client:
+        admin = testkit.add_user("admin", "Security Administrator")
+
+        def broken_db():
+            raise sqlite3.OperationalError("no such column: secret_column")
+
+        monkeypatch.setattr(assets, "db", broken_db)
+        response = test_client.get(url("/assets"), headers=admin["headers"])
+    assert response.status_code == 500 and "retry-after" not in response.headers
+    assert response.json() == {"status": "error", "message": "Internal server error"} and "secret" not in response.text

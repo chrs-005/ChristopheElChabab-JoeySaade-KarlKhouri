@@ -148,3 +148,19 @@ Screenshots and captions: [evidence](../evidence/sprint2/joey/README.md#requirem
 Note for Christophe: his services have no `container_name`, so they appear as `security-platform-threats-1` etc. Service-name DNS (`threats:8004`) works either way; adding `container_name` would only make `docker ps` match the other six.
 
 Next: requirement 5 (503 cases and Postman screenshots).
+
+## 2026-12-01 - Requirement 5: status codes and Postman evidence
+
+`api_error_handler` gained an opt-in `database_unavailable_status`. Joey's three services pass 503: SQLite "unable to open / locked / busy / disk I/O / readonly" errors become 503 with `Retry-After: 5`, and every other unexpected error stays a generic 500. Karl's and Christophe's calls are unchanged (Karl's chmod fault still gives his 500; Christophe has his own middleware).
+
+Added:
+- tests: opt-in default check, four unavailable messages, a real directory-as-database failure, a real lock held by another connection, and schema faults that stay 500 (Users 116, Assets 95, Notifications 73 tests);
+- `postman/generate_joey_sprint2.py` and `postman/joey-sprint2.collection.json` (23 requests) with an environment template without tokens;
+- `joey/services/deploy/postman_env.py` (demo accounts and a private token environment) and `faults.py` (controlled faults plus a Newman runner).
+
+Actual checks:
+- Newman with the faults: 23/23 requests passed every check ([output](../evidence/sprint2/joey/joey-5-newman-faults.txt));
+- 23 screenshots in the Postman desktop app (Joey's workspace, after Joey re-signed in) with the same faults;
+- database restored afterwards: permissions 644, no `_hidden` table, foreign-key and integrity checks clean.
+
+Next: requirement 6 enhancements (Rate Limiting, Health/Readiness, mock notification provider).

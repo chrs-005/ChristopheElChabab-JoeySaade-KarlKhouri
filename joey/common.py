@@ -174,11 +174,23 @@ def valid_email(email):
     return bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email))
 
 
-def api_error_handler(app, record_denial=None, validation_status=422):
+# SQLite messages that mean the database is temporarily out of reach (file not openable, held by another writer,
+# disk or permission trouble), as opposed to a programming or schema fault such as "no such table".
+UNAVAILABLE_DATABASE_ERRORS = ("unable to open", "database is locked", "database is busy", "disk i/o error", "readonly database")
+RETRY_AFTER_SECONDS = "5"
+
+
+def database_unavailable(exc):
+    return isinstance(exc, sqlite3.OperationalError) and any(text in str(exc).lower() for text in UNAVAILABLE_DATABASE_ERRORS)
+
+
+def api_error_handler(app, record_denial=None, validation_status=422, database_unavailable_status=None):
     """Give every error the same JSON shape: {"status": "error", "message": ...}.
 
     validation_status is the code for request-body/parameter validation failures. It defaults to 422 (Sprint I
     behaviour) so services switch to 400 (Sprint II requirement 5) by passing validation_status=400 themselves.
+    database_unavailable_status (opt-in, e.g. 503) is returned with a Retry-After header when the database is
+    temporarily unreachable (see UNAVAILABLE_DATABASE_ERRORS); without it those errors stay a generic 500.
     Unhandled exceptions become a generic 500 without exception details; the traceback goes only to the server log.
     """
     # The audit service passes a direct writer so its own denials are not sent back to itself over HTTP.
@@ -211,6 +223,10 @@ def api_error_handler(app, record_denial=None, validation_status=422):
 
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception):
+        if database_unavailable_status and database_unavailable(exc):
+            # Temporary: the same request can succeed once the database is reachable again, so tell the client when to retry.
+            logger.warning("Database unavailable on %s %s: %s", request.method, request.url.path, exc)
+            return JSONResponse(status_code=database_unavailable_status, content={"status": "error", "message": "Service temporarily unavailable, please retry later"}, headers={"Retry-After": RETRY_AFTER_SECONDS})
         # Only the exception type is logged here; uvicorn logs the traceback. The client never sees either.
         logger.error("Unhandled %s on %s %s", type(exc).__name__, request.method, request.url.path)
         return JSONResponse(status_code=500, content={"status": "error", "message": "Internal server error"})

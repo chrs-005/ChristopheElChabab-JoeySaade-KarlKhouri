@@ -5,6 +5,7 @@ API tests drive the FastAPI app through TestClient against a disposable database
 business rules, permissions, error codes, side effects and edge cases.
 """
 import json
+import sqlite3
 import time
 
 import pytest
@@ -445,16 +446,71 @@ def test_unexpected_error_is_a_generic_500_without_details():
     assert "hunter2" not in response.text and "RuntimeError" not in response.text
 
 
-def test_database_failure_in_users_returns_safe_500(database, monkeypatch):
+def test_database_unavailable_is_500_unless_the_service_opts_in():
+    # Karl's services keep the default, so their controlled database fault stays a generic 500.
+    import sqlite3
+
+    for options, expected in (({}, 500), ({"database_unavailable_status": 503}, 503)):
+        app = handler_app(**options)
+
+        @app.get("/locked")
+        def locked():
+            raise sqlite3.OperationalError("database is locked")
+
+        with TestClient(app, raise_server_exceptions=False) as test_client:
+            assert test_client.get("/locked").status_code == expected
+
+
+@pytest.mark.parametrize("message", ["unable to open database file C:/secret/path.db", "database is locked", "disk I/O error", "attempt to write a readonly database"])
+def test_unreachable_database_in_users_is_503_with_retry_after(database, monkeypatch, message):
     with TestClient(users.app, raise_server_exceptions=False) as test_client:
         admin = testkit.add_user("admin", "Security Administrator")
 
         def broken_db():
-            raise __import__("sqlite3").OperationalError("unable to open database file C:/secret/path.db")
+            raise sqlite3.OperationalError(message)
 
         monkeypatch.setattr(users, "db", broken_db)
         response = test_client.get(url("/users"), headers=admin["headers"])
-    assert response.status_code == 500
+    assert response.status_code == 503 and response.headers["retry-after"] == "5"
+    assert response.json() == {"status": "error", "message": "Service temporarily unavailable, please retry later"}
+    assert "secret" not in response.text and "locked" not in response.text
+
+
+def test_missing_database_file_location_gives_503_on_login(database, monkeypatch, tmp_path):
+    # A real failure, not a stub: the database path now points at a directory, which SQLite cannot open.
+    with TestClient(users.app, raise_server_exceptions=False) as test_client:
+        monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
+        response = test_client.post(url("/users/login"), json={"username_or_email": "anyone", "password": testkit.PASSWORD})
+    assert response.status_code == 503 and response.headers["retry-after"] == "5"
+
+
+def test_database_held_by_another_writer_gives_503(database, monkeypatch):
+    # A real lock: another connection holds an exclusive transaction, and the service's wait is shortened to 0.1 s.
+    with TestClient(users.app, raise_server_exceptions=False) as test_client:
+        admin = testkit.add_user("admin", "Security Administrator")
+        real_connect = sqlite3.connect
+        holder = real_connect(str(database))
+        holder.execute("BEGIN EXCLUSIVE")
+        monkeypatch.setattr(common.sqlite3, "connect", lambda path, timeout=10: real_connect(path, timeout=0.1))
+        try:
+            response = test_client.get(url("/users"), headers=admin["headers"])
+        finally:
+            monkeypatch.undo()
+            holder.rollback()
+            holder.close()
+    assert response.status_code == 503 and response.headers["retry-after"] == "5"
+
+
+def test_schema_fault_in_users_stays_a_safe_500(database, monkeypatch):
+    with TestClient(users.app, raise_server_exceptions=False) as test_client:
+        admin = testkit.add_user("admin", "Security Administrator")
+
+        def broken_db():
+            raise sqlite3.OperationalError("no such table: users_v2 at C:/secret/path.db")
+
+        monkeypatch.setattr(users, "db", broken_db)
+        response = test_client.get(url("/users"), headers=admin["headers"])
+    assert response.status_code == 500 and "retry-after" not in response.headers
     assert response.json() == {"status": "error", "message": "Internal server error"}
     assert "secret" not in response.text
 
