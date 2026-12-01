@@ -5,13 +5,13 @@ from christophe.common import PREFIX
 from joey.common import db
 
 
-def provider(monkeypatch, document=None, failure=None):
+def provider(monkeypatch, document=None, failure=None, status=200):
     original = httpx.Client
     monkeypatch.setenv('THREAT_FEED_URL', 'http://feed.example.test/')
     def handler(request):
         if failure:
             raise failure
-        return httpx.Response(200, json=document)
+        return httpx.Response(status, json=document)
     monkeypatch.setattr('christophe.feed.httpx.Client', lambda **kwargs: original(transport=httpx.MockTransport(handler), **kwargs))
 
 
@@ -46,4 +46,22 @@ def test_upstream_failures(client, people, monkeypatch, failure):
 
 def test_missing_configuration(client, people, monkeypatch):
     monkeypatch.delenv('THREAT_FEED_URL', raising=False)
+    assert client.post(PREFIX + '/threats/feed/import', headers=people['admin']['headers']).status_code == 503
+
+
+@pytest.mark.parametrize('document', [
+    {'source': 'Feed', 'indicators': [{}] * 1001},
+    {'source': 'Feed', 'indicators': [{'description': 'x' * 1_100_000}]},
+    {'source': 'Feed', 'indicators': ['not an indicator object']},
+    {'source': ' ', 'indicators': []},
+])
+def test_external_data_limits(client, people, monkeypatch, document):
+    provider(monkeypatch, document)
+    assert client.post(PREFIX + '/threats/feed/import', headers=people['admin']['headers']).status_code == 503
+    with db() as conn:
+        assert conn.execute('SELECT COUNT(*) FROM threats').fetchone()[0] == 0
+
+
+def test_provider_http_failure(client, people, monkeypatch):
+    provider(monkeypatch, {}, status=503)
     assert client.post(PREFIX + '/threats/feed/import', headers=people['admin']['headers']).status_code == 503
