@@ -231,3 +231,13 @@ Correction (2 December): a Postman automation process that I believed was stoppe
 The Postman screenshots for this enhancement were not taken. Automating Postman's import dialog failed twice (30-minute limit), so console captures were used; the requests are in the collection for a manual run.
 
 For Karl: playbook overdue alerts now also produce an e-mail delivery row when the provider is enabled. Event-id deduplication still applies, so a retried alert is e-mailed once.
+
+## 2026-12-02 - Team decisions with Karl: 503 rule and the Reports throttle exemption
+
+Decisions made by Joey Saade on 2 December:
+- **503 for an unreachable database is the team rule.** Errors such as "unable to open", "locked", "busy", "disk I/O" and "read-only" give 503 with `Retry-After`. Faults that retrying cannot fix stay a generic 500. Christophe's services already do this in their own middleware (`christophe/common.py`). Karl switches his three services with `database_unavailable_status=503` and redoes his 500 evidence with a fault such as a renamed table.
+- **Peer services skip the Users API throttle.** `ratelimit.is_peer_service` compares `X-Service-Key` with `SERVICE_AUTH_SECRET` in constant time. A request with a valid key is not counted against `RATE_LIMIT_API`. The bearer token is still required, and the login and registration limits still apply. Karl adds `X-Service-Key` to the Reports calls to the Users (and Assets) lists. Assets has no throttle, so the header is harmless there.
+
+Actual checks:
+- Users suite 146 passed (4 new tests: key exempt and not counted, forged key still throttled, key without a token is 401, login limit unchanged);
+- live deployment: 125 `GET /users` with the key all 200 (2.0 s); without it, 119 × 200 then 6 × 429.

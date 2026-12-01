@@ -1,5 +1,9 @@
 # Contribution record
 
+## Joey Saade: peer-service exemption from the Users throttle, 2026-12-02
+
+Joey Saade, with AI assistance (Claude Code), let requests carrying the shared service key skip the Users general API throttle, at Karl Khouri's request. Reports calls Users from a single container address. The login and registration limits and the bearer-token check are unchanged. There are 4 new tests and a live check against the deployment. All results are actual output.
+
 ## Joey Saade: Sprint II requirement 4 profiling and optimisation, 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), built a profiling harness for the three services. It covers timing, SQL plans, cProfile, line_profiler, memory_profiler and coverage, and profiles the baseline from a git archive export. Three optimisations were implemented from the profiles: reused per-thread SQLite connections (opt-in, leaving the shared default unchanged), five indexes, and direct JSON list answers. Measured overall speed-ups: Users 2.9x, Assets 4.4x, Notifications 2.8x; the higher peak memory is reported as measured. All numbers are actual output from Joey's laptop.

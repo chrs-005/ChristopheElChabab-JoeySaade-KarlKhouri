@@ -27,8 +27,13 @@ api_error_handler(app, validation_status=400, database_unavailable_status=503)
 
 @app.middleware("http")
 async def throttle(request: Request, call_next):
-    """General throttling (RATE_LIMIT_API) for every API route; docs and /openapi.json (health check) are not counted."""
-    if not request.url.path.startswith(PREFIX):
+    """General throttling (RATE_LIMIT_API) for every API route; docs and /openapi.json (health check) are not counted.
+
+    Peer services (Karl Khouri's Reports reads the user list for every report) send the shared X-Service-Key and are
+    not counted here, because all their calls come from one container address. The key only skips this general
+    throttle: the route still requires the caller's bearer token, and the login and registration limits still apply.
+    """
+    if not request.url.path.startswith(PREFIX) or ratelimit.is_peer_service(request.headers.get("x-service-key")):
         return await call_next(request)
     allowed, limit, remaining, reset = await run_in_threadpool(ratelimit.hit, "api", ratelimit.client_ip(request))
     if not allowed:

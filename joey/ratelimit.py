@@ -12,9 +12,13 @@ concurrent requests can never both see a stale count. A request over the limit g
 counted response carries X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset. The first rejection in a
 window is written to the audit outbox as a Warning, so a flood produces one audit event, not thousands.
 
+Requests carrying the shared service key (X-Service-Key = SERVICE_AUTH_SECRET) are peer services, such as Karl
+Khouri's Reports, whose calls all come from one container; they skip the general API throttle only.
+
 The client address is the TCP peer (request.client.host). X-Forwarded-For is ignored on purpose: a client could set
 it to any value and escape its own limit.
 """
+import hmac
 import math
 import os
 import time
@@ -24,7 +28,7 @@ from fastapi.responses import JSONResponse
 
 from functools import partial
 
-from .common import db as _shared_db, queue_audit
+from .common import db as _shared_db, queue_audit, service_secret
 
 db = partial(_shared_db, reuse=True)
 
@@ -101,3 +105,8 @@ def rejected(limit, reset):
     """429 response for middleware, which runs outside the route exception handlers."""
     return JSONResponse(status_code=429, content={"status": "error", "message": message(reset)},
                         headers={"Retry-After": str(reset), **headers(limit, 0, reset)})
+
+
+def is_peer_service(key):
+    """True when the request carries the shared service key (SERVICE_AUTH_SECRET), compared in constant time."""
+    return bool(key) and hmac.compare_digest(key, service_secret())

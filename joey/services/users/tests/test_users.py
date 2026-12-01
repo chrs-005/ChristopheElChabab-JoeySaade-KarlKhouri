@@ -701,3 +701,35 @@ def test_reused_connection_follows_a_new_database_path(database, monkeypatch, tm
     with common.db(reuse=True) as second:
         second.execute("CREATE TABLE marker(x)")
     assert second is not first and other.exists()
+
+
+# ---------------------------------------------------------------- peer services and the general throttle
+
+def test_service_key_skips_the_general_throttle(client, people, monkeypatch):
+    # Karl's Reports reads the user list from one container address; with the shared key it is not throttled.
+    monkeypatch.setenv("RATE_LIMIT_API", "2/60")
+    peer = {**people["admin"]["headers"], "X-Service-Key": testkit.SERVICE_SECRET}
+    responses = [client.get(url("/users"), headers=peer) for _ in range(5)]
+    assert [r.status_code for r in responses] == [200] * 5
+    assert "x-ratelimit-limit" not in responses[-1].headers  # not counted at all
+    assert testkit.count("SELECT COUNT(*) FROM rate_limits WHERE bucket LIKE 'api:%'") == 0
+
+
+def test_wrong_service_key_is_still_throttled(client, people, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_API", "2/60")
+    forged = {**people["admin"]["headers"], "X-Service-Key": "x" * 47}
+    codes = [client.get(url("/users"), headers=forged).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_service_key_does_not_replace_the_bearer_token(client, monkeypatch):
+    response = client.get(url("/users"), headers={"X-Service-Key": testkit.SERVICE_SECRET})
+    assert response.status_code == 401
+
+
+def test_service_key_does_not_lift_the_login_limit(client, people):
+    peer = {"X-Service-Key": testkit.SERVICE_SECRET}
+    for _ in range(5):
+        client.post(url("/users/login"), headers=peer, json={"username_or_email": people["employee"]["username"], "password": "WrongPassword999"})
+    blocked = client.post(url("/users/login"), headers=peer, json={"username_or_email": people["employee"]["username"], "password": testkit.PASSWORD})
+    assert blocked.status_code == 429
