@@ -2,20 +2,36 @@ import json
 import sqlite3
 from contextlib import asynccontextmanager
 
-from fastapi import BackgroundTasks, Depends, FastAPI
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import ratelimit
 from .common import PREFIX, ROLES, api_error_handler, create_token, current_user, db, error, hash_password, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret, valid_email, valid_password, verify_password
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    token_secret(); service_secret(); init_db()
+    token_secret(); service_secret(); ratelimit.check_settings(); init_db()
     yield
 
 
 app = FastAPI(title="Joey Saade — Users and Identity", lifespan=lifespan)
 api_error_handler(app, validation_status=400, database_unavailable_status=503)
+
+
+@app.middleware("http")
+async def throttle(request: Request, call_next):
+    """General throttling (RATE_LIMIT_API) for every API route; docs and /openapi.json (health check) are not counted."""
+    if not request.url.path.startswith(PREFIX):
+        return await call_next(request)
+    allowed, limit, remaining, reset = await run_in_threadpool(ratelimit.hit, "api", ratelimit.client_ip(request))
+    if not allowed:
+        return ratelimit.rejected(limit, reset)
+    response = await call_next(request)
+    for name, value in ratelimit.headers(limit, remaining, reset).items():
+        response.headers.setdefault(name, value)  # a stricter route limit (login, register) already set its own
+    return response
 
 
 class Registration(BaseModel):
@@ -48,7 +64,8 @@ class AdminUpdate(BaseModel):
 
 
 @app.post(f"{PREFIX}/users/register", status_code=201)
-def register(data: Registration, background_tasks: BackgroundTasks):
+def register(data: Registration, background_tasks: BackgroundTasks, request: Request):
+    ratelimit.enforce("register", ratelimit.client_ip(request))
     if data.role != "Regular Employee":
         error(403, "Public registration cannot assign privileged roles")
     if not valid_email(data.email) or not valid_password(data.password):
@@ -71,7 +88,11 @@ def register(data: Registration, background_tasks: BackgroundTasks):
 
 
 @app.post(f"{PREFIX}/users/login")
-def login(data: Login):
+def login(data: Login, request: Request, response: Response):
+    # Keyed by address and account: one attacker cannot lock other users out, and spreading guesses over many
+    # accounts from one address still meets the general API throttle.
+    attempt = f"{ratelimit.client_ip(request)}|{data.username_or_email.strip().lower()}"
+    limit_headers = ratelimit.enforce("login", attempt)
     with db() as conn:
         user = conn.execute("SELECT * FROM users WHERE username=? OR email=?", (data.username_or_email, data.username_or_email)).fetchone()
         if not user or not verify_password(data.password, user["password_hash"]):
@@ -87,7 +108,10 @@ def login(data: Login):
             queue_audit(conn, "login_success", user["id"], user["username"])
             result = {"access_token": create_token(user["id"]), "token_type": "bearer", "expires_in": 3600}
     if failure:
-        error(*failure)
+        # The login limit's headers go on failures too, so a client sees how many attempts it has left.
+        raise HTTPException(status_code=failure[0], detail=failure[1], headers=limit_headers)
+    ratelimit.clear("login", attempt)  # a successful sign-in starts the count again
+    response.headers.update(limit_headers)
     return result
 
 

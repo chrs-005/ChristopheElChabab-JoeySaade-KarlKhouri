@@ -111,21 +111,37 @@ for item, change in zip([notifications["item"][0], notifications["item"][1]], [{
         body = body.replace("{{employeeId}}", "999999")
     item["request"]["body"]["raw"] = body
 
+LIMIT_HEADERS = "pm.test('Login limit headers', () => { pm.response.to.have.header('X-RateLimit-Limit'); pm.response.to.have.header('X-RateLimit-Remaining'); });"
+RETRY = "pm.test('Retry-After header', () => pm.response.to.have.header('Retry-After'));"
+rate_limiting = folder("Enhancement - Rate limiting (Users)", [
+    request("Rate limit 1 - wrong password (send 5 times)", "POST", "usersUrl", "/users/login",
+            body={"username_or_email": "{{employeeUsername}}", "password": "WrongPassword999"},
+            description="Send five times within five minutes: each answer is 401 and X-RateLimit-Remaining counts down 4, 3, 2, 1, 0.",
+            checks=["pm.test('401 or 429', () => pm.expect(pm.response.code).to.be.oneOf([401, 429]));", LIMIT_HEADERS]),
+    request("Rate limit 2 - right password while blocked", "POST", "usersUrl", "/users/login",
+            body={"username_or_email": "{{employeeUsername}}", "password": "{{demoPassword}}"}, expect=429,
+            description="Right after the five failures: the correct password is refused too until the window ends (Retry-After).", checks=[RETRY]),
+    request("Rate limit 3 - registration flood (send 4 times)", "POST", "usersUrl", "/users/register",
+            body={"full_name": "Flood Test", "username": "flood{{$randomInt}}", "email": "flood{{$randomInt}}@example.com", "password": "SecurePassword123", "department": "IT"},
+            description="Three registrations per minute per address are accepted (201); the fourth is 429.",
+            checks=["pm.test('201 or 429', () => pm.expect(pm.response.code).to.be.oneOf([201, 429]));"]),
+], "Users and Identity Management enhancement: per-address and per-account limits with 429, Retry-After and X-RateLimit headers.")
+
 for prefix, group in (("Users", users), ("Assets", assets), ("Notifications", notifications)):
     for item in group["item"]:
         item["name"] = f"{prefix} {item['name']}"
 
 collection = {
-    "info": {"name": "Joey Saade - Sprint II (requirement 5)", "description": "Error handling for Users, Assets and Notifications against the Compose deployment (host ports 8101-8103). Every error body is {status: 'error', message}.",
+    "info": {"_postman_id": "6a0f3c2e-5b1d-4e7a-9c2f-3d5e7a9b1c4d", "name": "Joey Saade - Sprint II", "description": "Requirement 5 error handling and the three enhancements for Users, Assets and Notifications against the Compose deployment (host ports 8101-8103). Every error body is {status: 'error', message}.",
              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
-    "item": [users, assets, notifications],
+    "item": [users, assets, notifications, rate_limiting],
 }
-environment = {"name": "Joey Saade - Sprint II (Compose)", "values": [
+environment = {"id": "8c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", "name": "Joey Saade - Sprint II (Compose)", "values": [
     {"key": "usersUrl", "value": "http://127.0.0.1:8101/api/Joey-Saade", "enabled": True},
     {"key": "assetsUrl", "value": "http://127.0.0.1:8102/api/Joey-Saade", "enabled": True},
     {"key": "notificationsUrl", "value": "http://127.0.0.1:8103/api/Joey-Saade", "enabled": True},
-    *({"key": key, "value": "", "type": "secret" if key.endswith("Token") else "default", "enabled": True}
-      for key in ("adminToken", "analystToken", "auditorToken", "employeeToken", "employeeUsername", "employeeId", "assetId")),
+    *({"key": key, "value": "", "type": "secret" if key.endswith(("Token", "Password")) else "default", "enabled": True}
+      for key in ("adminToken", "analystToken", "auditorToken", "employeeToken", "employeeUsername", "employeeId", "assetId", "demoPassword")),
 ]}
 
 (ROOT / "joey-sprint2.collection.json").write_text(json.dumps(collection, indent=2) + "\n", encoding="utf-8")

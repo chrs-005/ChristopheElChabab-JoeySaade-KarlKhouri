@@ -1,7 +1,8 @@
 {
   "info": {
-    "name": "Joey Saade - Sprint II (requirement 5)",
-    "description": "Error handling for Users, Assets and Notifications against the Compose deployment (host ports 8101-8103). Every error body is {status: 'error', message}.",
+    "_postman_id": "6a0f3c2e-5b1d-4e7a-9c2f-3d5e7a9b1c4d",
+    "name": "Joey Saade - Sprint II",
+    "description": "Requirement 5 error handling and the three enhancements for Users, Assets and Notifications against the Compose deployment (host ports 8101-8103). Every error body is {status: 'error', message}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -820,6 +821,126 @@
                   "pm.test('Status 503', () => pm.response.to.have.status(503));",
                   "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
                   "pm.test('Retry-After header and generic body', () => { pm.response.to.have.header('Retry-After'); pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Service temporarily unavailable, please retry later'}); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enhancement - Rate limiting (Users)",
+      "description": "Users and Identity Management enhancement: per-address and per-account limits with 429, Retry-After and X-RateLimit headers.",
+      "item": [
+        {
+          "name": "Rate limit 1 - wrong password (send 5 times)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{usersUrl}}/users/login",
+            "description": "Send five times within five minutes: each answer is 401 and X-RateLimit-Remaining counts down 4, 3, 2, 1, 0.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username_or_email\": \"{{employeeUsername}}\",\n  \"password\": \"WrongPassword999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 or 429', () => pm.expect(pm.response.code).to.be.oneOf([401, 429]));",
+                  "pm.test('Login limit headers', () => { pm.response.to.have.header('X-RateLimit-Limit'); pm.response.to.have.header('X-RateLimit-Remaining'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rate limit 2 - right password while blocked",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{usersUrl}}/users/login",
+            "description": "Right after the five failures: the correct password is refused too until the window ends (Retry-After).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username_or_email\": \"{{employeeUsername}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 429', () => pm.response.to.have.status(429));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('Retry-After header', () => pm.response.to.have.header('Retry-After'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rate limit 3 - registration flood (send 4 times)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{usersUrl}}/users/register",
+            "description": "Three registrations per minute per address are accepted (201); the fourth is 429.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Flood Test\",\n  \"username\": \"flood{{$randomInt}}\",\n  \"email\": \"flood{{$randomInt}}@example.com\",\n  \"password\": \"SecurePassword123\",\n  \"department\": \"IT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 or 429', () => pm.expect(pm.response.code).to.be.oneOf([201, 429]));"
                 ]
               }
             }

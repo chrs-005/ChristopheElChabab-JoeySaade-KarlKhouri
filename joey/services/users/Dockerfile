@@ -14,7 +14,7 @@ COPY joey/services/users/requirements.txt ./requirements.txt
 RUN pip install -r requirements.txt
 
 # Only the modules this service imports.
-COPY joey/__init__.py joey/common.py joey/schema.sql joey/outbox.py joey/users.py joey/bootstrap_admin.py ./joey/
+COPY joey/__init__.py joey/common.py joey/schema.sql joey/outbox.py joey/ratelimit.py joey/users.py joey/bootstrap_admin.py ./joey/
 
 # Run as an unprivileged user. /data holds the shared SQLite database and is mounted as a volume.
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app     && mkdir /data && chown app:app /data

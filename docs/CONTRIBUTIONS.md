@@ -1,5 +1,9 @@
 # Contribution record
 
+## Joey Saade: Sprint II enhancement Rate Limiting and Throttling (Users), 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), added database-backed rate limiting to the Users service: per-address-and-account login limits, per-address registration limits and a general API throttle, with 429, Retry-After, X-RateLimit headers and audit events. There are 22 tests. The evidence is Postman desktop screenshots (driven by the AI in Joey's Postman at Joey's request) and console screenshots of the throttle, the audit events and the lockout persisting across a container restart. A shared `tests/conftest.py` raises the limits for the repository-level integration suites. Full suite: 779 passed. All results are actual output.
+
 ## Joey Saade: Sprint II requirement 5 status codes and Postman evidence, 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), added an opt-in 503 (with Retry-After) for a temporarily unreachable database to the shared error handler, used by Joey's three services, with tests for real directory and lock failures. A generated Postman collection covers 400/401/403/404/500/503 for each service. The AI drove Joey's Postman desktop app at Joey's request, after Joey signed in again, and captured 23 screenshots against the Compose deployment. The 500 and 503 cases used controlled database faults that were applied and reverted from outside the containers. A Newman run of the same requests passed 23/23. All results are actual output.

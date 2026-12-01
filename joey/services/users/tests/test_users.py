@@ -521,3 +521,136 @@ def test_unknown_route_and_wrong_method_use_the_error_shape(client):
     wrong = client.delete(url("/users"))  # only GET is defined on this path
     assert wrong.status_code == 405 and wrong.json()["status"] == "error"
     assert wrong.headers["allow"] == "GET"
+
+
+# ---------------------------------------------------------------- rate limiting and throttling (enhancement)
+
+from joey import ratelimit  # noqa: E402
+
+
+def login_as(client, username, password):
+    return client.post(url("/users/login"), json={"username_or_email": username, "password": password})
+
+
+@pytest.mark.parametrize("raw, expected", [("5/60", (5, 60)), ("1/1", (1, 1)), ("200/3600", (200, 3600))])
+def test_policy_parses_requests_per_seconds(monkeypatch, raw, expected):
+    monkeypatch.setenv("RATE_LIMIT_LOGIN", raw)
+    assert ratelimit.policy("login") == expected
+
+
+@pytest.mark.parametrize("raw", ["five/60", "5", "5/60/1", "0/60", "5/0", "-1/60"])
+def test_malformed_policy_is_a_startup_error(monkeypatch, raw):
+    monkeypatch.setenv("RATE_LIMIT_API", raw)
+    with pytest.raises(RuntimeError):
+        ratelimit.check_settings()
+
+
+def test_service_refuses_to_start_with_a_malformed_limit(database, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_LOGIN", "lots")
+    with pytest.raises(RuntimeError):
+        with TestClient(users.app):
+            pass
+
+
+def test_sixth_login_attempt_in_five_minutes_is_429_even_with_the_right_password(client, people):
+    username = people["employee"]["username"]
+    for attempt in range(5):
+        response = login_as(client, username, "WrongPassword999")
+        assert response.status_code == 401
+        assert response.headers["x-ratelimit-limit"] == "5" and response.headers["x-ratelimit-remaining"] == str(4 - attempt)
+    blocked = login_as(client, username, testkit.PASSWORD)
+    assert blocked.status_code == 429
+    assert blocked.json()["status"] == "error" and blocked.json()["message"].startswith("Too many requests, retry in ")
+    assert 1 <= int(blocked.headers["retry-after"]) <= 300
+    assert blocked.headers["x-ratelimit-limit"] == "5" and blocked.headers["x-ratelimit-remaining"] == "0"
+
+
+def test_login_limit_is_per_account_so_one_attacker_cannot_lock_out_others(client, people):
+    for attempt in range(6):
+        login_as(client, people["employee"]["username"], "WrongPassword999")
+    assert login_as(client, people["analyst"]["username"], testkit.PASSWORD).status_code == 200
+
+
+def test_login_key_ignores_case_and_spaces(client, people):
+    username = people["employee"]["username"]
+    for variant in (username, username.upper(), f" {username} ", username.title(), username):
+        login_as(client, variant, "WrongPassword999")
+    assert login_as(client, username.upper(), testkit.PASSWORD).status_code == 429
+
+
+def test_successful_login_resets_the_attempt_counter(client, people):
+    username = people["employee"]["username"]
+    for attempt in range(4):
+        login_as(client, username, "WrongPassword999")
+    assert login_as(client, username, testkit.PASSWORD).status_code == 200
+    for attempt in range(5):
+        assert login_as(client, username, "WrongPassword999").status_code == 401
+
+
+def test_window_expiry_allows_attempts_again(client, people, monkeypatch):
+    username = people["employee"]["username"]
+    for attempt in range(6):
+        login_as(client, username, "WrongPassword999")
+    later = ratelimit.time.time() + 301
+    monkeypatch.setattr(ratelimit.time, "time", lambda: later)
+    assert login_as(client, username, testkit.PASSWORD).status_code == 200
+
+
+def test_first_rejection_in_a_window_is_audited_once(client, people):
+    for attempt in range(9):
+        login_as(client, people["employee"]["username"], "WrongPassword999")
+    with db() as conn:
+        rows = [json.loads(r[0]) for r in conn.execute("SELECT payload_json FROM outbox WHERE destination='audit'")]
+    limited = [r for r in rows if r["action"] == "rate_limited"]
+    assert len(limited) == 1 and limited[0]["severity"] == "Warning" and "login limit of 5" in limited[0]["description"]
+
+
+def test_fourth_registration_from_one_address_is_429(client, registration):
+    for n in range(3):
+        response = client.post(url("/users/register"), json={**registration, "username": f"flood{n}", "email": f"flood{n}@example.com"})
+        assert response.status_code == 201
+    blocked = client.post(url("/users/register"), json={**registration, "username": "flood3", "email": "flood3@example.com"})
+    assert blocked.status_code == 429 and "retry-after" in blocked.headers
+    assert testkit.count("SELECT COUNT(*) FROM users WHERE username LIKE 'flood%'") == 3
+
+
+def test_general_throttle_applies_to_every_api_route(client, people, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_API", "3/60")
+    headers = people["admin"]["headers"]
+    first = client.get(url("/users"), headers=headers)
+    assert first.status_code == 200 and first.headers["x-ratelimit-limit"] == "3" and first.headers["x-ratelimit-remaining"] == "2"
+    client.get(url(f"/users/{people['admin']['username']}"), headers=headers)
+    client.get(url("/users"))  # unauthenticated requests count too
+    blocked = client.get(url("/users"), headers=headers)
+    assert blocked.status_code == 429 and blocked.json()["status"] == "error" and blocked.headers["x-ratelimit-remaining"] == "0"
+
+
+def test_health_check_and_docs_are_not_throttled(client, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_API", "1/60")
+    assert all(client.get("/openapi.json").status_code == 200 for _ in range(5))
+
+
+def test_counters_are_stored_in_the_database_and_survive_a_restart(database, people):
+    with TestClient(users.app) as first:
+        for attempt in range(5):
+            login_as(first, people["employee"]["username"], "WrongPassword999")
+    with TestClient(users.app) as restarted:  # new lifespan, same database file
+        assert login_as(restarted, people["employee"]["username"], testkit.PASSWORD).status_code == 429
+    assert testkit.count("SELECT COUNT(*) FROM rate_limits WHERE bucket LIKE 'login:%'") == 1
+
+
+def test_x_forwarded_for_cannot_be_used_to_escape_the_limit(client, people):
+    username = people["employee"]["username"]
+    for n in range(5):
+        client.post(url("/users/login"), json={"username_or_email": username, "password": "WrongPassword999"}, headers={"X-Forwarded-For": f"10.0.0.{n}"})
+    blocked = client.post(url("/users/login"), json={"username_or_email": username, "password": testkit.PASSWORD}, headers={"X-Forwarded-For": "10.9.9.9"})
+    assert blocked.status_code == 429
+
+
+def test_concurrent_attempts_never_exceed_the_limit(client, people):
+    from concurrent.futures import ThreadPoolExecutor
+
+    username = people["employee"]["username"]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        codes = list(pool.map(lambda _: login_as(client, username, "WrongPassword999").status_code, range(12)))
+    assert codes.count(401) == 5 and codes.count(429) == 7

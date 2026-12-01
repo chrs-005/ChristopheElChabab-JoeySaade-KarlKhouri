@@ -27,6 +27,9 @@ def configure(monkeypatch, tmp_path):
     monkeypatch.setenv("AUDIT_SERVICE_AUTH_SECRET", AUDIT_KEY)
     for name in ("AUDIT_SERVICE_URL", "NOTIFICATION_SERVICE_URL"):
         monkeypatch.delenv(name, raising=False)
+    # The Users rate limits at their production defaults, whatever the surrounding shell or test run has set.
+    for name, value in (("RATE_LIMIT_LOGIN", "5/300"), ("RATE_LIMIT_REGISTER", "3/60"), ("RATE_LIMIT_API", "120/60")):
+        monkeypatch.setenv(name, value)
     # Background delivery would make real network calls; tests inspect the outbox rows instead.
     monkeypatch.setattr("joey.outbox.deliver_pending", lambda: None)
     return database

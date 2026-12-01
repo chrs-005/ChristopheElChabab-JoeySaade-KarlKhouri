@@ -46,6 +46,7 @@ def main(output):
     listed = httpx.get(f"{ASSETS}/assets", headers=admin).json()
     asset = listed[0] if listed else httpx.post(f"{ASSETS}/assets", headers=admin, json={"name": "Demo Mail Server", "type": "Server", "ip_address": "10.0.0.30", "operating_system": "Ubuntu 24.04", "department": "IT", "owner_id": int(values["employeeId"]), "location": "Beirut DC", "criticality": "High"}).json()
     values["assetId"] = str(asset["id"])
+    values["demoPassword"] = DEMO_PASSWORD
     template = json.loads((ROOT / "postman" / "joey-sprint2.environment.template.json").read_text(encoding="utf-8"))
     for entry in template["values"]:
         if entry["key"] in values:

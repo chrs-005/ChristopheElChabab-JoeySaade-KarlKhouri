@@ -33,3 +33,5 @@ CREATE TABLE IF NOT EXISTS outbox (
  payload_json TEXT NOT NULL, created_at TEXT NOT NULL, delivered_at TEXT, attempts INTEGER NOT NULL DEFAULT 0,
  last_error TEXT
 );
+-- Users service rate limiting (Sprint II): one fixed-window counter per bucket ("login:<ip>|<user>", "api:<ip>", ...).
+CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, window_start REAL NOT NULL, hits INTEGER NOT NULL);

@@ -29,7 +29,7 @@ default_task = ["publish"]
 
 # Only what this service imports: its own module, the shared auth/database helper, the outbox and the schema.
 MODULES = {
-    "joey": ["__init__.py", "common.py", "outbox.py", "users.py", "bootstrap_admin.py", "schema.sql"],
+    "joey": ["__init__.py", "common.py", "outbox.py", "ratelimit.py", "users.py", "bootstrap_admin.py", "schema.sql"],
 }
 
 

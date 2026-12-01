@@ -40,6 +40,10 @@ services:
     environment:
       <<: *joey-secrets
       NOTIFICATION_SERVICE_URL: http://notifications:8003
+      # Rate limiting enhancement: <requests>/<seconds> per client address (login also per username).
+      RATE_LIMIT_LOGIN: "5/300"
+      RATE_LIMIT_REGISTER: "3/60"
+      RATE_LIMIT_API: "120/60"
     ports:
       - "8101:8001"
     volumes:

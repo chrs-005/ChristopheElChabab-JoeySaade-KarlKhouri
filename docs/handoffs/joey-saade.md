@@ -164,3 +164,19 @@ Actual checks:
 - database restored afterwards: permissions 644, no `_hidden` table, foreign-key and integrity checks clean.
 
 Next: requirement 6 enhancements (Rate Limiting, Health/Readiness, mock notification provider).
+
+## 2026-12-01 - Enhancement 1: Rate Limiting and Throttling (Users)
+
+Added `joey/ratelimit.py` and the `rate_limits` table. Users now has a throttling middleware for every API route (120/60 per address), a login limit per address and account (5/300; the success path clears it), and a registration limit per address (3/60). Answers carry `X-RateLimit-*` headers, and refusals are 429 with `Retry-After`; the first refusal per window becomes a `rate_limited` audit event. The login default was first 5/60. It became 5/300 after the Postman run showed a one-minute window resetting during a slow manual sequence, and five minutes is also the more common lockout. Packaging: `build.py` MODULES, Dockerfile, allowlist and Compose variables.
+
+Test configuration: `tests/conftest.py` (new) raises the limits for the repository-level integration suites, because `tests/test_joey.py` and Karl's `tests/test_karl.py` register more than three accounts from one test client. `joey_testkit.configure` pins the real defaults for the Users suite.
+
+Actual checks:
+- Users suite 138 passed;
+- full suite 779 passed;
+- Postman: five wrong passwords (Remaining 4 to 0), then 429 for the right password, and a registration flood of 201 ×3 then 429;
+- console: the 120/60 throttle, audit events in Karl's audit log, and the lockout surviving `docker compose restart users`.
+
+For Karl: `tests/conftest.py` sets `RATE_LIMIT_*` to 100000/60 for everything under `tests/`. Nothing in his files changed.
+
+Next: Enhancement 2, Health/Readiness checks (Assets).

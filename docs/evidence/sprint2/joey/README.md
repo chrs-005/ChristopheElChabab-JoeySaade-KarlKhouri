@@ -150,3 +150,33 @@ Recorded on 1 December 2026 in the Postman desktop app (v11.88.3, Joey's workspa
 
 
 The earlier Newman run of the Sprint I collection after the shared-handler change is kept in `joey-postman-newman-2026-12-01.txt` (27 requests, 29 assertions, 0 failures).
+
+## Requirement 6: Enhancements
+
+### Rate Limiting and Throttling (Users and Identity Management)
+
+Recorded on 1 December 2026 against the nine-service Compose deployment: the Postman desktop app (collection `postman/joey-sprint2.collection.json`, folder `Enhancement - Rate limiting (Users)`) and console windows running `joey/services/deploy/` scripts.
+
+**Design.** `joey/ratelimit.py` keeps fixed-window counters in the shared SQLite table `rate_limits`. A single UPSERT counts the request and starts a new window when the old one has ended, so concurrent requests cannot both read a stale count, and the counters survive a restart and are shared by every worker. Three limits, each set as `<requests>/<seconds>` in the environment; a malformed value stops the service at startup:
+
+| Variable | Default | Key | Purpose |
+|---|---|---|---|
+| `RATE_LIMIT_LOGIN` | 5/300 | client address + username (case and spaces ignored) | password guessing; one attacker cannot lock other accounts out |
+| `RATE_LIMIT_REGISTER` | 3/60 | client address | account flooding |
+| `RATE_LIMIT_API` | 120/60 | client address | general throttling of every API route; `/openapi.json` (the health check) and the docs are not counted |
+
+Every counted answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; login answers carry the login limit's values. A refused request gets `429 {"status": "error", "message": "Too many requests, retry in N seconds"}` with `Retry-After`. A successful login clears that account's login counter. The first refusal in a window is queued as a `rate_limited` Warning audit event. The client address is the TCP peer; `X-Forwarded-For` is ignored because a client could set it to anything.
+
+**Tests.** 22 tests in `joey/services/users/tests/test_users.py`: policy parsing and malformed values, the sixth login refused even with the right password, per-account keys, case-insensitive keys, reset on success, window expiry, one audit event per window, the registration limit, the general throttle, unthrottled health check, persistence across a restart, `X-Forwarded-For` ignored, and 12 concurrent attempts giving exactly 5 × 401 and 7 × 429.
+
+**Limitations.** Behind one shared address (as with Docker's gateway, 172.18.0.1, for every host client) all clients share the address limits; per-account login limits still separate users. A fixed window allows up to twice the limit across a window boundary. Expired counter rows stay until that bucket is used again. Audit events wait in the outbox until the Users service's next delivery run (after a registration), as for all Users audit events.
+
+| File | Caption | What it shows |
+|---|---|---|
+| `users-6-ratelimit-1-first-attempt.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| first failed login | Postman: a wrong password for `demo.employee`; 401 with `X-RateLimit-Limit: 5`, `X-RateLimit-Remaining: 4` and `X-RateLimit-Reset: 300` |
+| `users-6-ratelimit-2-fifth-attempt.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| fifth failed login | The same request sent five times within five minutes; still 401, Remaining 0 |
+| `users-6-ratelimit-3-blocked-right-password.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| account locked for this address | The correct password right after: `429 Too Many Requests` with `Retry-After`, Limit 5, Remaining 0; 3/3 checks |
+| `users-6-ratelimit-4-registration-flood.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| registration flood | Four registrations from one address within a minute: 201, 201, 201, then 429 with `X-RateLimit-Limit: 3` and `Retry-After` |
+| `users-6-ratelimit-5-throttle-audit.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| general throttle and audit events | 125 `GET /users` from one address: 8 requests were already counted in the window, so 112 succeed and 13 are refused (8 + 112 = 120). The audit log (Karl Khouri's service, 8107) holds the `rate_limited` Warning events; the outbox shows one event per window, not one per refused request |
+| `users-6-ratelimit-6-restart-persistence.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| limit survives a restart | Five wrong passwords for `demo.analyst` (Remaining 1, 0), `docker compose restart users`, then the correct password is still 429 from the login limit (Limit 5, `Retry-After: 294`); the counter row is still in `rate_limits` |
+
