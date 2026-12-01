@@ -6,12 +6,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import Depends, FastAPI, HTTPException
-from fastapi.exceptions import RequestValidationError
+from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, field_validator
 from starlette.background import BackgroundTask
+from starlette.exceptions import HTTPException
 
 from joey.common import api_error_handler, db, error, init_db as init_shared_db, now, queue_audit, row_dict, service_secret, token_secret
 from .delivery import deliver_pending
@@ -79,7 +79,7 @@ def application(title):
         503: 'Required dependency temporarily unavailable',
     }.items()}
     app = FastAPI(title=f'Christophe ElChabab — {title}', lifespan=lifespan, responses=responses)
-    api_error_handler(app)
+    api_error_handler(app, validation_status=400)
     previous_http_handler = app.exception_handlers[HTTPException]
 
     @app.exception_handler(HTTPException)
@@ -87,11 +87,6 @@ def application(title):
         if exc.status_code == 422:
             return JSONResponse(status_code=400, content={'status': 'error', 'message': str(exc.detail)})
         return await previous_http_handler(request, exc)
-
-    @app.exception_handler(RequestValidationError)
-    async def invalid_request(request, exc):
-        errors = [{'field': '.'.join(map(str, item['loc'])), 'message': item['msg']} for item in exc.errors()]
-        return JSONResponse(status_code=400, content={'status': 'error', 'message': 'Invalid request', 'errors': errors})
 
     @app.middleware('http')
     async def deliver_denied_audit(request, call_next):

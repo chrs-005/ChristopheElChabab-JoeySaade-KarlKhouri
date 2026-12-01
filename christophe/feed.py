@@ -24,7 +24,7 @@ def retrieve():
             with client.stream('GET', url) as response:
                 response.raise_for_status()
                 data = bytearray()
-                for chunk in response.iter_bytes():
+                for chunk in response.iter_bytes(chunk_size=65536):
                     data.extend(chunk)
                     if len(data) > 1_000_000:
                         error(503, 'Threat feed exceeds the permitted size')
