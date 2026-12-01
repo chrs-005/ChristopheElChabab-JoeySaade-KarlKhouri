@@ -75,6 +75,8 @@ services:
       INCIDENT_REPORT_SOURCE: http://incidents:8006/api/Christophe-ElChabab/incidents
       AUDIT_REPORT_SOURCE: http://audit-logs:8007/api/Karl-Khouri/logs
       REPORT_UPSTREAM_TIMEOUT: "5"
+      REPORT_BREAKER_FAILURES: "3"
+      REPORT_BREAKER_RESET_SECONDS: "30"
     ports:
       - "8109:8009"
     volumes:

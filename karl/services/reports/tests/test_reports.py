@@ -232,3 +232,162 @@ def test_users_and_activity_reports_reconcile_with_stored_records(client, people
     assert summary["users"]["by_role"] == {"Regular Employee": 1, "Security Administrator": 1, "Security Analyst": 1, "Security Auditor": 1}
     assert summary["activity"]["total_events"] == len(stored_logs) and summary["activity"]["failed_logins"] == 3
     assert {u["source"] for u in summary["unavailable"]} == {"assets", "threats", "vulnerabilities", "incidents"}
+
+
+# ---------------------------------------------------------------- circuit breaker (Sprint II enhancement)
+
+class Clock:
+    """A controllable monotonic clock, so open -> half-open needs no real waiting."""
+
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    fake = Clock()
+    monkeypatch.setenv("REPORT_BREAKER_FAILURES", "3")
+    monkeypatch.setenv("REPORT_BREAKER_RESET_SECONDS", "30")
+    monkeypatch.setattr(reports.CircuitBreaker.__init__, "__defaults__", (fake,))
+    return fake
+
+
+def threat_calls(upstream):
+    return sum("threats" in call_url for call_url, _ in upstream.calls)
+
+
+def fail(source, times):
+    for _ in range(times):
+        with pytest.raises(HTTPException):
+            reports.fetch(source, "Bearer t")
+
+
+def test_circuit_opens_after_threshold_and_then_fails_fast(upstream, clock):
+    upstream["threats"] = httpx.ConnectError("down")
+    fail("threats", 2)
+    assert reports.circuit("threats").state == "closed"  # two failures stay under the threshold of three
+    fail("threats", 1)
+    assert reports.circuit("threats").state == "open" and threat_calls(upstream) == 3
+    with pytest.raises(HTTPException) as caught:
+        reports.fetch("threats", "Bearer t")
+    assert caught.value.status_code == 503 and "circuit open, retry in 30.0 s" in caught.value.detail
+    assert threat_calls(upstream) == 3  # the open circuit did not call the upstream
+
+
+def test_successes_reset_the_failure_count(upstream, clock):
+    upstream["threats"] = 500
+    fail("threats", 2)
+    upstream["threats"] = []
+    reports.fetch("threats", "Bearer t")
+    upstream["threats"] = 500
+    fail("threats", 2)
+    assert reports.circuit("threats").state == "closed" and reports.circuit("threats").failures == 2
+
+
+@pytest.mark.parametrize("reply", [httpx.ReadTimeout("slow"), 500, 404, httpx.Response(200, text="not json"), {"total": 3}])
+def test_every_upstream_failure_shape_counts(upstream, clock, reply):
+    upstream["threats"] = reply
+    fail("threats", 3)
+    assert reports.circuit("threats").state == "open"
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_caller_denials_do_not_open_the_circuit(upstream, clock, status):
+    upstream["threats"] = status
+    for _ in range(5):
+        with pytest.raises(HTTPException) as caught:
+            reports.fetch("threats", "Bearer t")
+        assert caught.value.status_code == status  # the upstream is up; it refused this caller
+    assert reports.circuit("threats").state == "closed" and threat_calls(upstream) == 5
+
+
+def test_half_open_trial_success_closes_the_circuit(upstream, clock):
+    upstream["threats"] = httpx.ConnectError("down")
+    fail("threats", 3)
+    clock.now += 29.9
+    fail("threats", 1)
+    assert reports.circuit("threats").state == "open" and threat_calls(upstream) == 3  # still waiting
+    clock.now += 0.1
+    upstream["threats"] = [{"id": 1}]
+    assert reports.fetch("threats", "Bearer t") == [{"id": 1}]  # the trial request
+    breaker = reports.circuit("threats")
+    assert breaker.state == "closed" and breaker.failures == 0 and threat_calls(upstream) == 4
+
+
+def test_half_open_trial_failure_reopens_for_a_full_period(upstream, clock):
+    upstream["threats"] = 500
+    fail("threats", 3)
+    clock.now += 30
+    fail("threats", 1)  # the trial fails
+    breaker = reports.circuit("threats")
+    assert breaker.state == "open" and threat_calls(upstream) == 4 and breaker.retry_in() == 30
+    clock.now += 30
+    upstream["threats"] = []
+    reports.fetch("threats", "Bearer t")
+    assert breaker.state == "closed"
+
+
+def test_half_open_lets_only_one_trial_through(upstream, clock):
+    upstream["threats"] = 500
+    fail("threats", 3)
+    clock.now += 30
+    breaker = reports.circuit("threats")
+    assert breaker.refusal() is None and breaker.state == "half_open"  # the trial has started
+    with pytest.raises(HTTPException) as caught:
+        reports.fetch("threats", "Bearer t")
+    assert caught.value.status_code == 503 and "trial request in progress" in caught.value.detail
+    assert threat_calls(upstream) == 3
+
+
+def test_late_success_does_not_close_an_open_circuit(clock):
+    breaker = reports.CircuitBreaker("threats", 1, 30)
+    breaker.record_failure("down")
+    breaker.record_success()  # a slow request that started before the circuit opened
+    assert breaker.state == "open"
+
+
+def test_each_source_has_its_own_circuit(upstream, clock):
+    upstream["threats"] = httpx.ConnectError("down")
+    fail("threats", 3)
+    assert reports.fetch("assets", "Bearer t") == [] and reports.circuit("assets").state == "closed"
+
+
+def test_summary_uses_fallback_for_an_open_circuit(client, people, upstream, clock):
+    upstream["incidents"] = httpx.ConnectError("down")
+    for _ in range(3):
+        client.get(url("/reports/summary"), headers=people["admin"]["headers"])
+    calls = len(upstream.calls)
+    body = client.get(url("/reports/summary"), headers=people["admin"]["headers"]).json()
+    assert body["complete"] is False and body["incidents"] is None and body["assets"] == reports.build("assets", [])
+    assert body["unavailable"] == [{"source": "incidents", "status": 503, "message": "incidents service is unavailable (circuit open, retry in 30.0 s)"}]
+    assert len(upstream.calls) == calls + 5  # the five healthy sources were read; incidents was not called
+
+
+def test_circuit_status_endpoint(client, people, upstream, clock):
+    upstream["threats"] = 500
+    for _ in range(3):
+        client.get(url("/reports/threats"), headers=people["admin"]["headers"])
+    states = {c["source"]: c for c in client.get(url("/reports/circuits"), headers=people["auditor"]["headers"]).json()}
+    assert list(states) == list(reports.SOURCES)
+    assert states["threats"] == {"source": "threats", "state": "open", "consecutive_failures": 3, "failure_threshold": 3,
+                                 "reset_seconds": 30.0, "retry_in_seconds": 30.0, "last_error": "threats service returned HTTP 500"}
+    assert states["assets"]["state"] == "closed"
+
+
+@pytest.mark.parametrize("role, expected", [("admin", 200), ("auditor", 200), ("analyst", 403), ("employee", 403)])
+def test_circuit_status_access(client, people, role, expected):
+    assert client.get(url("/reports/circuits"), headers=people[role]["headers"]).status_code == expected
+
+
+def test_circuit_status_requires_a_token(client):
+    assert client.get(url("/reports/circuits")).status_code == 401
+
+
+@pytest.mark.parametrize("variable, value", [("REPORT_BREAKER_FAILURES", "0"), ("REPORT_BREAKER_FAILURES", "three"), ("REPORT_BREAKER_RESET_SECONDS", "-1")])
+def test_invalid_breaker_settings_stop_startup(monkeypatch, variable, value):
+    monkeypatch.setenv(variable, value)
+    with pytest.raises(RuntimeError):
+        reports.breaker_settings()

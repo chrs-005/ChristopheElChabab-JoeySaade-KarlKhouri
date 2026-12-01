@@ -60,3 +60,11 @@ def upstream(monkeypatch):
     fake = Upstream()
     monkeypatch.setattr(reports, "http_get", fake.get)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def fresh_circuits():
+    """Every test starts with all circuit breakers closed, so failures in one test never open a circuit in the next."""
+    reports.reset_circuits()
+    yield
+    reports.reset_circuits()

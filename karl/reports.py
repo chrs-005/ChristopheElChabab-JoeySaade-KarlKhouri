@@ -1,7 +1,9 @@
 """Security Reports: aggregates other services' APIs with the caller's token, never their tables."""
 import heapq
+import logging
 import os
 import threading
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
@@ -30,7 +32,7 @@ CLOSED_VULNERABILITY = ("Resolved", "Closed")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    token_secret(); init_db()
+    token_secret(); breaker_settings(); init_db()
     yield
 
 
@@ -53,12 +55,129 @@ def http_get(url, headers):
     return _client.get(url, headers=headers)
 
 
+log = logging.getLogger("karl.reports.circuit")
+
+
+def breaker_settings():
+    """Read and check the breaker settings, so a bad value stops the service at startup instead of at the first report."""
+    try:
+        failures = int(os.getenv("REPORT_BREAKER_FAILURES", "3"))
+        reset = float(os.getenv("REPORT_BREAKER_RESET_SECONDS", "30"))
+    except ValueError:
+        raise RuntimeError("REPORT_BREAKER_FAILURES must be an integer and REPORT_BREAKER_RESET_SECONDS a number") from None
+    if failures < 1 or reset <= 0:
+        raise RuntimeError("REPORT_BREAKER_FAILURES must be at least 1 and REPORT_BREAKER_RESET_SECONDS above 0")
+    return failures, reset
+
+
+class CircuitBreaker:
+    """Circuit breaker for one upstream source.
+
+    closed     Requests go through. Consecutive failures are counted; reaching the threshold opens the circuit.
+    open       Requests fail at once with 503, without calling the upstream, until the reset time has passed.
+    half_open  One trial request goes through; others still fail fast. Success closes the circuit, failure reopens it.
+
+    A failure is a timeout, a connection error, a non-200 reply or an unreadable body. A 401/403 means the upstream
+    is up and only refused this caller, so it counts as a success. State is kept per process.
+    """
+
+    def __init__(self, source, failure_threshold, reset_seconds, clock=time.monotonic):
+        self.source, self.failure_threshold, self.reset_seconds, self.clock = source, failure_threshold, reset_seconds, clock
+        self.state, self.failures, self.opened_at, self.trial_running, self.last_error = "closed", 0, None, False, None
+        self.lock = threading.Lock()
+
+    def refusal(self):
+        """Return None if a request may go to the upstream now, otherwise why it may not."""
+        with self.lock:
+            if self.state == "open":
+                waited = self.clock() - self.opened_at
+                if waited < self.reset_seconds:
+                    return f"circuit open, retry in {round(self.reset_seconds - waited, 1)} s"
+                self.move("half_open", "reset time passed; next request is a trial")
+            if self.state == "half_open":
+                if self.trial_running:
+                    return "circuit half-open, trial request in progress"
+                self.trial_running = True
+            return None
+
+    def record_success(self):
+        with self.lock:
+            if self.state == "open":
+                return  # a slow request that started before the circuit opened; only the trial may close it
+            self.trial_running, self.failures, self.last_error = False, 0, None
+            if self.state == "half_open":
+                self.move("closed", "trial request succeeded")
+
+    def record_failure(self, reason):
+        with self.lock:
+            self.trial_running, self.last_error = False, reason
+            self.failures += 1
+            if self.state == "half_open" or (self.state == "closed" and self.failures >= self.failure_threshold):
+                self.opened_at = self.clock()
+                self.move("open", f"{self.failures} consecutive failure(s), last: {reason}")
+
+    def retry_in(self):
+        with self.lock:
+            if self.state != "open":
+                return 0
+            return max(0, round(self.reset_seconds - (self.clock() - self.opened_at), 1))
+
+    def move(self, state, why):
+        log.warning("circuit %s: %s -> %s (%s)", self.source, self.state, state, why)
+        self.state = state
+
+    def snapshot(self):
+        retry = self.retry_in()
+        with self.lock:
+            return {"source": self.source, "state": self.state, "consecutive_failures": self.failures,
+                    "failure_threshold": self.failure_threshold, "reset_seconds": self.reset_seconds,
+                    "retry_in_seconds": retry, "last_error": self.last_error}
+
+
+_breakers = {}
+_breakers_lock = threading.Lock()
+
+
+def circuit(source):
+    with _breakers_lock:
+        if source not in _breakers:
+            _breakers[source] = CircuitBreaker(source, *breaker_settings())
+        return _breakers[source]
+
+
+def reset_circuits():
+    """Forget every breaker's state (used by tests and by a restart)."""
+    with _breakers_lock:
+        _breakers.clear()
+
+
 def fetch(source, authorization):
-    """Return the upstream record list, or raise an error naming the failed source. No default data is substituted."""
+    """Return the upstream record list through the source's circuit breaker, or raise an error naming the failed
+    source. No default or cached data is substituted: cached records were read with another caller's token."""
     variable, default, _ = SOURCES[source]
     url = os.getenv(variable, default)
     if not url:
         error(503, f"{source} source is not configured ({variable})")
+    breaker = circuit(source)
+    refused = breaker.refusal()
+    if refused:
+        error(503, f"{source} service is unavailable ({refused})")
+    try:
+        records = call_upstream(source, url, authorization)
+    except HTTPException as exc:
+        if exc.status_code in (401, 403):
+            breaker.record_success()
+        else:
+            breaker.record_failure(exc.detail)
+        raise
+    except Exception as exc:
+        breaker.record_failure(type(exc).__name__)
+        raise
+    breaker.record_success()
+    return records
+
+
+def call_upstream(source, url, authorization):
     try:
         response = http_get(url, {"Authorization": authorization})
     except httpx.HTTPError as exc:
@@ -172,6 +291,13 @@ def route(source):
         return report(source, actor, authorization, start_date, end_date, background_tasks)
     handler.__name__ = f"{source}_report"
     return handler
+
+
+@app.get(f"{PREFIX}/reports/circuits")
+def circuits(actor=Depends(current_user)):
+    """Read-only state of each upstream circuit breaker; a source never called yet is reported as closed."""
+    require_role(actor, "Security Administrator", "Security Auditor")
+    return [circuit(source).snapshot() for source in SOURCES]
 
 
 for _source in ("incidents", "assets", "threats", "vulnerabilities", "activity"):

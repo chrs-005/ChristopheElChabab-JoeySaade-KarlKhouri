@@ -59,10 +59,13 @@ Response workflow:
 | `GET /reports/threats` | Threats list | `total`, `by_type`, `by_severity` |
 | `GET /reports/vulnerabilities` | Vulnerabilities list | `total`, `by_severity`, `by_status`, `open`, `average_cvss` (null without scores) |
 | `GET /reports/activity` | Audit logs list | `total_events`, `by_action`, `by_severity`, `by_service`, `failed_logins`, `unauthorized_access`, `top_actors`, first/last event time |
+| `GET /reports/circuits` | None (read-only, Sprint II) | One entry per source: `state` (`closed`, `open`, `half_open`), `consecutive_failures`, `failure_threshold`, `reset_seconds`, `retry_in_seconds`, `last_error`. Administrators and auditors only; nothing is generated or audited |
 
 Only administrators and auditors can generate reports. Every report accepts `start_date` and `end_date`, applied to each record's `created_at` (`occurred_at` for activity); records without a readable timestamp are left out of a filtered period. Each report records a `report_generated` audit event.
 
 Aggregation rules: reports never read another service's tables. They call each service's list API with the caller's own token, so the upstream's permissions still apply (an upstream 401/403 is returned as is). An unreachable or unconfigured upstream, a non-200 reply, or a body that is not a list of objects (or `{items: [...]}`) gives 503, with a message naming the source and the cause. Upstream list URLs are set by `ASSET_REPORT_SOURCE`, `INCIDENT_REPORT_SOURCE`, `THREAT_REPORT_SOURCE`, `VULNERABILITY_REPORT_SOURCE` and `AUDIT_REPORT_SOURCE` (see [.env.example](../.env.example)); `REPORT_UPSTREAM_TIMEOUT` defaults to 5 seconds. Upstream owners need to return the fields named above for their groupings to be filled; missing values are grouped as `Unspecified`.
+
+Circuit breaker (Sprint II enhancement): each source has its own breaker. After `REPORT_BREAKER_FAILURES` (default 3) consecutive failures (timeout, connection error, non-200 reply or unreadable body) the circuit opens, and requests for that source get 503 at once, without an upstream call, with `circuit open, retry in N s` in the message. A summary lists that source under `unavailable` and still reads the healthy sources. After `REPORT_BREAKER_RESET_SECONDS` (default 30) one trial request is let through (half-open): success closes the circuit, failure reopens it for a full period. An upstream 401/403 means the service is up, so it does not count as a failure. No cached records are served as a fallback, because they were read with another caller's token. Breaker state is held in memory per process and starts closed after a restart.
 
 ## Integration status
 

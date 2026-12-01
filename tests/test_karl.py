@@ -24,6 +24,7 @@ def clients(tmp_path, monkeypatch):
     monkeypatch.setenv("SERVICE_AUTH_SECRET", "test-service-secret-with-at-least-32-characters")
     monkeypatch.setenv("AUDIT_SERVICE_AUTH_SECRET", AUDIT_KEY)
     monkeypatch.setattr("joey.outbox.deliver_pending", lambda: None)
+    reports.reset_circuits()  # every test starts with closed circuit breakers
     with TestClient(users.app) as u, TestClient(assets.app) as a, TestClient(audit_logs.app) as l, TestClient(playbooks.app) as p, TestClient(reports.app) as r:
         yield {"users": u, "assets": a, "logs": l, "playbooks": p, "reports": r}
 
@@ -85,12 +86,12 @@ def test_log_creation_rules_and_deduplication(clients):
     again = c["logs"].post(f"{PREFIX}/logs", json=event, headers=service)
     assert again.status_code == 200 and again.json()["id"] == first.json()["id"]
     assert c["logs"].post(f"{PREFIX}/logs", json=event, headers={"X-Service-Key": os.environ["SERVICE_AUTH_SECRET"]}).status_code == 401
-    assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": None}, headers=service).status_code == 422
-    assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": "evt-2", "severity": "Loud"}, headers=service).status_code == 422
-    assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": "evt-3", "occurred_at": "2999-01-01T00:00:00Z"}, headers=service).status_code == 422
-    assert c["logs"].post(f"{PREFIX}/logs", json={"action": "Bad Action"}, headers=admin_h).status_code == 422
+    assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": None}, headers=service).status_code == 400
+    assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": "evt-2", "severity": "Loud"}, headers=service).status_code == 400
+    assert c["logs"].post(f"{PREFIX}/logs", json={**event, "event_id": "evt-3", "occurred_at": "2999-01-01T00:00:00Z"}, headers=service).status_code == 400
+    assert c["logs"].post(f"{PREFIX}/logs", json={"action": "Bad Action"}, headers=admin_h).status_code == 422  # Pydantic validation: 422 until the shared handler's 400 switch
     # Users cannot choose who an entry is attributed to.
-    assert c["logs"].post(f"{PREFIX}/logs", json={"action": "manual_note", "actor_label": "someone_else"}, headers=admin_h).status_code == 422
+    assert c["logs"].post(f"{PREFIX}/logs", json={"action": "manual_note", "actor_label": "someone_else"}, headers=admin_h).status_code == 400
     manual = c["logs"].post(f"{PREFIX}/logs", json={"action": "manual_note", "description": "Reviewed firewall"}, headers=admin_h)
     assert manual.status_code == 201 and manual.json()["actor_label"] == "admin" and manual.json()["source"] == "user"
     assert c["logs"].post(f"{PREFIX}/logs", json={"action": "manual_note"}, headers=analyst_h).status_code == 403
@@ -113,9 +114,9 @@ def test_log_reading_permissions_search_and_deletion(clients):
     assert [x["action"] for x in c["logs"].get(f"{PREFIX}/logs/search?severity=Warning&related_service=users", headers=admin_h).json()] == ["login_failed"]
     assert len(c["logs"].get(f"{PREFIX}/logs/search?related_service=users&start_date=2026-10-03", headers=admin_h).json()) == 1
     assert len(c["logs"].get(f"{PREFIX}/logs/search?start_date=2026-10-01&end_date=2026-10-02", headers=admin_h).json()) == 2
-    assert c["logs"].get(f"{PREFIX}/logs/search?start_date=2026-10-05&end_date=2026-10-01", headers=admin_h).status_code == 422
-    assert c["logs"].get(f"{PREFIX}/logs/search?start_date=yesterday", headers=admin_h).status_code == 422
-    assert c["logs"].get(f"{PREFIX}/logs/search?severity=Loud", headers=admin_h).status_code == 422
+    assert c["logs"].get(f"{PREFIX}/logs/search?start_date=2026-10-05&end_date=2026-10-01", headers=admin_h).status_code == 400
+    assert c["logs"].get(f"{PREFIX}/logs/search?start_date=yesterday", headers=admin_h).status_code == 400
+    assert c["logs"].get(f"{PREFIX}/logs/search?severity=Loud", headers=admin_h).status_code == 400
     # A user's history is Administrator/Auditor-only, including the caller's own ID (no self-access exception).
     assert c["logs"].get(f"{PREFIX}/logs/user/{employee['id']}", headers=employee_h).status_code == 403  # employee's own ID
     assert c["logs"].get(f"{PREFIX}/logs/user/{admin['id']}", headers=employee_h).status_code == 403
@@ -169,11 +170,11 @@ def test_playbook_ordering_transitions_and_history(clients):
         {"title": "Block sender", "description": "Block sender domain", "assigned_to": analyst["id"]},
         {"title": "Purge mail", "description": "Remove messages", "assigned_to": analyst["id"]}]}
     assert c["playbooks"].post(f"{PREFIX}/playbooks", json=body, headers=employee_h).status_code == 403
-    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "category": "Weather"}, headers=admin_h).status_code == 422
-    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "severity": "Huge"}, headers=admin_h).status_code == 422
-    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "steps": [{**body["steps"][0], "step_order": 2}]}, headers=admin_h).status_code == 422
-    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "steps": [{**body["steps"][0], "assigned_to": employee["id"]}]}, headers=admin_h).status_code == 422
-    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "steps": [{**body["steps"][0], "assigned_to": 999999}]}, headers=admin_h).status_code == 422
+    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "category": "Weather"}, headers=admin_h).status_code == 400
+    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "severity": "Huge"}, headers=admin_h).status_code == 400
+    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "steps": [{**body["steps"][0], "step_order": 2}]}, headers=admin_h).status_code == 400
+    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "steps": [{**body["steps"][0], "assigned_to": employee["id"]}]}, headers=admin_h).status_code == 400
+    assert c["playbooks"].post(f"{PREFIX}/playbooks", json={**body, "steps": [{**body["steps"][0], "assigned_to": 999999}]}, headers=admin_h).status_code == 400
     assert c["playbooks"].get(f"{PREFIX}/playbooks", headers=admin_h).json() == []  # Rejected creations left nothing behind.
     assert c["playbooks"].post(f"{PREFIX}/playbooks", json=body, headers=analyst_h).status_code == 403  # creation is administrator-only
     assert c["playbooks"].post(f"{PREFIX}/playbooks", json=body, headers=auditor_h).status_code == 403
@@ -185,9 +186,9 @@ def test_playbook_ordering_transitions_and_history(clients):
     pid = playbook["id"]
     first, second = (a["id"] for a in playbook["actions"])
     step = {"description": "Warn staff", "step_order": 3}
-    assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={"description": "Warn staff"}, headers=admin_h).status_code == 422  # step number required
+    assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={"description": "Warn staff"}, headers=admin_h).status_code == 422  # step number required (Pydantic validation: 422 until the shared handler's 400 switch)
     assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={**step, "step_order": 2}, headers=admin_h).status_code == 409
-    assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={**step, "step_order": 5}, headers=admin_h).status_code == 422
+    assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json={**step, "step_order": 5}, headers=admin_h).status_code == 400
     assert c["playbooks"].post(f"{PREFIX}/playbooks/999999/actions", json=step, headers=admin_h).status_code == 404
     assert c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json=step, headers=auditor_h).status_code == 403
     third = c["playbooks"].post(f"{PREFIX}/playbooks/{pid}/actions", json=step, headers=analyst_h)  # analysts may add actions
@@ -197,7 +198,7 @@ def test_playbook_ordering_transitions_and_history(clients):
     assert status(first, "Completed", analyst_h).status_code == 409  # Cannot skip In Progress.
     assert status(first, "In Progress", auditor_h).status_code == 403
     assert status(first, "In Progress", employee_h).status_code == 403
-    assert status(first, "Done", analyst_h).status_code == 422
+    assert status(first, "Done", analyst_h).status_code == 400
     assert status(999999, "In Progress", admin_h).status_code == 404
     assert status(first, "In Progress", analyst_h).json()["started_at"] is not None
     assert c["playbooks"].delete(f"{PREFIX}/playbooks/{pid}", headers=admin_h).status_code == 409  # Action in progress.
@@ -209,14 +210,14 @@ def test_playbook_ordering_transitions_and_history(clients):
     tid = third.json()["id"]
     put = lambda body, headers: c["playbooks"].put(f"{PREFIX}/actions/{tid}/status", json=body, headers=headers)
     assert put({"status": "In Progress"}, other_h).status_code == 409  # unassigned actions cannot start
-    assert put({}, admin_h).status_code == 422
-    assert put({"assigned_to": employee["id"]}, admin_h).status_code == 422  # assignee must be an analyst or administrator
-    assert put({"assigned_to": other["id"], "completion_date": "2026-10-01T00:00:00Z"}, admin_h).status_code == 422  # only with Completed
+    assert put({}, admin_h).status_code == 400
+    assert put({"assigned_to": employee["id"]}, admin_h).status_code == 400  # assignee must be an analyst or administrator
+    assert put({"assigned_to": other["id"], "completion_date": "2026-10-01T00:00:00Z"}, admin_h).status_code == 400  # only with Completed
     reassigned = put({"assigned_to": other["id"]}, analyst_h)  # any analyst may update the assigned user
     assert reassigned.status_code == 200 and reassigned.json()["assigned_to"] == other["id"]
     assert put({"status": "In Progress"}, other_h).status_code == 200
-    assert put({"status": "Completed", "completion_date": "2999-01-01T00:00:00Z"}, other_h).status_code == 422  # not in the future
-    assert put({"status": "Completed", "completion_date": "2000-01-01T00:00:00Z"}, other_h).status_code == 422  # not before start
+    assert put({"status": "Completed", "completion_date": "2999-01-01T00:00:00Z"}, other_h).status_code == 400  # not in the future
+    assert put({"status": "Completed", "completion_date": "2000-01-01T00:00:00Z"}, other_h).status_code == 400  # not before start
     done = put({"status": "Completed", "completion_date": datetime.now(timezone.utc).isoformat()}, analyst_h)  # not the assignee, still allowed
     assert done.status_code == 200 and done.json()["completed_by"] == analyst["id"]
     assert put({"assigned_to": analyst["id"]}, admin_h).status_code == 409  # completed actions cannot be reassigned
@@ -267,7 +268,7 @@ def test_reports_reconcile_with_stored_data_and_fail_honestly(clients, monkeypat
     assert asset_report["by_status"] == {"Active": 2, "Inactive": 1} and asset_report["active_high_or_critical"] == 2
     future = c["reports"].get(f"{PREFIX}/reports/assets?start_date=2999-01-01", headers=admin_h).json()
     assert future["total"] == 0
-    assert c["reports"].get(f"{PREFIX}/reports/assets?start_date=2026-12-01&end_date=2026-01-01", headers=admin_h).status_code == 422
+    assert c["reports"].get(f"{PREFIX}/reports/assets?start_date=2026-12-01&end_date=2026-01-01", headers=admin_h).status_code == 400
     activity = c["reports"].get(f"{PREFIX}/reports/activity", headers=admin_h).json()
     assert activity["total_events"] == len(c["logs"].get(f"{PREFIX}/logs", headers=admin_h).json())
     assert activity["failed_logins"] == 1
@@ -308,8 +309,8 @@ def test_reports_use_upstream_records_for_peer_services(clients, monkeypatch):
     assert c["reports"].get(f"{PREFIX}/reports/incidents?end_date=2026-10-05", headers=admin_h).json()["total"] == 1
     vulns = c["reports"].get(f"{PREFIX}/reports/vulnerabilities", headers=admin_h).json()
     assert vulns["average_cvss"] == 7.4 and vulns["open"] == 1
-    assert c["reports"].get(f"{PREFIX}/reports/threats", headers=admin_h).status_code == 502
-    assert c["reports"].get(f"{PREFIX}/reports/assets", headers=admin_h).status_code == 502
+    assert c["reports"].get(f"{PREFIX}/reports/threats", headers=admin_h).status_code == 503
+    assert c["reports"].get(f"{PREFIX}/reports/assets", headers=admin_h).status_code == 503
 
 
 def test_deleted_ids_are_never_reused(clients):
