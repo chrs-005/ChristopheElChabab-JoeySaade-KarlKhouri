@@ -81,6 +81,17 @@ def application(title):
     app = FastAPI(title=f'Christophe ElChabab — {title}', lifespan=lifespan, responses=responses)
     api_error_handler(app, validation_status=400)
     previous_http_handler = app.exception_handlers[HTTPException]
+    original_openapi = app.openapi
+
+    def openapi():
+        document = original_openapi()
+        for path in document['paths'].values():
+            for operation in path.values():
+                if isinstance(operation, dict):
+                    operation.get('responses', {}).pop('422', None)
+        return document
+
+    app.openapi = openapi
 
     @app.exception_handler(HTTPException)
     async def http_error(request, exc):

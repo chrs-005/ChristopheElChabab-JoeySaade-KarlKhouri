@@ -30,3 +30,8 @@ def test_database_unavailable(client, people, monkeypatch, tmp_path, request):
     result = client.get(f'{PREFIX}/{request.node.path.parents[1].name}', headers=people['admin']['headers'])
     assert result.status_code == 503
     assert result.json() == {'status': 'error', 'message': 'Database temporarily unavailable'}
+def test_openapi_matches_validation_status(client):
+    for path in client.app.openapi()['paths'].values():
+        for operation in path.values():
+            assert '400' in operation['responses']
+            assert '422' not in operation['responses']
