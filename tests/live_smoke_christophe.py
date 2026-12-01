@@ -32,6 +32,7 @@ def main():
                    NOTIFICATION_SERVICE_URL='http://127.0.0.1:18003', AUDIT_SERVICE_URL='http://127.0.0.1:18007',
                    BOOTSTRAP_ADMIN_NAME='Christophe ElChabab', BOOTSTRAP_ADMIN_USERNAME='christophe_admin', BOOTSTRAP_ADMIN_EMAIL='christophe@example.test',
                    BOOTSTRAP_ADMIN_PASSWORD=PASSWORD, BOOTSTRAP_ADMIN_DEPARTMENT='SOC')
+        env['THREAT_FEED_URL'] = 'http://127.0.0.1:18204/'
         for name, variable in [('users','USER_REPORT_SOURCE'), ('assets','ASSET_REPORT_SOURCE'), ('threats','THREAT_REPORT_SOURCE'), ('vulnerabilities','VULNERABILITY_REPORT_SOURCE'), ('incidents','INCIDENT_REPORT_SOURCE'), ('audit_logs','AUDIT_REPORT_SOURCE')]:
             env[variable] = url(name, '/logs' if name == 'audit_logs' else '/' + name)
         subprocess.run([sys.executable, '-c', 'from christophe.common import init_db; init_db(); from karl.common import init_db; init_db()'], env=env, check=True)
@@ -44,6 +45,9 @@ def main():
                 print(f'{method} {name}{path}: HTTP {response.status_code}', flush=True)
                 return response.json()
             try:
+                feed_log = open(Path(temp) / 'feed.log', 'w')
+                logs.append(feed_log)
+                processes.append(subprocess.Popen([sys.executable, 'christophe/services/threats/mock_feed.py', '--port', '18204'], env=env, stdout=feed_log, stderr=subprocess.STDOUT))
                 for name, port in PORTS.items():
                     package = 'joey' if name in ('users','assets','notifications') else 'christophe' if name in ('threats','vulnerabilities','incidents') else 'karl'
                     logs.append(open(Path(temp) / (name + '.log'), 'w'))
@@ -55,6 +59,9 @@ def main():
                     token = call('users','POST','/users/login',body=dict(username_or_email=username,password=PASSWORD))['access_token']
                     return {'Authorization': 'Bearer ' + token}
                 admin = login('christophe_admin')
+                imported = call('threats','POST','/threats/feed/import',headers=admin)
+                assert imported['imported'] == 2 and imported['source'] == 'Christophe ElChabab mock feed'
+                assert call('threats','POST','/threats/feed/import',headers=admin)['skipped'] == 2
                 analyst = call('users','POST','/users/register',201,body=dict(full_name='Christophe ElChabab Analyst',username='christophe_analyst',email='analyst@example.test',password=PASSWORD,department='SOC'))
                 call('users','PATCH',f'/users/{analyst["id"]}/admin',headers=admin,body=dict(role='Security Analyst'))
                 analyst_h = login('christophe_analyst')
@@ -73,6 +80,10 @@ def main():
                 iid = incident['id']
                 call('incidents','PUT',f'/incidents/{iid}/assign',403,headers=employee_h,body=dict(analyst_id=analyst['id']))
                 call('incidents','PUT',f'/incidents/{iid}/assign',headers=admin,body=dict(analyst_id=analyst['id']))
+                call('incidents','POST',f'/incidents/{iid}/saved',201,headers=analyst_h)
+                saved = call('incidents','GET','/incidents/saved',headers=analyst_h)
+                assert saved[0]['incident']['id'] == iid
+                call('incidents','DELETE',f'/incidents/{iid}/saved',headers=analyst_h)
                 call('incidents','PUT',f'/incidents/{iid}/status',409,headers=analyst_h,body=dict(status='Closed'))
                 call('incidents','POST',f'/incidents/{iid}/notes',201,headers=analyst_h,body=dict(content='Reviewed actual gateway logs'))
                 for status in ('Under Investigation','Mitigated','Resolved','Closed'):
@@ -91,7 +102,7 @@ def main():
                 assert any(x['type'] == 'Incident Assignment' for x in assigned)
                 audit = call('audit_logs','GET','/logs',headers=admin)
                 assert {'threat_created','vulnerability_created','incident_created','incident_assigned','incident_status_changed','investigation_note_added','unauthorized_access'} <= {x['action'] for x in audit}
-                for name, count in [('incidents',1),('vulnerabilities',1),('threats',2)]:
+                for name, count in [('incidents',1),('vulnerabilities',1),('threats',4)]:
                     result = call('reports','GET',f'/reports/{name}',headers=admin)
                     stored = call(name,'GET','/' + name,headers=admin)
                     assert result['total'] == len(stored) == count
