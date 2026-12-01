@@ -1,0 +1,130 @@
+ Image christophe-elchabab/threats:2.0.0 Building 
+ Image christophe-elchabab/incidents:2.0.0 Building 
+ Image christophe-elchabab/vulnerabilities:2.0.0 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.04kB done
+#1 DONE 0.0s
+
+#2 [incidents internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.21kB 0.0s done
+#2 DONE 0.0s
+
+#3 [threats internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.22kB 0.0s done
+#3 DONE 0.0s
+
+#4 [vulnerabilities internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.24kB done
+#4 DONE 0.0s
+
+#5 [vulnerabilities internal] load metadata for docker.io/library/python:3.12-slim
+#5 DONE 1.2s
+
+#6 [vulnerabilities 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 DONE 0.0s
+
+#7 [vulnerabilities internal] load build context
+#7 transferring context: 14.23kB 0.0s done
+#7 DONE 0.0s
+
+#8 [threats internal] load build context
+#8 transferring context: 7.01kB done
+#8 DONE 0.0s
+
+#9 [incidents internal] load build context
+#9 transferring context: 17.94kB 0.0s done
+#9 DONE 0.0s
+
+#10 [vulnerabilities 4/7] RUN pip install -r requirements.txt
+#10 CACHED
+
+#11 [vulnerabilities 3/7] COPY christophe/services/vulnerabilities/requirements.txt ./requirements.txt
+#11 CACHED
+
+#12 [incidents 5/7] COPY joey/__init__.py joey/common.py joey/schema.sql ./joey/
+#12 CACHED
+
+#13 [incidents 4/7] RUN pip install -r requirements.txt
+#13 CACHED
+
+#14 [incidents 3/7] COPY christophe/services/incidents/requirements.txt ./requirements.txt
+#14 CACHED
+
+#15 [incidents 5/7] COPY joey/__init__.py joey/common.py joey/schema.sql ./joey/
+#15 CACHED
+
+#16 [threats 5/7] COPY joey/__init__.py joey/common.py joey/schema.sql ./joey/
+#16 CACHED
+
+#17 [threats 3/7] COPY christophe/services/threats/requirements.txt ./requirements.txt
+#17 CACHED
+
+#18 [threats 2/7] WORKDIR /app
+#18 CACHED
+
+#19 [threats 4/7] RUN pip install -r requirements.txt
+#19 CACHED
+
+#20 [vulnerabilities 6/7] COPY christophe/__init__.py christophe/common.py christophe/delivery.py christophe/vulnerabilities.py christophe/schema.sql ./christophe/
+#20 DONE 0.1s
+
+#21 [threats 6/7] COPY christophe/__init__.py christophe/common.py christophe/delivery.py christophe/threats.py christophe/feed.py christophe/schema.sql ./christophe/
+#21 DONE 0.1s
+
+#22 [incidents 6/7] COPY christophe/__init__.py christophe/common.py christophe/delivery.py christophe/incidents.py christophe/schema.sql ./christophe/
+#22 DONE 0.1s
+
+#23 [threats 7/7] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app && mkdir /data && chown app:app /data
+#23 DONE 0.6s
+
+#24 [incidents 7/7] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app && mkdir /data && chown app:app /data
+#24 DONE 0.6s
+
+#25 [vulnerabilities 7/7] RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app && mkdir /data && chown app:app /data
+#25 DONE 0.6s
+
+#26 [vulnerabilities] exporting to image
+#26 exporting layers
+#26 exporting layers 0.3s done
+#26 exporting manifest sha256:d32da0d896f71be3b30f6f3705121991c761e9801cf70552c8224df20f3a752c 0.0s done
+#26 exporting config sha256:6a17a0f3dbf6a46239c236995cfbd02c84e33dfa23be1d7c65dd02a29e6635f5 0.0s done
+#26 exporting attestation manifest sha256:57405789a7b51ade6c20afe1d856074a0d592a9a4c916d779852142743f71f63
+#26 exporting attestation manifest sha256:57405789a7b51ade6c20afe1d856074a0d592a9a4c916d779852142743f71f63 0.1s done
+#26 exporting manifest list sha256:47f51accc75ef852f6575d3e6e18c0eb5c251efcfcaaba9601cfd7467117b936 0.0s done
+#26 naming to docker.io/christophe-elchabab/vulnerabilities:2.0.0 done
+#26 unpacking to docker.io/christophe-elchabab/vulnerabilities:2.0.0
+#26 unpacking to docker.io/christophe-elchabab/vulnerabilities:2.0.0 0.1s done
+#26 DONE 0.6s
+
+#27 [threats] exporting to image
+#27 exporting layers 0.3s done
+#27 exporting manifest sha256:13250c04bf7b7957ae12b29758563a28c36f984997c5fe97918ce5473a0fa427 0.0s done
+#27 exporting config sha256:137db9d24708e47d64b05a33dc969c9408078c576342734f13e2c19e18cd1057 0.0s done
+#27 exporting attestation manifest sha256:c6696f2449d960cb2f49ee7b250d6f1a37c130a01671c3c26fc5d61bc88efd2a 0.1s done
+#27 exporting manifest list sha256:35d8fc5ceee3179fb83e0fb0c8832e3b551d1fd3924ebf1505b4a2356481b28e 0.0s done
+#27 naming to docker.io/christophe-elchabab/threats:2.0.0 0.0s done
+#27 unpacking to docker.io/christophe-elchabab/threats:2.0.0 0.1s done
+#27 DONE 0.7s
+
+#28 [incidents] exporting to image
+#28 exporting layers 0.3s done
+#28 exporting manifest sha256:f2b39c17fc9ba4fa3221dd5edd4f9656e907009d59a21e66e6de2c5f97706cb4 0.0s done
+#28 exporting config sha256:efc09519585c0b0f4d6848fafcf505fbbbeac17a2c914cc6f6ce476d029a27bd 0.0s done
+#28 exporting attestation manifest sha256:b5a60a13a70dfbc4a1a1a6c71cf45551324c1f5bfbf4c79bd17a889bebfb37bc 0.1s done
+#28 exporting manifest list sha256:5328a8e1b253110f186a57e96663ecbafa3efac604fd0dc6452135d67dc1d5c6 0.0s done
+#28 naming to docker.io/christophe-elchabab/incidents:2.0.0 done
+#28 unpacking to docker.io/christophe-elchabab/incidents:2.0.0 0.1s done
+#28 DONE 0.6s
+
+#29 [incidents] resolving provenance for metadata file
+#29 DONE 0.1s
+
+#30 [vulnerabilities] resolving provenance for metadata file
+#30 DONE 0.0s
+
+#31 [threats] resolving provenance for metadata file
+#31 DONE 0.1s
+ Image christophe-elchabab/threats:2.0.0 Built 
+ Image christophe-elchabab/vulnerabilities:2.0.0 Built 
+ Image christophe-elchabab/incidents:2.0.0 Built 
