@@ -111,3 +111,23 @@ For teammates:
 - The Users and Assets list routes still return plain lists, which Karl's Reports needs.
 
 Remaining for requirement 5: 503 scenarios for Joey's services, Postman GUI screenshots and explanations. Next: Assets and Notifications requirements 1-2.
+
+## 2026-12-01 - Assets and Notifications requirements 1-2
+
+Added `joey/services/assets/` and `joey/services/notifications/` with `build.py`, `Makefile` (ports 8102/8103), requirements and pytest suites. Assets has 93 tests: validation units, role matrices, search filters, history, and a 409 rollback for a referenced asset. Notifications has 71 tests: caller resolution, event_id deduplication including Karl's overdue-alert format, scoping, idempotent mark-as-read, and RESTRICT. No service code changed.
+
+Actual checks:
+- `make clean` + `make package` BUILD SUCCESSFUL for all three services, with 109/93/71 tests inside the builds;
+- `make test` 109/93/71 passed;
+- the defect-detection check failed a suite for all six injected faults ([output](../evidence/sprint2/joey/joey-2-defect-detection.txt)).
+
+Screenshots, transcripts and captions are in [evidence](../evidence/sprint2/joey/README.md). The Users captures were retaken after the handler change. Git's `core.autocrlf=true` rewrites Makefiles with CRLF on checkout, and GNU Make 4.4.1 builds correctly with that.
+
+Remaining:
+- Dockerfiles and the nine-service Compose file (include `karl/services/compose.yaml`);
+- 503 cases and Postman GUI screenshots for requirement 5;
+- profiling (copy Karl's `docs/evidence/sprint2/karl/profiling/` layout);
+- the three enhancements;
+- the Word report sections.
+
+Next unblocked: Docker requirement 3.

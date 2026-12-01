@@ -1,0 +1,15 @@
+﻿Joey Saade | notifications | Sprint II requirement 1
+Recorded: 2026-12-01 13:06:52 +02:00
+Folder: joey/services/notifications
+Python: Python 3.12.6
+PyBuilder: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.10068, GNU Make 4.4.1
+
+PS> make help
+Targets for Notification and Alert Management:
+install - install runtime and test requirements plus PyBuilder into the active environment
+build - PyBuilder: create build/test venvs, stage the service modules, run the tests, assemble target/dist
+test - run the service pytest suite directly, one line per test
+package - PyBuilder: build the sdist and wheel, install the wheel in a clean venv and import the service from it
+run - serve joey.notifications:app on 127.0.0.1:8103, needs DATABASE_PATH and the secrets set or in a local .env
+clean - delete target/ and the pytest cache

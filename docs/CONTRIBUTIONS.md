@@ -1,5 +1,9 @@
 # Contribution record
 
+## Joey Saade: Sprint II Assets and Notifications requirements 1-2, 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), added PyBuilder/Makefile tooling for Assets and Notifications, plus pytest suites with 93 and 71 tests. Service code was not changed for this. All three services were rebuilt with `make clean` + `make package` (BUILD SUCCESSFUL), and `make test` was run for each. The screenshots, text transcripts and captions are in `docs/evidence/sprint2/joey/`; the Users captures were retaken to show its current 109-test suite. A defect-detection check broke six rules one at a time, and every one made a suite fail. All results are actual output from Joey's laptop.
+
 ## Joey Saade: shared error handler for Sprint II requirement 5, 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), changed `api_error_handler()` in `joey/common.py` as agreed with Karl Khouri:

@@ -1,0 +1,117 @@
+﻿Joey Saade | assets | Sprint II requirement 2
+Recorded: 2026-12-01 13:06:45 +02:00
+Folder: joey/services/assets
+Python: Python 3.12.6
+PyBuilder: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.10068, GNU Make 4.4.1
+
+PS> make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-8.3.4, pluggy-1.7.0 -- C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\services\assets
+plugins: anyio-4.16.0
+collecting ... collected 93 items
+
+tests/test_assets.py::test_validate_accepts_ipv4_and_ipv6[10.0.0.1] PASSED [  1%]
+tests/test_assets.py::test_validate_accepts_ipv4_and_ipv6[0.0.0.0] PASSED [  2%]
+tests/test_assets.py::test_validate_accepts_ipv4_and_ipv6[255.255.255.255] PASSED [  3%]
+tests/test_assets.py::test_validate_accepts_ipv4_and_ipv6[::1] PASSED    [  4%]
+tests/test_assets.py::test_validate_accepts_ipv4_and_ipv6[2001:db8::10] PASSED [  5%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields0-Invalid IP address] PASSED [  6%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields1-Invalid IP address] PASSED [  7%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields2-Invalid IP address] PASSED [  8%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields3-Invalid asset type] PASSED [  9%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields4-Invalid asset type] PASSED [ 10%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields5-Invalid criticality] PASSED [ 11%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields6-Invalid asset status] PASSED [ 12%]
+tests/test_assets.py::test_validate_rejects_invalid_fields[fields7-Owner does not exist] PASSED [ 13%]
+tests/test_assets.py::test_every_documented_asset_type_is_accepted[Server] PASSED [ 15%]
+tests/test_assets.py::test_every_documented_asset_type_is_accepted[Workstation] PASSED [ 16%]
+tests/test_assets.py::test_every_documented_asset_type_is_accepted[Database] PASSED [ 17%]
+tests/test_assets.py::test_every_documented_asset_type_is_accepted[Application] PASSED [ 18%]
+tests/test_assets.py::test_every_documented_asset_type_is_accepted[Network Device] PASSED [ 19%]
+tests/test_assets.py::test_every_documented_asset_type_is_accepted[Cloud Resource] PASSED [ 20%]
+tests/test_assets.py::test_create_model_length_limits[name-] PASSED      [ 21%]
+tests/test_assets.py::test_create_model_length_limits[name-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 22%]
+tests/test_assets.py::test_create_model_length_limits[department-] PASSED [ 23%]
+tests/test_assets.py::test_create_model_length_limits[location-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 24%]
+tests/test_assets.py::test_create_model_defaults_and_forbids_extra_fields PASSED [ 25%]
+tests/test_assets.py::test_administrator_creates_asset_with_history_and_audit PASSED [ 26%]
+tests/test_assets.py::test_only_administrators_create_assets[analyst] PASSED [ 27%]
+tests/test_assets.py::test_only_administrators_create_assets[auditor] PASSED [ 29%]
+tests/test_assets.py::test_only_administrators_create_assets[employee] PASSED [ 30%]
+tests/test_assets.py::test_create_rejects_invalid_values_with_400[change0-Invalid IP address] PASSED [ 31%]
+tests/test_assets.py::test_create_rejects_invalid_values_with_400[change1-Invalid asset type] PASSED [ 32%]
+tests/test_assets.py::test_create_rejects_invalid_values_with_400[change2-Invalid criticality] PASSED [ 33%]
+tests/test_assets.py::test_create_rejects_invalid_values_with_400[change3-Invalid asset status] PASSED [ 34%]
+tests/test_assets.py::test_create_rejects_invalid_values_with_400[change4-Owner does not exist] PASSED [ 35%]
+tests/test_assets.py::test_create_missing_required_field_is_400[name] PASSED [ 36%]
+tests/test_assets.py::test_create_missing_required_field_is_400[type] PASSED [ 37%]
+tests/test_assets.py::test_create_missing_required_field_is_400[ip_address] PASSED [ 38%]
+tests/test_assets.py::test_create_missing_required_field_is_400[department] PASSED [ 39%]
+tests/test_assets.py::test_create_missing_required_field_is_400[owner_id] PASSED [ 40%]
+tests/test_assets.py::test_create_missing_required_field_is_400[location] PASSED [ 41%]
+tests/test_assets.py::test_create_missing_required_field_is_400[criticality] PASSED [ 43%]
+tests/test_assets.py::test_create_with_wrong_owner_type_is_400 PASSED    [ 44%]
+tests/test_assets.py::test_create_without_token_is_401 PASSED            [ 45%]
+tests/test_assets.py::test_operating_system_is_optional PASSED           [ 46%]
+tests/test_assets.py::test_list_assets_role_matrix[admin-200] PASSED     [ 47%]
+tests/test_assets.py::test_list_assets_role_matrix[auditor-200] PASSED   [ 48%]
+tests/test_assets.py::test_list_assets_role_matrix[analyst-403] PASSED   [ 49%]
+tests/test_assets.py::test_list_assets_role_matrix[employee-403] PASSED  [ 50%]
+tests/test_assets.py::test_list_assets_empty PASSED                      [ 51%]
+tests/test_assets.py::test_get_asset_role_matrix[admin-200] PASSED       [ 52%]
+tests/test_assets.py::test_get_asset_role_matrix[analyst-200] PASSED     [ 53%]
+tests/test_assets.py::test_get_asset_role_matrix[auditor-200] PASSED     [ 54%]
+tests/test_assets.py::test_get_asset_role_matrix[employee-403] PASSED    [ 55%]
+tests/test_assets.py::test_get_missing_asset_is_404 PASSED               [ 56%]
+tests/test_assets.py::test_get_asset_with_non_numeric_id_is_400 PASSED   [ 58%]
+tests/test_assets.py::test_search_filters[-names0] PASSED                [ 59%]
+tests/test_assets.py::test_search_filters[?name=server-names1] PASSED    [ 60%]
+tests/test_assets.py::test_search_filters[?name=R-names2] PASSED         [ 61%]
+tests/test_assets.py::test_search_filters[?type=Database-names3] PASSED  [ 62%]
+tests/test_assets.py::test_search_filters[?ip_address=10.0.1.5-names4] PASSED [ 63%]
+tests/test_assets.py::test_search_filters[?department=Finance-names5] PASSED [ 64%]
+tests/test_assets.py::test_search_filters[?criticality=Low-names6] PASSED [ 65%]
+tests/test_assets.py::test_search_filters[?type=Server&department=Finance-names7] PASSED [ 66%]
+tests/test_assets.py::test_search_filters[?name=nothing-matches-names8] PASSED [ 67%]
+tests/test_assets.py::test_search_name_wildcards_are_treated_as_text_by_binding PASSED [ 68%]
+tests/test_assets.py::test_search_role_matrix[admin-200] PASSED          [ 69%]
+tests/test_assets.py::test_search_role_matrix[analyst-200] PASSED        [ 70%]
+tests/test_assets.py::test_search_role_matrix[auditor-200] PASSED        [ 72%]
+tests/test_assets.py::test_search_role_matrix[employee-403] PASSED       [ 73%]
+tests/test_assets.py::test_update_records_before_and_after_history PASSED [ 74%]
+tests/test_assets.py::test_update_can_clear_operating_system PASSED      [ 75%]
+tests/test_assets.py::test_update_rejects_empty_null_or_invalid_fields[body0] PASSED [ 76%]
+tests/test_assets.py::test_update_rejects_empty_null_or_invalid_fields[body1] PASSED [ 77%]
+tests/test_assets.py::test_update_rejects_empty_null_or_invalid_fields[body2] PASSED [ 78%]
+tests/test_assets.py::test_update_rejects_empty_null_or_invalid_fields[body3] PASSED [ 79%]
+tests/test_assets.py::test_update_rejects_empty_null_or_invalid_fields[body4] PASSED [ 80%]
+tests/test_assets.py::test_update_rejects_empty_null_or_invalid_fields[body5] PASSED [ 81%]
+tests/test_assets.py::test_only_administrators_update_assets[analyst] PASSED [ 82%]
+tests/test_assets.py::test_only_administrators_update_assets[auditor] PASSED [ 83%]
+tests/test_assets.py::test_only_administrators_update_assets[employee] PASSED [ 84%]
+tests/test_assets.py::test_update_missing_asset_is_404 PASSED            [ 86%]
+tests/test_assets.py::test_update_owner_to_another_existing_user PASSED  [ 87%]
+tests/test_assets.py::test_delete_keeps_history_after_the_asset_is_gone PASSED [ 88%]
+tests/test_assets.py::test_only_administrators_delete_assets[analyst] PASSED [ 89%]
+tests/test_assets.py::test_only_administrators_delete_assets[auditor] PASSED [ 90%]
+tests/test_assets.py::test_only_administrators_delete_assets[employee] PASSED [ 91%]
+tests/test_assets.py::test_delete_missing_asset_is_404 PASSED            [ 92%]
+tests/test_assets.py::test_delete_referenced_asset_is_409_and_rolls_back PASSED [ 93%]
+tests/test_assets.py::test_history_role_matrix[admin-200] PASSED         [ 94%]
+tests/test_assets.py::test_history_role_matrix[auditor-200] PASSED       [ 95%]
+tests/test_assets.py::test_history_role_matrix[analyst-403] PASSED       [ 96%]
+tests/test_assets.py::test_history_role_matrix[employee-403] PASSED      [ 97%]
+tests/test_assets.py::test_history_of_unknown_asset_is_empty_list PASSED [ 98%]
+tests/test_assets.py::test_database_check_constraint_backs_up_the_api PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\.venv\Lib\site-packages\starlette\testclient.py:45
+  C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 93 passed, 1 warning in 6.11s ========================

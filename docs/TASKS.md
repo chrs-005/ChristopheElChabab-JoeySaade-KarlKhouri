@@ -6,10 +6,12 @@ Source: `Final_Project_2026-2027-Sprint II.pdf` and [Sprint II plan](sprint2-pla
 
 | ID | Service | Requirement | Status | Evidence |
 |---|---|---|---|---|
-| J2-U-1 | Users | 1. PyBuilder + Makefile | VERIFIED: `make clean` + `make package` gave BUILD SUCCESSFUL (104 tests in the build; wheel check lists 7 routes). Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md), [tooling](../joey/services/users/) |
-| J2-U-2 | Users | 2. Pytest | VERIFIED: `make test` gave 104 passed, 0 failed, 0 skipped. Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md), [suite](../joey/services/users/tests/test_users.py) |
-| J2-A-1, J2-A-2 | Assets | 1-2 | TODO | - |
-| J2-N-1, J2-N-2 | Notifications | 1-2 | TODO | - |
+| J2-U-1 | Users | 1. PyBuilder + Makefile | VERIFIED: `make clean` + `make package` gave BUILD SUCCESSFUL (109 tests in the build; wheel check lists 7 routes). Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md), [tooling](../joey/services/users/) |
+| J2-U-2 | Users | 2. Pytest | VERIFIED: `make test` gave 109 passed, 0 failed, 0 skipped. Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md), [suite](../joey/services/users/tests/test_users.py) |
+| J2-A-1 | Assets | 1. PyBuilder + Makefile | VERIFIED: BUILD SUCCESSFUL (93 tests in the build; 7 routes). Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md) |
+| J2-A-2 | Assets | 2. Pytest | VERIFIED: 93 passed, 0 failed, 0 skipped. Screenshots and captions recorded | [suite](../joey/services/assets/tests/test_assets.py) |
+| J2-N-1 | Notifications | 1. PyBuilder + Makefile | VERIFIED: BUILD SUCCESSFUL (71 tests in the build; 6 routes). Screenshots and captions recorded; Word report section still pending | [evidence](evidence/sprint2/joey/README.md) |
+| J2-N-2 | Notifications | 2. Pytest | VERIFIED: 71 passed, 0 failed, 0 skipped. Screenshots and captions recorded; defect-detection check caught all 6 faults | [suite](../joey/services/notifications/tests/test_notifications.py), [defects](evidence/sprint2/joey/joey-2-defect-detection.txt) |
 | J2-*-3 | All three | 3. Docker + nine-service Compose (`include` Karl's `karl/services/compose.yaml`) | TODO | - |
 | J2-*-4 | All three | 4. Profiling (waiting for Karl's shared folder layout; baseline workload can start) | TODO | - |
 | J2-*-5 | All three | 5. HTTP 400/401/403/404/500/503. Done: the shared handler has an opt-in `validation_status=400` (agreed with Karl; default stays 422 for Christophe), a catch-all JSON 500 and JSON 404/405. Joey's three services return 400 for invalid input. Remaining: 503 cases, Postman GUI screenshots and explanations for each service | IN_PROGRESS | [Newman 27/29, 0 failures](evidence/sprint2/joey/joey-postman-newman-2026-12-01.txt) |
@@ -17,7 +19,7 @@ Source: `Final_Project_2026-2027-Sprint II.pdf` and [Sprint II plan](sprint2-pla
 | J2-E-2 | Assets | Health and Readiness Checks | TODO | - |
 | J2-E-3 | Notifications | Third-Party Notification Provider (mock) | TODO | - |
 
-Full repository suite after this change: 422 passed (318 existing + 104 new). Next unblocked: J2-A-1/J2-A-2 (Assets build and tests), then Notifications.
+Full repository suite after this change: 422 passed (318 existing + 104 new). Next unblocked: J2-*-3 (Dockerfiles and nine-service Compose), then requirement 5 (503 cases and Postman screenshots), enhancements and profiling.
 
 ## Latest evidence integration, 2026-10-20
 

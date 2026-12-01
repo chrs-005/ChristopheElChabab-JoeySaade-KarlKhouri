@@ -1,0 +1,95 @@
+﻿Joey Saade | notifications | Sprint II requirement 2
+Recorded: 2026-12-01 13:08:11 +02:00
+Folder: joey/services/notifications
+Python: Python 3.12.6
+PyBuilder: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.10068, GNU Make 4.4.1
+
+PS> make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-8.3.4, pluggy-1.7.0 -- C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\joey\services\notifications
+plugins: anyio-4.16.0
+collecting ... collected 71 items
+
+tests/test_notifications.py::test_principal_accepts_the_service_key PASSED [  1%]
+tests/test_notifications.py::test_principal_with_wrong_service_key_falls_back_to_bearer_and_fails PASSED [  2%]
+tests/test_notifications.py::test_scoped_user[Regular Employee-True-True] PASSED [  4%]
+tests/test_notifications.py::test_scoped_user[Regular Employee-False-False] PASSED [  5%]
+tests/test_notifications.py::test_scoped_user[Security Analyst-True-True] PASSED [  7%]
+tests/test_notifications.py::test_scoped_user[Security Analyst-False-False] PASSED [  8%]
+tests/test_notifications.py::test_scoped_user[Security Administrator-False-True] PASSED [  9%]
+tests/test_notifications.py::test_scoped_user[Security Auditor-False-True] PASSED [ 11%]
+tests/test_notifications.py::test_model_length_limits[title-] PASSED     [ 12%]
+tests/test_notifications.py::test_model_length_limits[title-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 14%]
+tests/test_notifications.py::test_model_length_limits[message-] PASSED   [ 15%]
+tests/test_notifications.py::test_model_length_limits[message-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 16%]
+tests/test_notifications.py::test_model_length_limits[event_id-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee] PASSED [ 18%]
+tests/test_notifications.py::test_model_accepts_upper_boundaries_and_forbids_extra_fields PASSED [ 19%]
+tests/test_notifications.py::test_service_creates_unread_notification PASSED [ 21%]
+tests/test_notifications.py::test_same_event_id_is_delivered_once PASSED [ 22%]
+tests/test_notifications.py::test_playbook_overdue_alert_format_is_accepted_and_deduplicated PASSED [ 23%]
+tests/test_notifications.py::test_service_notification_requires_event_id PASSED [ 25%]
+tests/test_notifications.py::test_administrator_creates_notification_without_event_id PASSED [ 26%]
+tests/test_notifications.py::test_users_other_than_administrators_cannot_create[analyst] PASSED [ 28%]
+tests/test_notifications.py::test_users_other_than_administrators_cannot_create[auditor] PASSED [ 29%]
+tests/test_notifications.py::test_users_other_than_administrators_cannot_create[employee] PASSED [ 30%]
+tests/test_notifications.py::test_create_without_valid_credentials_is_401[headers0] PASSED [ 32%]
+tests/test_notifications.py::test_create_without_valid_credentials_is_401[headers1] PASSED [ 33%]
+tests/test_notifications.py::test_create_without_valid_credentials_is_401[headers2] PASSED [ 35%]
+tests/test_notifications.py::test_invalid_type_or_severity_is_400[change0] PASSED [ 36%]
+tests/test_notifications.py::test_invalid_type_or_severity_is_400[change1] PASSED [ 38%]
+tests/test_notifications.py::test_invalid_type_or_severity_is_400[change2] PASSED [ 39%]
+tests/test_notifications.py::test_every_documented_type_is_accepted[Incident Assignment] PASSED [ 40%]
+tests/test_notifications.py::test_every_documented_type_is_accepted[Security Alert] PASSED [ 42%]
+tests/test_notifications.py::test_every_documented_type_is_accepted[System Notification] PASSED [ 43%]
+tests/test_notifications.py::test_every_documented_type_is_accepted[Threat Alert] PASSED [ 45%]
+tests/test_notifications.py::test_every_documented_type_is_accepted[Vulnerability Alert] PASSED [ 46%]
+tests/test_notifications.py::test_unknown_recipient_is_400 PASSED        [ 47%]
+tests/test_notifications.py::test_missing_required_field_is_400[user_id] PASSED [ 49%]
+tests/test_notifications.py::test_missing_required_field_is_400[title] PASSED [ 50%]
+tests/test_notifications.py::test_missing_required_field_is_400[message] PASSED [ 52%]
+tests/test_notifications.py::test_missing_required_field_is_400[type] PASSED [ 53%]
+tests/test_notifications.py::test_missing_required_field_is_400[severity] PASSED [ 54%]
+tests/test_notifications.py::test_user_lists_own_notifications_newest_first PASSED [ 56%]
+tests/test_notifications.py::test_user_with_no_notifications_gets_empty_list PASSED [ 57%]
+tests/test_notifications.py::test_list_for_employee_role_matrix[admin-200] PASSED [ 59%]
+tests/test_notifications.py::test_list_for_employee_role_matrix[auditor-200] PASSED [ 60%]
+tests/test_notifications.py::test_list_for_employee_role_matrix[analyst-403] PASSED [ 61%]
+tests/test_notifications.py::test_list_for_employee_role_matrix[employee-200] PASSED [ 63%]
+tests/test_notifications.py::test_list_for_unknown_user_is_404_for_administrator PASSED [ 64%]
+tests/test_notifications.py::test_administrator_search_filters[-3] PASSED [ 66%]
+tests/test_notifications.py::test_administrator_search_filters[?type=Security Alert-2] PASSED [ 67%]
+tests/test_notifications.py::test_administrator_search_filters[?severity=Low-1] PASSED [ 69%]
+tests/test_notifications.py::test_administrator_search_filters[?status=Unread-3] PASSED [ 70%]
+tests/test_notifications.py::test_administrator_search_filters[?status=Read-0] PASSED [ 71%]
+tests/test_notifications.py::test_administrator_search_filters[?type=Security Alert&severity=Low-0] PASSED [ 73%]
+tests/test_notifications.py::test_analyst_search_is_limited_to_own_notifications PASSED [ 74%]
+tests/test_notifications.py::test_employee_cannot_search PASSED          [ 76%]
+tests/test_notifications.py::test_search_with_non_numeric_user_id_is_400 PASSED [ 77%]
+tests/test_notifications.py::test_get_notification_role_matrix[employee-200] PASSED [ 78%]
+tests/test_notifications.py::test_get_notification_role_matrix[admin-200] PASSED [ 80%]
+tests/test_notifications.py::test_get_notification_role_matrix[auditor-200] PASSED [ 81%]
+tests/test_notifications.py::test_get_notification_role_matrix[analyst-403] PASSED [ 83%]
+tests/test_notifications.py::test_get_missing_notification_is_404 PASSED [ 84%]
+tests/test_notifications.py::test_mark_read_sets_timestamp_once PASSED   [ 85%]
+tests/test_notifications.py::test_mark_read_permissions[auditor-403] PASSED [ 87%]
+tests/test_notifications.py::test_mark_read_permissions[analyst-403] PASSED [ 88%]
+tests/test_notifications.py::test_mark_read_permissions[admin-200] PASSED [ 90%]
+tests/test_notifications.py::test_mark_read_missing_notification_is_404 PASSED [ 91%]
+tests/test_notifications.py::test_administrator_deletes_notification PASSED [ 92%]
+tests/test_notifications.py::test_only_administrators_delete_notifications[employee] PASSED [ 94%]
+tests/test_notifications.py::test_only_administrators_delete_notifications[analyst] PASSED [ 95%]
+tests/test_notifications.py::test_only_administrators_delete_notifications[auditor] PASSED [ 97%]
+tests/test_notifications.py::test_delete_missing_notification_is_404 PASSED [ 98%]
+tests/test_notifications.py::test_recipient_with_notifications_cannot_be_deleted PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\.venv\Lib\site-packages\starlette\testclient.py:45
+  C:\Main\School\CSE FALL 4\EECE 435L\Labs\Sprint1\repo\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 71 passed, 1 warning in 5.28s ========================

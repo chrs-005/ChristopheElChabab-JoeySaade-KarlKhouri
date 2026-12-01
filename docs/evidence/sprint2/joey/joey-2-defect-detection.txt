@@ -1,0 +1,10 @@
+Joey Saade | Users, Assets, Notifications | Sprint II requirement 2 | defect-detection check
+Recorded: 2026-12-01, repository .venv (Python 3.12.6)
+Method: one rule at a time was broken in the service source, that service's suite was run, then the original file was restored (git diff empty afterwards).
+
+users          password minimum lowered to 11 characters     -> 1 failed, 108 passed, 1 warning in 8.15s
+users          administrator may delete own account          -> 1 failed, 108 passed, 1 warning in 9.90s
+assets         analysts allowed to list all assets           -> 1 failed, 92 passed, 1 warning in 7.91s
+assets         deletion not recorded in history              -> 1 failed, 92 passed, 1 warning in 10.72s
+notifications  event_id deduplication removed                -> 2 failed, 69 passed, 1 warning in 5.76s
+notifications  auditor may mark notifications read           -> 1 failed, 70 passed, 1 warning in 5.43s

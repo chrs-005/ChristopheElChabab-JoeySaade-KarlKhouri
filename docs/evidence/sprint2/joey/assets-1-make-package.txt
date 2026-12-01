@@ -1,0 +1,80 @@
+﻿Joey Saade | assets | Sprint II requirement 1
+Recorded: 2026-12-01 13:05:29 +02:00
+Folder: joey/services/assets
+Python: Python 3.12.6
+PyBuilder: 0.13.25
+OS: Windows 11, PowerShell 5.1.26100.10068, GNU Make 4.4.1
+
+PS> make clean
+pyb clean
+PyBuilder version 0.13.25
+Build started at 2026-12-01 13:05:30
+------------------------------------------------------------
+[INFO]  Building joey-saade-assets version 2.0.0
+[INFO]  Executing build in c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets
+[INFO]  Going to execute task clean
+[INFO]  Removing target directory c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target
+------------------------------------------------------------
+BUILD SUCCESSFUL
+------------------------------------------------------------
+Build Summary
+             Project: joey-saade-assets
+             Version: 2.0.0
+      Base directory: c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets
+        Environments: 
+               Tasks: clean [2022 ms]
+Build finished at 2026-12-01 13:05:34
+Build took 4 seconds (4666 ms)
+python -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('target', '.pytest_cache', 'tests/__pycache__')]"
+
+PS> make package
+pyb publish
+PyBuilder version 0.13.25
+Build started at 2026-12-01 13:05:35
+------------------------------------------------------------
+[INFO]  Building joey-saade-assets version 2.0.0
+[INFO]  Executing build in c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets
+[INFO]  Going to execute task publish
+[INFO]  Processing plugin packages 'build>=1.3.0' to be installed with {}
+[INFO]  Processing plugin packages 'pypandoc~=1.4' to be installed with {'upgrade': True}
+[INFO]  Processing plugin packages 'setuptools>=76.0' to be installed with {}
+[INFO]  Processing plugin packages 'twine>=1.15.0' to be installed with {'upgrade': True}
+[INFO]  Creating target 'build' VEnv in 'c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\venv\build\cpython-3.12.6.final.0'
+[INFO]  Processing dependency packages 'requirements-dev.txt' to be installed with {}
+[INFO]  Processing dependency packages 'requirements.txt' to be installed with {}
+[INFO]  Creating target 'test' VEnv in 'c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\venv\test\cpython-3.12.6.final.0'
+[INFO]  Processing dependency packages 'requirements.txt' to be installed with {}
+[INFO]  Staged joey: __init__.py, common.py, assets.py, schema.sql
+[INFO]  Running the pytest suite: -m pytest tests -q -p no:cacheprovider --junitxml=c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\reports\pytest-junit.xml
+[INFO]  pytest: -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[INFO]  pytest: - generated xml file: c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\reports\pytest-junit.xml -
+[INFO]  pytest: 93 passed, 1 warning in 7.75s
+[INFO]  JUnit report written to c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\reports\pytest-junit.xml
+[INFO]  Building distribution in c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\dist\joey-saade-assets-2.0.0
+[INFO]  Copying scripts to c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\dist\joey-saade-assets-2.0.0\scripts
+[INFO]  Writing MANIFEST.in as c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\dist\joey-saade-assets-2.0.0\manifest.in
+[INFO]  Writing setup.py as c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\dist\joey-saade-assets-2.0.0\setup.py
+[INFO]  Building binary distribution in c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\dist\joey-saade-assets-2.0.0
+[INFO]  Running Twine check for generated artifacts
+[INFO]  Installed joey_saade_assets-2.0.0-py3-none-any.whl into the clean test venv
+[INFO]  wheel check: module c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets\target\venv\test\cpython-3.12.6.final.0\Lib\site-packages\joey\assets.py
+[INFO]  wheel check: tables asset_history, assets, notifications, outbox, sqlite_sequence, user_id_allocations, users
+[INFO]  wheel check: routes 7
+[INFO]  wheel check:    DELETE /api/Joey-Saade/assets/{id}
+[INFO]  wheel check:    GET /api/Joey-Saade/assets
+[INFO]  wheel check:    GET /api/Joey-Saade/assets/search
+[INFO]  wheel check:    GET /api/Joey-Saade/assets/{id}
+[INFO]  wheel check:    GET /api/Joey-Saade/assets/{id}/history
+[INFO]  wheel check:    POST /api/Joey-Saade/assets
+[INFO]  wheel check:    PUT /api/Joey-Saade/assets/{id}
+------------------------------------------------------------
+BUILD SUCCESSFUL
+------------------------------------------------------------
+Build Summary
+             Project: joey-saade-assets
+             Version: 2.0.0
+      Base directory: c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\assets
+        Environments: 
+               Tasks: prepare [42370 ms] compile_sources [0 ms] run_unit_tests [9943 ms] package [13 ms] run_integration_tests [0 ms] verify [0 ms] publish [14916 ms]
+Build finished at 2026-12-01 13:06:44
+Build took 69 seconds (69535 ms)

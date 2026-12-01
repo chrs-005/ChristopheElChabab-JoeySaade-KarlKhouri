@@ -5,8 +5,8 @@ Build, test and deployment files for Joey Saade's three services. The service co
 | Folder | Service | App | Local port | Status |
 |---|---|---|---|---|
 | `users/` | Users and Identity Management | `joey.users:app` | 8101 | Requirements 1–2 in place |
-| `assets/` | Asset Management | `joey.assets:app` | 8102 | Not started |
-| `notifications/` | Notification and Alert Management | `joey.notifications:app` | 8103 | Not started |
+| `assets/` | Asset Management | `joey.assets:app` | 8102 | Requirements 1–2 in place |
+| `notifications/` | Notification and Alert Management | `joey.notifications:app` | 8103 | Requirements 1–2 in place |
 
 Each service folder holds `build.py` (PyBuilder configuration), `Makefile`, `requirements.txt` (runtime and wheel `install_requires`), `requirements-dev.txt` (test/packaging tools) and `tests/`.
 
@@ -31,7 +31,7 @@ make install
 `pyb publish` (`make package`) runs:
 
 1. **prepare**: creates `target/venv/build` (runtime + test requirements) and `target/venv/test` (runtime only).
-2. **stage**: copies only the modules the service imports into `target/staging`. For Users these are `joey/__init__.py`, `common.py`, `outbox.py`, `users.py`, `bootstrap_admin.py` and `schema.sql`.
+2. **stage**: copies only the modules the service imports into `target/staging`. All three get `joey/__init__.py`, `common.py` and `schema.sql`. Users adds `users.py`, `outbox.py` and `bootstrap_admin.py`; Assets adds `assets.py`; Notifications adds `notifications.py`.
 3. **run_unit_tests**: runs the service's pytest suite in the build venv. A failure stops the build. It writes `target/reports/pytest-junit.xml` and `pytest-output.txt`.
 4. **package**: writes `target/dist/<name>-2.0.0/` with a generated `setup.py` and `MANIFEST.in`.
 5. **publish**: builds the sdist and wheel and runs `twine check`. Nothing is uploaded.
@@ -51,7 +51,7 @@ make install
 
 Each test uses its own SQLite file under pytest's `tmp_path` and test-only secrets. Outbox delivery is disabled. The Sprint I database, the Sprint II demonstration database and `.env` values are never touched.
 
-**Users (`users/tests/test_users.py`)** has 104 tests.
+**Users (`users/tests/test_users.py`)** has 109 tests.
 
 Unit tests:
 - password-policy boundaries (11/12 and 128/129 characters, letters-only, digits-only);
@@ -72,4 +72,54 @@ API tests:
 - administrator role/status changes, including suspension revoking access;
 - deletion: administrator only, own account 409, missing user 404, asset owner 409.
 
-Validation failures currently return **422**. Requirement 5 changes these to **400**, and the affected assertions will be updated in that change.
+- the shared error handler: opt-in 400 vs default 422, a generic 500 with no exception text (including a simulated database failure), and JSON 404/405.
+
+Invalid input now returns **400** (requirement 5).
+
+**Assets (`assets/tests/test_assets.py`)** has 93 tests.
+
+Unit tests:
+- IPv4/IPv6 acceptance and invalid addresses;
+- type, criticality and status lists, including case-sensitivity;
+- a missing owner (`pytest.raises(HTTPException)` 400);
+- model length limits and forbidden extra fields.
+
+API tests:
+- creation with history and audit rows;
+- the role matrices for create, list, get, search, update, delete and history;
+- invalid values and missing fields (400), missing token (401), missing asset (404), non-numeric id (400);
+- nine search filter combinations, including partial case-insensitive names, AND-combined filters, and SQL text treated as data;
+- update before/after history and clearing the optional OS;
+- delete history kept after deletion (FK set to NULL);
+- a referenced asset returning 409 with the delete-history row rolled back;
+- the database CHECK constraint.
+
+**Notifications (`notifications/tests/test_notifications.py`)** has 71 tests.
+
+Unit tests:
+- service-key versus bearer caller resolution;
+- the ownership rule for every role;
+- model length boundaries.
+
+API tests:
+- service delivery creates an Unread notification;
+- `event_id` deduplication on retry, including the `playbook-action-{id}-overdue-{user}` format from Karl's Playbooks;
+- the event_id requirement for services, and administrator creation;
+- 401 for missing or forged credentials;
+- invalid type/severity and an unknown recipient (400);
+- per-user listing (newest first, empty list, cross-user 403, unknown user 404);
+- the search filters and analyst self-scoping;
+- the detail role matrix;
+- idempotent mark-as-read with auditor/cross-user 403;
+- administrator-only deletion;
+- ON DELETE RESTRICT on recipients.
+
+**Defect-detection check.** Six rules were broken one at a time, and each service's suite failed every time:
+- a password minimum of 11;
+- an administrator deleting their own account;
+- analysts listing all assets;
+- deletions missing from history;
+- deduplication removed;
+- auditors marking notifications read.
+
+The source was restored after each one. See `docs/evidence/sprint2/joey/joey-2-defect-detection.txt`.

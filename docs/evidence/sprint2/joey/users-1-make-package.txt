@@ -1,5 +1,5 @@
 ﻿Joey Saade | users | Sprint II requirement 1
-Recorded: 2026-12-01 00:23:08 +02:00
+Recorded: 2026-12-01 13:03:59 +02:00
 Folder: joey/services/users
 Python: Python 3.12.6
 PyBuilder: 0.13.25
@@ -8,7 +8,7 @@ OS: Windows 11, PowerShell 5.1.26100.10068, GNU Make 4.4.1
 PS> make clean
 pyb clean
 PyBuilder version 0.13.25
-Build started at 2026-12-01 00:23:08
+Build started at 2026-12-01 13:04:00
 ------------------------------------------------------------
 [INFO]  Building joey-saade-users version 2.0.0
 [INFO]  Executing build in c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users
@@ -22,15 +22,15 @@ Build Summary
              Version: 2.0.0
       Base directory: c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users
         Environments: 
-               Tasks: clean [1290 ms]
-Build finished at 2026-12-01 00:23:11
-Build took 3 seconds (3103 ms)
+               Tasks: clean [2267 ms]
+Build finished at 2026-12-01 13:04:06
+Build took 5 seconds (5753 ms)
 python -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('target', '.pytest_cache', 'tests/__pycache__')]"
 
 PS> make package
 pyb publish
 PyBuilder version 0.13.25
-Build started at 2026-12-01 00:23:11
+Build started at 2026-12-01 13:04:07
 ------------------------------------------------------------
 [INFO]  Building joey-saade-users version 2.0.0
 [INFO]  Executing build in c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users
@@ -48,7 +48,7 @@ Build started at 2026-12-01 00:23:11
 [INFO]  Running the pytest suite: -m pytest tests -q -p no:cacheprovider --junitxml=c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users\target\reports\pytest-junit.xml
 [INFO]  pytest: -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 [INFO]  pytest: - generated xml file: c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users\target\reports\pytest-junit.xml -
-[INFO]  pytest: 104 passed, 1 warning in 8.31s
+[INFO]  pytest: 109 passed, 1 warning in 8.71s
 [INFO]  JUnit report written to c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users\target\reports\pytest-junit.xml
 [INFO]  Building distribution in c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users\target\dist\joey-saade-users-2.0.0
 [INFO]  Copying scripts to c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users\target\dist\joey-saade-users-2.0.0\scripts
@@ -75,6 +75,6 @@ Build Summary
              Version: 2.0.0
       Base directory: c:\main\school\cse fall 4\eece 435l\labs\sprint1\repo\joey\services\users
         Environments: 
-               Tasks: prepare [42835 ms] compile_sources [0 ms] run_unit_tests [10025 ms] package [18 ms] run_integration_tests [0 ms] verify [0 ms] publish [13109 ms]
-Build finished at 2026-12-01 00:24:19
-Build took 68 seconds (68022 ms)
+               Tasks: prepare [43517 ms] compile_sources [0 ms] run_unit_tests [10745 ms] package [21 ms] run_integration_tests [0 ms] verify [0 ms] publish [16034 ms]
+Build finished at 2026-12-01 13:05:19
+Build took 72 seconds (72698 ms)
