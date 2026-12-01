@@ -1,0 +1,26 @@
+Christophe ElChabab | incidents | requirements 1-2 | make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\incidents
+plugins: anyio-4.16.0
+collecting ... collected 9 items
+
+tests/test_incidents.py::test_analyst_cannot_access_other_assignment PASSED [ 11%]
+tests/test_incidents.py::test_scoped_lists_notes_and_lifecycle PASSED    [ 22%]
+tests/test_incidents.py::test_missing_authentication PASSED              [ 33%]
+tests/test_incidents_errors.py::test_bad_request PASSED                  [ 44%]
+tests/test_incidents_errors.py::test_missing_resource PASSED             [ 55%]
+tests/test_incidents_errors.py::test_unexpected_error_is_safe PASSED     [ 66%]
+tests/test_incidents_errors.py::test_database_unavailable PASSED         [ 77%]
+tests/test_saved_incidents.py::test_save_list_remove_and_duplicate PASSED [ 88%]
+tests/test_saved_incidents.py::test_access_and_reassignment PASSED       [100%]
+
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\starlette\testclient.py:45
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 9 passed, 1 warning in 0.78s =========================

@@ -1,0 +1,38 @@
+Christophe ElChabab | threats | requirements 1-2 | make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\threats
+plugins: anyio-4.16.0
+collecting ... collected 21 items
+
+tests/test_feed.py::test_normalized_import_attribution_and_duplicate_retry PASSED [  4%]
+tests/test_feed.py::test_invalid_feed_is_atomic PASSED                   [  9%]
+tests/test_feed.py::test_upstream_failures[failure0] PASSED              [ 14%]
+tests/test_feed.py::test_upstream_failures[failure1] PASSED              [ 19%]
+tests/test_feed.py::test_missing_configuration PASSED                    [ 23%]
+tests/test_threats.py::test_indicator_normalization[Domain-EXAMPLE.TEST.-example.test] PASSED [ 28%]
+tests/test_threats.py::test_indicator_normalization[IP Address-2001:db8:0:0::1-2001:db8::1] PASSED [ 33%]
+tests/test_threats.py::test_indicator_normalization[File Hash-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 38%]
+tests/test_threats.py::test_indicator_rejects_invalid_values[Domain-example..] PASSED [ 42%]
+tests/test_threats.py::test_indicator_rejects_invalid_values[IP Address-999.1.2.3] PASSED [ 47%]
+tests/test_threats.py::test_indicator_rejects_invalid_values[File Hash-bad] PASSED [ 52%]
+tests/test_threats.py::test_model_rejects_missing_fields PASSED          [ 57%]
+tests/test_threats.py::test_crud_search_duplicate_and_audit_contract PASSED [ 61%]
+tests/test_threats.py::test_only_admin_creates[analyst] PASSED           [ 66%]
+tests/test_threats.py::test_only_admin_creates[auditor] PASSED           [ 71%]
+tests/test_threats.py::test_only_admin_creates[employee] PASSED          [ 76%]
+tests/test_threats.py::test_missing_authentication PASSED                [ 80%]
+tests/test_threats_errors.py::test_bad_request PASSED                    [ 85%]
+tests/test_threats_errors.py::test_missing_resource PASSED               [ 90%]
+tests/test_threats_errors.py::test_unexpected_error_is_safe PASSED       [ 95%]
+tests/test_threats_errors.py::test_database_unavailable PASSED           [100%]
+
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\starlette\testclient.py:45
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 21 passed, 1 warning in 1.01s ========================

@@ -1,0 +1,31 @@
+Christophe ElChabab | vulnerabilities | requirements 1-2 | make test
+python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\vulnerabilities
+plugins: anyio-4.16.0
+collecting ... collected 14 items
+
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[-0.01] PASSED [  7%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[10.01] PASSED [ 14%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[True] PASSED [ 21%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[inf] PASSED [ 28%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_allowed[0] PASSED    [ 35%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_allowed[10] PASSED   [ 42%]
+tests/test_vulnerabilities.py::test_lifecycle_exception PASSED           [ 50%]
+tests/test_vulnerabilities.py::test_crud_lifecycle_and_report_contract PASSED [ 57%]
+tests/test_vulnerabilities.py::test_missing_authentication PASSED        [ 64%]
+tests/test_vulnerabilities.py::test_cve_query_uses_new_index PASSED      [ 71%]
+tests/test_vulnerabilities_errors.py::test_bad_request PASSED            [ 78%]
+tests/test_vulnerabilities_errors.py::test_missing_resource PASSED       [ 85%]
+tests/test_vulnerabilities_errors.py::test_unexpected_error_is_safe PASSED [ 92%]
+tests/test_vulnerabilities_errors.py::test_database_unavailable PASSED   [100%]
+
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\starlette\testclient.py:45
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 14 passed, 1 warning in 0.60s ========================
