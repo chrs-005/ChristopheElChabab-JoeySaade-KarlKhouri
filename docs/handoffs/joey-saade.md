@@ -211,7 +211,7 @@ Peak memory is higher after the change because reused connections stay open; gro
 
 A test that shortened SQLite's lock wait now also patches the reused-connection path. Four new tests cover reuse, rollback, replacement after an error and a path change. One bug was found and fixed while writing them: a failed reconnect left a closed connection cached. The slow setup of `tests/test_christophe*.py` was measured on committed code too (7.3 s against 6.4 s for the same test), so it is not caused by this change.
 
-For Karl and Christophe: nothing changes unless you call `db(reuse=True)`. The new indexes are on Joey's tables, and Reports' Users and Assets reads benefit from them.
+For Karl and Christophe: nothing changes unless you call `db(reuse=True)`. The new indexes are on Joey's tables. Correction from Karl (2 December): Reports reads the full Users and Assets lists and filters by date itself, so the indexes do not help it; any gain for Reports comes from the connection reuse and the direct JSON lists.
 
 ## 2026-12-01 - Enhancement 3: Third-Party Notification Provider (mock)
 
@@ -224,7 +224,9 @@ Actual checks:
 - Notifications suite 110 passed (73 existing + 37 new);
 - full suite 835 passed before the commit;
 - the Compose deployment ran with `mock-provider` healthy;
-- console evidence through the host ports: delivery, an outage while the provider was stopped (pending, `provider unreachable`), and recovery (sent after 3 attempts, one message at the provider).
+- console evidence through the host ports: delivery, an outage while the provider was stopped (pending, `provider unreachable`), and recovery (sent after 2 attempts, one message at the provider).
+
+Correction (2 December): a Postman automation process that I believed was stopped kept running and overwrote two of these screenshots in commit `a90120a` (and the report) with Postman dialog captures. Those processes were stopped, all four screenshots were retaken in one run, and the report was rebuilt.
 
 The Postman screenshots for this enhancement were not taken. Automating Postman's import dialog failed twice (30-minute limit), so console captures were used; the requests are in the collection for a manual run.
 
