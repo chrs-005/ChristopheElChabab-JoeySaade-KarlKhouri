@@ -5,34 +5,44 @@ platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\1Christophe\A
 cachedir: .pytest_cache
 rootdir: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\threats
 plugins: anyio-4.16.0
-collecting ... collected 21 items
+collecting ... collected 27 items
 
-tests/test_feed.py::test_normalized_import_attribution_and_duplicate_retry PASSED [  4%]
-tests/test_feed.py::test_invalid_feed_is_atomic PASSED                   [  9%]
-tests/test_feed.py::test_upstream_failures[failure0] PASSED              [ 14%]
-tests/test_feed.py::test_upstream_failures[failure1] PASSED              [ 19%]
-tests/test_feed.py::test_missing_configuration PASSED                    [ 23%]
-tests/test_threats.py::test_indicator_normalization[Domain-EXAMPLE.TEST.-example.test] PASSED [ 28%]
-tests/test_threats.py::test_indicator_normalization[IP Address-2001:db8:0:0::1-2001:db8::1] PASSED [ 33%]
-tests/test_threats.py::test_indicator_normalization[File Hash-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 38%]
-tests/test_threats.py::test_indicator_rejects_invalid_values[Domain-example..] PASSED [ 42%]
-tests/test_threats.py::test_indicator_rejects_invalid_values[IP Address-999.1.2.3] PASSED [ 47%]
-tests/test_threats.py::test_indicator_rejects_invalid_values[File Hash-bad] PASSED [ 52%]
-tests/test_threats.py::test_model_rejects_missing_fields PASSED          [ 57%]
-tests/test_threats.py::test_crud_search_duplicate_and_audit_contract PASSED [ 61%]
-tests/test_threats.py::test_only_admin_creates[analyst] PASSED           [ 66%]
-tests/test_threats.py::test_only_admin_creates[auditor] PASSED           [ 71%]
-tests/test_threats.py::test_only_admin_creates[employee] PASSED          [ 76%]
-tests/test_threats.py::test_missing_authentication PASSED                [ 80%]
+tests/test_feed.py::test_normalized_import_attribution_and_duplicate_retry PASSED [  3%]
+tests/test_feed.py::test_invalid_feed_is_atomic PASSED                   [  7%]
+tests/test_feed.py::test_upstream_failures[failure0] PASSED              [ 11%]
+tests/test_feed.py::test_upstream_failures[failure1] PASSED              [ 14%]
+tests/test_feed.py::test_missing_configuration PASSED                    [ 18%]
+tests/test_feed.py::test_external_data_limits[document0] PASSED          [ 22%]
+tests/test_feed.py::test_external_data_limits[document1] PASSED          [ 25%]
+tests/test_feed.py::test_external_data_limits[document2] PASSED          [ 29%]
+tests/test_feed.py::test_external_data_limits[document3] PASSED          [ 33%]
+tests/test_feed.py::test_provider_http_failure PASSED                    [ 37%]
+tests/test_threats.py::test_indicator_normalization[Domain-EXAMPLE.TEST.-example.test] PASSED [ 40%]
+tests/test_threats.py::test_indicator_normalization[IP Address-2001:db8:0:0::1-2001:db8::1] PASSED [ 44%]
+tests/test_threats.py::test_indicator_normalization[File Hash-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 48%]
+tests/test_threats.py::test_indicator_rejects_invalid_values[Domain-example..] PASSED [ 51%]
+tests/test_threats.py::test_indicator_rejects_invalid_values[IP Address-999.1.2.3] PASSED [ 55%]
+tests/test_threats.py::test_indicator_rejects_invalid_values[File Hash-bad] PASSED [ 59%]
+tests/test_threats.py::test_model_rejects_missing_fields PASSED          [ 62%]
+tests/test_threats.py::test_crud_search_duplicate_and_audit_contract PASSED [ 66%]
+tests/test_threats.py::test_only_admin_creates[analyst] PASSED           [ 70%]
+tests/test_threats.py::test_only_admin_creates[auditor] PASSED           [ 74%]
+tests/test_threats.py::test_only_admin_creates[employee] PASSED          [ 77%]
+tests/test_threats.py::test_missing_authentication PASSED                [ 81%]
 tests/test_threats_errors.py::test_bad_request PASSED                    [ 85%]
-tests/test_threats_errors.py::test_missing_resource PASSED               [ 90%]
-tests/test_threats_errors.py::test_unexpected_error_is_safe PASSED       [ 95%]
-tests/test_threats_errors.py::test_database_unavailable PASSED           [100%]
+tests/test_threats_errors.py::test_missing_resource PASSED               [ 88%]
+tests/test_threats_errors.py::test_unexpected_error_is_safe PASSED       [ 92%]
+tests/test_threats_errors.py::test_database_unavailable PASSED           [ 96%]
+tests/test_threats_errors.py::test_openapi_matches_validation_status PASSED [100%]
 
 ============================== warnings summary ===============================
 ..\.venv\Lib\site-packages\starlette\testclient.py:45
   C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
+tests/test_threats_errors.py: 16 warnings
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\pydantic\main.py:1086: PydanticDeprecatedSince20: The `__fields__` attribute is deprecated, use `model_fields` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 21 passed, 1 warning in 1.01s ========================
+======================= 27 passed, 17 warnings in 1.45s =======================

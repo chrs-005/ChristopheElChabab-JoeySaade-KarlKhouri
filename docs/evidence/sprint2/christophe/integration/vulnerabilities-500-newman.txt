@@ -1,0 +1,29 @@
+(node:26120) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Sprint II - Christophe controlled database faults
+
+□ HTTP 500
+└ Unexpected database schema error
+  GET http://127.0.0.1:8200/api/Christophe-ElChabab/vulnerabilities [500 Internal Server Error, 196B, 40ms]
+  √  Expected HTTP 500
+  √  Clear error response
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │                2 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 82ms                                      │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 52B (approx)                             │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 40ms [min: 40ms, max: 40ms, s.d.: 0µs] │
+└───────────────────────────────────────────────────────────────┘

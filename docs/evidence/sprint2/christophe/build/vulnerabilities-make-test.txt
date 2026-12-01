@@ -5,27 +5,43 @@ platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\1Christophe\A
 cachedir: .pytest_cache
 rootdir: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\vulnerabilities
 plugins: anyio-4.16.0
-collecting ... collected 14 items
+collecting ... collected 26 items
 
-tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[-0.01] PASSED [  7%]
-tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[10.01] PASSED [ 14%]
-tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[True] PASSED [ 21%]
-tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[inf] PASSED [ 28%]
-tests/test_vulnerabilities.py::test_cvss_boundaries_allowed[0] PASSED    [ 35%]
-tests/test_vulnerabilities.py::test_cvss_boundaries_allowed[10] PASSED   [ 42%]
-tests/test_vulnerabilities.py::test_lifecycle_exception PASSED           [ 50%]
-tests/test_vulnerabilities.py::test_crud_lifecycle_and_report_contract PASSED [ 57%]
-tests/test_vulnerabilities.py::test_missing_authentication PASSED        [ 64%]
-tests/test_vulnerabilities.py::test_cve_query_uses_new_index PASSED      [ 71%]
-tests/test_vulnerabilities_errors.py::test_bad_request PASSED            [ 78%]
-tests/test_vulnerabilities_errors.py::test_missing_resource PASSED       [ 85%]
-tests/test_vulnerabilities_errors.py::test_unexpected_error_is_safe PASSED [ 92%]
-tests/test_vulnerabilities_errors.py::test_database_unavailable PASSED   [100%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[-0.01] PASSED [  3%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[10.01] PASSED [  7%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[True] PASSED [ 11%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_rejected[inf] PASSED [ 15%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_allowed[0] PASSED    [ 19%]
+tests/test_vulnerabilities.py::test_cvss_boundaries_allowed[10] PASSED   [ 23%]
+tests/test_vulnerabilities.py::test_lifecycle_exception PASSED           [ 26%]
+tests/test_vulnerabilities.py::test_crud_lifecycle_and_report_contract PASSED [ 30%]
+tests/test_vulnerabilities.py::test_missing_authentication PASSED        [ 34%]
+tests/test_vulnerabilities.py::test_cve_query_uses_new_index PASSED      [ 38%]
+tests/test_vulnerabilities_errors.py::test_bad_request PASSED            [ 42%]
+tests/test_vulnerabilities_errors.py::test_missing_resource PASSED       [ 46%]
+tests/test_vulnerabilities_errors.py::test_unexpected_error_is_safe PASSED [ 50%]
+tests/test_vulnerabilities_errors.py::test_database_unavailable PASSED   [ 53%]
+tests/test_vulnerabilities_errors.py::test_openapi_matches_validation_status PASSED [ 57%]
+tests/test_vulnerabilities_validation.py::test_invalid_creation[change0] PASSED [ 61%]
+tests/test_vulnerabilities_validation.py::test_invalid_creation[change1] PASSED [ 65%]
+tests/test_vulnerabilities_validation.py::test_invalid_creation[change2] PASSED [ 69%]
+tests/test_vulnerabilities_validation.py::test_invalid_creation[change3] PASSED [ 73%]
+tests/test_vulnerabilities_validation.py::test_invalid_creation[change4] PASSED [ 76%]
+tests/test_vulnerabilities_validation.py::test_invalid_creation[change5] PASSED [ 80%]
+tests/test_vulnerabilities_validation.py::test_invalid_updates_and_resolution[change0] PASSED [ 84%]
+tests/test_vulnerabilities_validation.py::test_invalid_updates_and_resolution[change1] PASSED [ 88%]
+tests/test_vulnerabilities_validation.py::test_invalid_updates_and_resolution[change2] PASSED [ 92%]
+tests/test_vulnerabilities_validation.py::test_invalid_updates_and_resolution[change3] PASSED [ 96%]
+tests/test_vulnerabilities_validation.py::test_invalid_updates_and_resolution[change4] PASSED [100%]
 
 ============================== warnings summary ===============================
 ..\.venv\Lib\site-packages\starlette\testclient.py:45
   C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
+tests/test_vulnerabilities_errors.py: 14 warnings
+  C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\pydantic\main.py:1086: PydanticDeprecatedSince20: The `__fields__` attribute is deprecated, use `model_fields` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 14 passed, 1 warning in 0.60s ========================
+======================= 26 passed, 15 warnings in 1.30s =======================

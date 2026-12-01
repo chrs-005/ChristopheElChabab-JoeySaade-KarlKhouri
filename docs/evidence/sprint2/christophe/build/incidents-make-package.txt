@@ -1,7 +1,7 @@
 Christophe ElChabab | incidents | requirements 1-2 | make package
 pyb publish
 PyBuilder version 0.13.25
-Build started at 2026-12-01 17:03:48
+Build started at 2026-12-01 17:22:57
 ------------------------------------------------------------
 [INFO]  Building christophe-elchabab-incidents version 2.0.0
 [INFO]  Executing build in c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\incidents
@@ -20,7 +20,7 @@ Build started at 2026-12-01 17:03:48
 [INFO]  Running the pytest suite: -m pytest tests -q -p no:cacheprovider --junitxml=c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\incidents\target\reports\pytest-junit.xml
 [INFO]  pytest: -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 [INFO]  pytest: - generated xml file: c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\incidents\target\reports\pytest-junit.xml -
-[INFO]  pytest: 9 passed, 1 warning in 0.81s
+[INFO]  pytest: 16 passed, 21 warnings in 1.53s
 [INFO]  JUnit report written to c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\incidents\target\reports\pytest-junit.xml
 [INFO]  Building distribution in c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\incidents\target\dist\christophe-elchabab-incidents-2.0.0
 [INFO]  Copying scripts to c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\incidents\target\dist\christophe-elchabab-incidents-2.0.0\scripts
@@ -38,9 +38,9 @@ Build Summary
              Version: 2.0.0
       Base directory: c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\incidents
         Environments: 
-               Tasks: prepare [29393 ms] compile_sources [0 ms] run_unit_tests [1689 ms] package [15 ms] run_integration_tests [0 ms] verify [0 ms] publish [6371 ms]
-Build finished at 2026-12-01 17:04:26
-Build took 38 seconds (38439 ms)
+               Tasks: prepare [7784 ms] compile_sources [0 ms] run_unit_tests [2402 ms] package [19 ms] run_integration_tests [0 ms] verify [0 ms] publish [6128 ms]
+Build finished at 2026-12-01 17:23:15
+Build took 17 seconds (17894 ms)
 could not migrate app data from C:\Users\chris\AppData\Local\pypa\virtualenv to C:\Users\chris\AppData\Local\pypa\virtualenv\Cache: Error("Cannot move a directory 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv' into itself 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv\\Cache'."), using old location
 could not migrate app data from C:\Users\chris\AppData\Local\pypa\virtualenv to C:\Users\chris\AppData\Local\pypa\virtualenv\Cache: Error("Cannot move a directory 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv' into itself 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv\\Cache'."), using old location
 could not migrate app data from C:\Users\chris\AppData\Local\pypa\virtualenv to C:\Users\chris\AppData\Local\pypa\virtualenv\Cache: Error("Cannot move a directory 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv' into itself 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv\\Cache'."), using old location
