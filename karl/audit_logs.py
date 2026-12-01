@@ -1,6 +1,9 @@
 import hmac
+import os
 import sqlite3
+import threading
 import uuid
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -20,7 +23,7 @@ DETAIL_READERS = (*READERS, "Security Analyst")
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    token_secret(); audit_secret(); init_db()
+    token_secret(); audit_secret(); cache_settings(); init_db()
     yield
 
 
@@ -55,6 +58,106 @@ class LogCreate(BaseModel):
     severity: str = "Information"
     related_service: str | None = Field(default=None, min_length=1, max_length=100)
     subject_id: str | None = Field(default=None, max_length=200)
+
+
+def cache_settings():
+    """Read and check the cache limits, so a bad value stops the service at startup. 0 entries turns the cache off."""
+    try:
+        entries = int(os.getenv("AUDIT_CACHE_MAX_ENTRIES", "256"))
+        megabytes = float(os.getenv("AUDIT_CACHE_MAX_MB", "64"))
+    except ValueError:
+        raise RuntimeError("AUDIT_CACHE_MAX_ENTRIES must be an integer and AUDIT_CACHE_MAX_MB a number") from None
+    if entries < 0 or megabytes <= 0:
+        raise RuntimeError("AUDIT_CACHE_MAX_ENTRIES must be 0 or more and AUDIT_CACHE_MAX_MB above 0")
+    return entries, int(megabytes * 1024 * 1024)
+
+
+class ReadCache:
+    """Least-recently-used cache of encoded JSON responses for the log listing, search and user-history reads.
+
+    Every entry belongs to one (generation, version) value of the database's audit_log_version row. A read that finds a different
+    version clears the whole cache first, so an insert, deletion or FK update made by any process is never hidden.
+    The role check runs before the cache is consulted, and the cached data is the same for every role allowed to
+    read it, so the cache never widens access.
+    """
+
+    def __init__(self, max_entries, max_bytes):
+        self.max_entries, self.max_bytes = max_entries, max_bytes
+        self.entries, self.size, self.version = OrderedDict(), 0, None
+        self.hits = self.misses = self.invalidations = self.evictions = 0
+        self.lock = threading.Lock()
+
+    def get(self, key, version):
+        with self.lock:
+            if version != self.version:
+                if self.version is not None:
+                    self.invalidations += 1
+                self.entries.clear()
+                self.size, self.version = 0, version
+            body = self.entries.get(key)
+            if body is None:
+                self.misses += 1
+                return None
+            self.entries.move_to_end(key)
+            self.hits += 1
+            return body
+
+    def put(self, key, version, body):
+        with self.lock:
+            if version != self.version or self.max_entries == 0 or len(body) > self.max_bytes:
+                return  # the data changed while this response was built, the cache is off, or the body is too large
+            self.entries[key] = body
+            self.size += len(body)
+            while len(self.entries) > self.max_entries or self.size > self.max_bytes:
+                _, dropped = self.entries.popitem(last=False)
+                self.size -= len(dropped)
+                self.evictions += 1
+
+    def stats(self):
+        with self.lock:
+            lookups = self.hits + self.misses
+            return {"enabled": self.max_entries > 0, "entries": len(self.entries), "bytes": self.size,
+                    "max_entries": self.max_entries, "max_bytes": self.max_bytes, "data_version": self.version and self.version[1],
+                    "hits": self.hits, "misses": self.misses, "hit_ratio": round(self.hits / lookups, 3) if lookups else None,
+                    "invalidations": self.invalidations, "evictions": self.evictions}
+
+
+_cache = None
+_cache_lock = threading.Lock()
+
+
+def read_cache():
+    global _cache
+    with _cache_lock:
+        if _cache is None:
+            _cache = ReadCache(*cache_settings())
+        return _cache
+
+
+def reset_cache():
+    """Drop the cache and its counters (used by tests and benchmarks)."""
+    global _cache
+    with _cache_lock:
+        _cache = None
+
+
+def cached_rows(key, sql, args=()):
+    """Serve a read from the cache, or run it and cache the encoded result.
+
+    The version check and the query share one read transaction, so the stored body always matches the version it
+    is filed under. Returns the same bytes as json_response, with an X-Cache: HIT or MISS header.
+    """
+    cache = read_cache()
+    with db() as conn:
+        conn.execute("BEGIN")
+        version = tuple(conn.execute("SELECT generation, version FROM audit_log_version WHERE id = 1").fetchone())
+        body = cache.get(key, version)
+        outcome = "HIT"
+        if body is None:
+            outcome = "MISS"
+            body = json_response(fetch_rows(conn, sql, args)).body
+            cache.put(key, version, body)
+    return Response(body, media_type="application/json", headers={"X-Cache": outcome})
 
 
 def principal(authorization: str | None = Header(default=None), x_service_key: str | None = Header(default=None)):
@@ -107,9 +210,7 @@ def create_log(data: LogCreate, response: Response, actor=Depends(principal)):
 @app.get(f"{PREFIX}/logs")
 def list_logs(actor=Depends(current_user)):
     require_role(actor, *READERS)
-    with db() as conn:
-        rows = fetch_rows(conn, "SELECT * FROM audit_logs ORDER BY occurred_at DESC, id DESC")
-    return json_response(rows)
+    return cached_rows(("list",), "SELECT * FROM audit_logs ORDER BY occurred_at DESC, id DESC")
 
 
 @app.get(f"{PREFIX}/logs/search")
@@ -128,17 +229,22 @@ def search_logs(actor_user_id: int | None = None, action: str | None = None, sev
     if end:
         clauses.append("occurred_at<=?"); args.append(stored_time(end))
     query = "SELECT * FROM audit_logs" + (" WHERE " + " AND ".join(clauses) if clauses else "")
-    with db() as conn:
-        rows = fetch_rows(conn, query + " ORDER BY occurred_at DESC, id DESC", args)
-    return json_response(rows)
+    # Keyed on the normalised SQL and values, so "2026-10-01" and "2026-10-01T00:00:00Z" share one entry.
+    return cached_rows(("search", query, tuple(args)), query + " ORDER BY occurred_at DESC, id DESC", args)
 
 
 @app.get(f"{PREFIX}/logs/user/{{user_id}}")
 def logs_for_user(user_id: int, actor=Depends(current_user)):
     require_role(actor, *READERS)  # no self-access exception: a user's history is Administrator/Auditor-only
-    with db() as conn:
-        rows = fetch_rows(conn, "SELECT * FROM audit_logs WHERE original_actor_user_id=? ORDER BY occurred_at DESC, id DESC", (user_id,))
-    return json_response(rows)  # empty list when the user has no available logs
+    # An empty list when the user has no available logs.
+    return cached_rows(("user", user_id), "SELECT * FROM audit_logs WHERE original_actor_user_id=? ORDER BY occurred_at DESC, id DESC", (user_id,))
+
+
+@app.get(f"{PREFIX}/logs/cache")
+def cache_stats(actor=Depends(current_user)):
+    """Read-only cache counters for administrators and auditors. Declared before /logs/{id} so the path matches."""
+    require_role(actor, *READERS)
+    return read_cache().stats()
 
 
 @app.get(f"{PREFIX}/logs/{{id}}")

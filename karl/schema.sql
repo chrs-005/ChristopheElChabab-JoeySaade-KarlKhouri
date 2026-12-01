@@ -24,6 +24,18 @@ WHEN NOT (NEW.actor_user_id IS NULL AND NEW.id IS OLD.id AND NEW.event_id IS OLD
  AND NEW.related_service IS OLD.related_service AND NEW.subject_id IS OLD.subject_id AND NEW.occurred_at IS OLD.occurred_at
  AND NEW.recorded_at IS OLD.recorded_at AND NEW.source IS OLD.source)
 BEGIN SELECT RAISE(ABORT, 'Audit log entries are immutable'); END;
+-- Change counter for the Audit Logging read cache (Sprint II enhancement). Every insert, delete or update of an entry
+-- bumps it, including the FK's SET NULL when the Users service deletes a user from another process, so a cache
+-- that checks this number never serves rows that have changed. The random generation tells databases apart, so a
+-- replaced database file whose counter happens to match is still treated as changed.
+CREATE TABLE IF NOT EXISTS audit_log_version (id INTEGER PRIMARY KEY CHECK(id = 1), generation TEXT NOT NULL, version INTEGER NOT NULL);
+INSERT OR IGNORE INTO audit_log_version(id, generation, version) VALUES (1, lower(hex(randomblob(8))), 0);
+CREATE TRIGGER IF NOT EXISTS audit_logs_version_insert AFTER INSERT ON audit_logs
+BEGIN UPDATE audit_log_version SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS audit_logs_version_delete AFTER DELETE ON audit_logs
+BEGIN UPDATE audit_log_version SET version = version + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS audit_logs_version_update AFTER UPDATE ON audit_logs
+BEGIN UPDATE audit_log_version SET version = version + 1 WHERE id = 1; END;
 CREATE TABLE IF NOT EXISTS playbooks (
  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE, description TEXT NOT NULL,
  category TEXT NOT NULL CHECK(category IN ('Malware','Phishing','Ransomware','Unauthorized Access','Data Breach','Denial of Service','Insider Threat','Vulnerability Remediation','Other')),

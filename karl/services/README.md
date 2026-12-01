@@ -92,7 +92,7 @@ Each recipe is a single `python` or `pyb` command, so the targets behave the sam
 
 | Service | Tests | Representative cases |
 |---|---|---|
-| Audit Logging | 95 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (400); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down |
+| Audit Logging | 118 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (400); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down; read-cache hits, invalidation by any writer and access rules |
 | Playbooks | 79 | Next-step-number rule (409/400); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration |
 | Reports | 109 | Grouping with `Unspecified`; record timestamps parsed exactly like request dates; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/401/403; circuit breaker states, transitions and fallback; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
 
@@ -200,5 +200,59 @@ Reports builds its figures by calling six other services. Before this change, a 
 - **Configuration:** `REPORT_BREAKER_FAILURES` and `REPORT_BREAKER_RESET_SECONDS` are in `.env.example` and `compose.yaml`. An invalid value stops the service at startup.
 - **Tests:** 24 new tests in `reports/tests/test_reports.py` drive every transition with a controllable clock, the fail-fast and fallback paths, per-source isolation, the status endpoint's access rules and the settings check. Four deliberate breaks were each caught by the suite: a failed trial not reopening, half-open letting every request through, caller denials counting as failures, and the circuit never leaving `open`.
 - **Limitations:** state is held in memory per process, so each uvicorn worker has its own breakers, and a restart starts closed. The container runs one worker.
+
+## Enhancement: Caching on Security Audit Logging
+
+Requirement 4 showed that a full log listing of 20,000 entries takes over 100 ms, nearly all of it reading rows and encoding about 7.5 MB of JSON. Auditors repeat the same listings and searches while the data changes far less often. `karl/audit_logs.py` (`ReadCache`, `cached_rows`) now keeps the encoded responses of the three heavy reads:
+
+- `GET /logs` (full listing), keyed on the endpoint;
+- `GET /logs/search`, keyed on the normalised SQL and values, so `start_date=2026-10-01` and `2026-10-01T00:00:00Z` share one entry;
+- `GET /logs/user/{user_id}`, keyed on the user ID.
+
+Single-entry reads are not cached: they are one indexed lookup.
+
+**Invalidation.**
+- Triggers in `karl/schema.sql` add 1 to an `audit_log_version` counter on every insert, deletion or update of `audit_logs`. This includes the update SQLite makes when the Users service deletes a user (`ON DELETE SET NULL`) from another process.
+- Each cached read reads the counter and runs its query in the same read transaction. When the counter differs from the one the cache was built at, the whole cache is cleared first.
+- A random `generation` stored with the counter tells databases apart, so a replaced database file whose counter happens to match is still a change.
+- A response built while the data changed is not stored.
+
+**Access rules.** The role check runs before the cache is consulted, and the cached body is the same for every role allowed to read it. A cached listing is therefore never served to an analyst or employee (still 403), and a denied request still writes its `unauthorized_access` entry, which invalidates the cache like any other insert.
+
+**Limits and visibility.**
+- Least-recently-used eviction above `AUDIT_CACHE_MAX_ENTRIES` (default 256) or `AUDIT_CACHE_MAX_MB` (default 64). A body larger than the byte limit is never stored, and `AUDIT_CACHE_MAX_ENTRIES=0` turns the cache off. Invalid values stop the service at startup.
+- Every cached read returns `X-Cache: HIT` or `X-Cache: MISS`, with the same bytes either way.
+- `GET /api/Karl-Khouri/logs/cache` (administrators and auditors, read-only) returns entries, bytes, hits, misses, hit ratio, invalidations and evictions.
+
+**Measurements.** `profiling/cache_benchmark.py` uses the requirement 4 data (20,000 entries, fixed seed). Its output is in [`docs/evidence/sprint2/karl/caching/`](../../docs/evidence/sprint2/karl/caching/):
+
+| Read | Cache off | Hit | Faster |
+|---|---|---|---|
+| Full listing (20,000 rows, 7.5 MB) | 131.1 ms | 6.0 ms | 21.8x |
+| Search `start_date=2026-10-15` (3,287 rows) | 26.6 ms | 2.5 ms | 10.5x |
+| Search `action=login_failed` (1,649 rows) | 16.3 ms | 2.1 ms | 7.9x |
+| User history (979 rows) | 8.4 ms | 1.9 ms | 4.5x |
+| Search `subject_id=123` (36 rows) | 2.2 ms | 1.8 ms | 1.2x |
+
+- **Mixed sequence:** 400 requests, about 5% of them inserts, took 10.9 s with the cache off and 3.8 s with it on (2.9x), with a 73% hit ratio and 14 invalidations.
+- **Misses:** a miss costs the same as the cache being off, within run-to-run variation.
+- **Inserts:** service-key inserts took 4.34 ms with the version triggers and 4.45 ms without them. The triggers' cost is below the variation between runs.
+- **Fixed floor:** about 1.8 ms of every request is routing, the token check and the version read. Small searches therefore gain little.
+
+**Tests.** 23 new tests in `audit-logs/tests/test_audit_logs.py` cover:
+- hits with identical bodies;
+- invalidation by service inserts, deletions, recorded denials and a user deletion made through a separate SQLite connection;
+- a replaced database;
+- role checks on cached data;
+- shared and separate search keys;
+- LRU and byte-limit eviction, the in-flight change guard and the disabled mode;
+- the status endpoint's access rules and the settings check.
+
+Four deliberate breaks were each caught: never clearing the cache, no trigger for updates, storing a response built during a change, and ignoring the database generation.
+
+**Limitations.**
+- The cache is in memory per process: each uvicorn worker has its own, and a restart starts empty.
+- Restoring an older backup of the same database file while the service runs keeps its generation. Restart the service after a restore.
+- The requirement 4 profiling harness runs with the cache off (`AUDIT_CACHE_MAX_ENTRIES=0`), so those numbers stay comparable with the commit they were measured on.
 
 Recorded output is in [`docs/evidence/sprint2/karl/`](../../docs/evidence/sprint2/karl/).

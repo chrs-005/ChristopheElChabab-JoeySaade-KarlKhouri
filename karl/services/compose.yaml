@@ -29,6 +29,8 @@ services:
     container_name: audit-logs
     environment:
       <<: *secrets
+      AUDIT_CACHE_MAX_ENTRIES: "256"
+      AUDIT_CACHE_MAX_MB: "64"
     ports:
       - "8107:8007"
     volumes:

@@ -54,3 +54,11 @@ def seeded(client, people, service_headers):
         assert response.status_code == 201, response.text
         ids.append(response.json()["id"])
     return ids
+
+
+@pytest.fixture(autouse=True)
+def fresh_cache():
+    """Every test starts with an empty read cache and zeroed counters."""
+    audit_logs.reset_cache()
+    yield
+    audit_logs.reset_cache()

@@ -10,6 +10,7 @@ Errors use `{status: "error", message: "..."}` like the other services. 401 miss
 |---|---|---|
 | `POST /logs` | Service key, or Administrator | Service: `event_id`, `action`, `related_service` required; optional `actor_user_id`, `actor_label`, `description`, `occurred_at`, `severity`, `subject_id`. Administrator: actor and time come from the token and clock; sending actor/time fields is rejected (400). 201 created; 200 with the original entry for a repeated `event_id` |
 | `GET /logs` | Administrator, Auditor | All entries, newest first |
+| `GET /logs/cache` | Administrator, Auditor | Read-cache counters (Sprint II): `enabled`, `entries`, `bytes`, limits, `data_version`, `hits`, `misses`, `hit_ratio`, `invalidations`, `evictions` |
 | `GET /logs/{id}` | Administrator, Analyst, Auditor | One entry |
 | `GET /logs/search` | Administrator, Analyst, Auditor | `actor_user_id`, `action`, `severity`, `related_service`, `subject_id`, `start_date`, `end_date` (AND-combined) |
 | `DELETE /logs/{id}` | Administrator | Removes the entry and writes a permanent `audit_log_deleted` entry naming it; deletion entries cannot be deleted (409) |
@@ -24,6 +25,7 @@ Integrity rules:
 - IDs use AUTOINCREMENT, so a deleted entry's ID is never reused (the same applies to playbooks and response actions; older databases are migrated on startup).
 - A database trigger rejects any UPDATE of an entry. The only allowed change is the foreign key nulling `actor_user_id` when a user is deleted; `original_actor_user_id` and `actor_label` keep the history.
 - An event for a user deleted before delivery is stored with the original ID only, instead of failing.
+- Read cache (Sprint II enhancement): `GET /logs`, `GET /logs/search` and `GET /logs/user/{user_id}` answer from an in-memory cache when the stored entries have not changed, with an `X-Cache: HIT` or `MISS` header; bodies are byte-for-byte the same either way. Database triggers bump an `audit_log_version` counter on every insert, deletion or update (including the user-deletion FK update made by the Users service), and each read checks it in the same transaction as the query, so a change by any process clears the cache. Role checks run before the cache. Limits: `AUDIT_CACHE_MAX_ENTRIES` (default 256, 0 turns it off) and `AUDIT_CACHE_MAX_MB` (default 64).
 - No recursion: this service's own denials and deletions are written straight to its table, never through HTTP or the outbox. Other services queue events in the `outbox` table, so audit downtime never blocks their requests; `python -m joey.outbox` retries pending events, and concurrent retries of the same `event_id` keep only the first copy.
 
 ## Security Playbook and Response Automation (port 8008)

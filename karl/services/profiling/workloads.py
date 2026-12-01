@@ -62,6 +62,9 @@ for name, value in SECRETS.items():
     os.environ[name] = value
 for name in ("AUDIT_SERVICE_URL", "NOTIFICATION_SERVICE_URL"):
     os.environ.pop(name, None)
+# Requirement 4 profiles the uncached code paths, so the Audit Logging read cache (a later Sprint II enhancement) is off
+# here unless a run sets it explicitly. cache_benchmark.py measures the cache separately.
+os.environ.setdefault("AUDIT_CACHE_MAX_ENTRIES", "0")
 
 import joey.outbox  # noqa: E402
 

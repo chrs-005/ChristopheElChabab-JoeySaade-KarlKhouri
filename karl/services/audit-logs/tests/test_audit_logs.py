@@ -4,6 +4,7 @@ Unit tests cover the time parsing, secret and validation rules in isolation; API
 through TestClient against a disposable database (see conftest.py) to check business rules, permissions,
 error codes and edge cases.
 """
+import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
@@ -300,3 +301,148 @@ def test_outbox_events_are_retried_until_the_audit_service_accepts_them(client, 
     REAL_DELIVER()  # already delivered: nothing is sent twice
     assert testkit.count("SELECT COUNT(*) FROM outbox WHERE delivered_at IS NOT NULL") == 1
     assert testkit.count("SELECT COUNT(*) FROM audit_logs WHERE action='asset_updated' AND source='service'") == 1
+
+
+# ---------------------------------------------------------------- read cache (Sprint II enhancement)
+
+def get(client, who, path):
+    return client.get(url(path), headers=who["headers"])
+
+
+def stats():
+    return audit_logs.read_cache().stats()
+
+
+@pytest.mark.parametrize("path", ["/logs", "/logs/search?action=login_failed", "/logs/user/{employee}"])
+def test_second_read_is_a_hit_with_identical_body(client, people, seeded, path):
+    path = path.format(employee=people["employee"]["id"])
+    first, second = get(client, people["admin"], path), get(client, people["auditor"], path)
+    assert (first.status_code, first.headers["X-Cache"]) == (200, "MISS")
+    assert (second.status_code, second.headers["X-Cache"]) == (200, "HIT")
+    assert second.content == first.content and second.headers["content-type"] == "application/json"
+    assert (stats()["hits"], stats()["misses"]) == (1, 1)
+
+
+def test_service_insert_invalidates(client, people, seeded, service_headers, event):
+    assert len(get(client, people["admin"], "/logs").json()) == 3
+    assert client.post(url("/logs"), json=event, headers=service_headers).status_code == 201
+    response = get(client, people["admin"], "/logs")
+    assert response.headers["X-Cache"] == "MISS" and len(response.json()) == 4 and stats()["invalidations"] == 1
+
+
+def test_deletion_invalidates(client, people, seeded):
+    get(client, people["admin"], "/logs/search?action=asset_created")
+    assert client.delete(url(f"/logs/{seeded[0]}"), headers=people["admin"]["headers"]).status_code == 200
+    response = get(client, people["admin"], "/logs/search?action=asset_created")
+    assert response.headers["X-Cache"] == "MISS" and response.json() == []
+
+
+def test_cached_data_never_bypasses_role_checks(client, people, seeded):
+    get(client, people["admin"], "/logs")
+    get(client, people["admin"], f"/logs/user/{people['employee']['id']}")
+    get(client, people["admin"], "/logs/search?action=login_failed")
+    assert get(client, people["analyst"], "/logs").status_code == 403
+    assert get(client, people["analyst"], f"/logs/user/{people['employee']['id']}").status_code == 403
+    assert get(client, people["employee"], "/logs/search?action=login_failed").status_code == 403
+    assert client.get(url("/logs")).status_code == 401
+    # The three denials were recorded as new entries, so the next read sees them.
+    response = get(client, people["admin"], "/logs/search?action=unauthorized_access")
+    assert response.headers["X-Cache"] == "MISS" and len(response.json()) == 3
+
+
+def test_user_deleted_by_another_process_invalidates(client, people, seeded):
+    # The Users service deletes users in its own process; the FK then sets actor_user_id to NULL on their entries.
+    assert {row["actor_user_id"] for row in get(client, people["admin"], "/logs").json()} == {people["employee"]["id"]}
+    with sqlite3.connect(os.environ["DATABASE_PATH"]) as other:
+        other.execute("PRAGMA foreign_keys=ON")
+        other.execute("DELETE FROM users WHERE id=?", (people["employee"]["id"],))
+    response = get(client, people["admin"], "/logs")
+    assert response.headers["X-Cache"] == "MISS" and {row["actor_user_id"] for row in response.json()} == {None}
+
+
+def test_equivalent_searches_share_an_entry_and_different_ones_do_not(client, people, seeded):
+    assert get(client, people["admin"], "/logs/search?start_date=2026-10-02").headers["X-Cache"] == "MISS"
+    assert get(client, people["analyst"], "/logs/search?start_date=2026-10-02T00:00:00Z").headers["X-Cache"] == "HIT"
+    assert get(client, people["admin"], "/logs/search?start_date=2026-10-03").headers["X-Cache"] == "MISS"
+    assert get(client, people["admin"], f"/logs/user/{people['employee']['id']}").headers["X-Cache"] == "MISS"
+
+
+def test_cache_status_endpoint(client, people, seeded):
+    get(client, people["admin"], "/logs"); get(client, people["admin"], "/logs")
+    body = get(client, people["auditor"], "/logs/cache").json()
+    assert body["enabled"] is True and body["entries"] == 1 and body["hits"] == 1 and body["misses"] == 1 and body["hit_ratio"] == 0.5
+    assert body["bytes"] == len(get(client, people["admin"], "/logs").content) and body["max_entries"] == 256
+
+
+@pytest.mark.parametrize("role, expected", [("admin", 200), ("auditor", 200), ("analyst", 403), ("employee", 403)])
+def test_cache_status_access(client, people, role, expected):
+    assert get(client, people[role], "/logs/cache").status_code == expected
+
+
+def test_disabled_cache_always_misses(client, people, seeded, monkeypatch):
+    monkeypatch.setenv("AUDIT_CACHE_MAX_ENTRIES", "0")
+    audit_logs.reset_cache()
+    assert [get(client, people["admin"], "/logs").headers["X-Cache"] for _ in range(3)] == ["MISS"] * 3
+    assert stats()["enabled"] is False and stats()["entries"] == 0
+
+
+def test_least_recently_used_entry_is_evicted():
+    cache = audit_logs.ReadCache(max_entries=2, max_bytes=1000)
+    cache.get("a", ("g", 1)); cache.put("a", ("g", 1), b"A")
+    cache.put("b", ("g", 1), b"B")
+    assert cache.get("a", ("g", 1)) == b"A"  # "a" is now the most recently used
+    cache.put("c", ("g", 1), b"C")
+    assert cache.get("b", ("g", 1)) is None and cache.get("a", ("g", 1)) == b"A" and cache.evictions == 1
+
+
+def test_byte_limit_evicts_and_oversized_bodies_are_not_stored():
+    cache = audit_logs.ReadCache(max_entries=10, max_bytes=10)
+    cache.get("a", ("g", 1)); cache.put("a", ("g", 1), b"123456")
+    cache.put("b", ("g", 1), b"123456")
+    assert list(cache.entries) == ["b"] and cache.size == 6
+    cache.put("c", ("g", 1), b"x" * 11)
+    assert "c" not in cache.entries
+
+
+def test_response_built_during_a_change_is_not_stored():
+    cache = audit_logs.ReadCache(max_entries=10, max_bytes=100)
+    cache.get("a", ("g", 1))
+    cache.get("b", ("g", 2))  # another request saw a newer version meanwhile
+    cache.put("a", ("g", 1), b"old")
+    assert cache.get("a", ("g", 2)) is None
+
+
+def test_another_database_with_the_same_counter_is_a_change():
+    cache = audit_logs.ReadCache(max_entries=10, max_bytes=100)
+    cache.get("a", ("first", 5)); cache.put("a", ("first", 5), b"old")
+    assert cache.get("a", ("second", 5)) is None and cache.invalidations == 1
+
+
+def test_every_write_bumps_the_version(client, people, seeded):
+    def version():
+        with db() as conn:
+            return conn.execute("SELECT version FROM audit_log_version").fetchone()[0]
+    before = version()
+    client.delete(url(f"/logs/{seeded[0]}"), headers=people["admin"]["headers"])  # one delete plus one deletion record
+    assert version() == before + 2
+
+
+@pytest.mark.parametrize("variable, value", [("AUDIT_CACHE_MAX_ENTRIES", "-1"), ("AUDIT_CACHE_MAX_ENTRIES", "many"), ("AUDIT_CACHE_MAX_MB", "0")])
+def test_invalid_cache_settings_stop_startup(monkeypatch, variable, value):
+    monkeypatch.setenv(variable, value)
+    with pytest.raises(RuntimeError):
+        audit_logs.cache_settings()
+
+
+def test_replaced_database_with_the_same_counter_is_not_served_from_cache(client, people, seeded, tmp_path, monkeypatch):
+    first = get(client, people["admin"], "/logs")
+    with db() as conn:
+        counter = conn.execute("SELECT version FROM audit_log_version").fetchone()[0]
+    monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "replacement.db"))  # e.g. the volume was recreated
+    from karl.common import init_db
+    init_db()
+    admin = testkit.people()["admin"]
+    with db() as conn:
+        conn.execute("UPDATE audit_log_version SET version=?", (counter,))  # same counter value, different database
+    response = get(client, admin, "/logs")
+    assert response.headers["X-Cache"] == "MISS" and response.json() == [] and first.json() != []

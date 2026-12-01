@@ -1,0 +1,37 @@
+Karl Khouri | Security Audit Logging | Sprint II enhancement: read cache
+
+Machine:  Windows-11-10.0.26200-SP0, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 logical CPUs
+Python:   3.12.10; FastAPI 0.122.0, Starlette 0.50.0, SQLite 3.49.1
+CPU mode: power throttling disabled, priority high
+Data:     20,000 seeded entries (requirement 4 workload, seed 2026), fresh SQLite file
+Client:   FastAPI app in-process through Starlette's TestClient (routing, token check, SQLite and JSON included)
+
+1. Per read (median ms; disabled and miss: 7 runs from an empty cache; hit: 50 runs)
+
+Read                                                                   Rows      Bytes   Disabled       Miss      Hit  Disabled/Hit
+full listing                                                         20,000  7,491,837    131.139    142.795    6.022         21.8x
+search ?action=login_failed                                           1,649    603,113     16.340     14.915    2.077          7.9x
+search ?severity=Critical&start_date=2026-09-01&end_date=2026-09-30     198     74,000     17.768     17.241    1.851          9.6x
+search ?related_service=users&action=user_updated                       164     59,301      8.523      8.228    1.872          4.6x
+search ?actor_user_id=7                                                 979    365,615      8.750      8.767    2.045          4.3x
+search ?start_date=2026-10-15                                         3,287  1,230,877     26.612     24.645    2.523         10.5x
+search ?subject_id=123                                                   36     13,558      2.189      2.283    1.809          1.2x
+user history (actor 7)                                                  979    365,615      8.351      8.391    1.874          4.5x
+
+2. Invalidation after an insert
+
+first read                         X-Cache: MISS  rows: 1,649    13.748 ms
+same read again                    X-Cache: HIT   rows: 1,649     2.305 ms
+after one new login_failed event   X-Cache: MISS  rows: 1,650    14.322 ms
+same read again                    X-Cache: HIT   rows: 1,650     2.308 ms
+Counters: hits 2, misses 2, invalidations 1
+
+3. Mixed sequence: 400 requests, about 5% service inserts, reads spread over the 8 reads above (same seed both runs)
+
+Cache off: 10.883 s
+Cache on:  3.794 s  (2.9x faster), hits 280, misses 105, hit ratio 0.727, invalidations 14
+
+4. Insert cost of the version triggers (median of 300 service-key POSTs)
+
+with version triggers      4.336 ms
+without version triggers   4.454 ms

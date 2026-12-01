@@ -1,0 +1,132 @@
+{
+  "environment": [
+    "Machine:  Windows-11-10.0.26200-SP0, Intel64 Family 6 Model 183 Stepping 1, GenuineIntel, 20 logical CPUs",
+    "Python:   3.12.10; FastAPI 0.122.0, Starlette 0.50.0, SQLite 3.49.1",
+    "CPU mode: power throttling disabled, priority high",
+    "Data:     20,000 seeded entries (requirement 4 workload, seed 2026), fresh SQLite file",
+    "Client:   FastAPI app in-process through Starlette's TestClient (routing, token check, SQLite and JSON included)"
+  ],
+  "reads": [
+    {
+      "read": "full listing",
+      "rows": 20000,
+      "bytes": 7491837,
+      "disabled_ms": 131.139,
+      "miss_ms": 142.795,
+      "hit_ms": 6.022,
+      "speedup": 21.8
+    },
+    {
+      "read": "search ?action=login_failed",
+      "rows": 1649,
+      "bytes": 603113,
+      "disabled_ms": 16.34,
+      "miss_ms": 14.915,
+      "hit_ms": 2.077,
+      "speedup": 7.9
+    },
+    {
+      "read": "search ?severity=Critical&start_date=2026-09-01&end_date=2026-09-30",
+      "rows": 198,
+      "bytes": 74000,
+      "disabled_ms": 17.768,
+      "miss_ms": 17.241,
+      "hit_ms": 1.851,
+      "speedup": 9.6
+    },
+    {
+      "read": "search ?related_service=users&action=user_updated",
+      "rows": 164,
+      "bytes": 59301,
+      "disabled_ms": 8.523,
+      "miss_ms": 8.228,
+      "hit_ms": 1.872,
+      "speedup": 4.6
+    },
+    {
+      "read": "search ?actor_user_id=7",
+      "rows": 979,
+      "bytes": 365615,
+      "disabled_ms": 8.75,
+      "miss_ms": 8.767,
+      "hit_ms": 2.045,
+      "speedup": 4.3
+    },
+    {
+      "read": "search ?start_date=2026-10-15",
+      "rows": 3287,
+      "bytes": 1230877,
+      "disabled_ms": 26.612,
+      "miss_ms": 24.645,
+      "hit_ms": 2.523,
+      "speedup": 10.5
+    },
+    {
+      "read": "search ?subject_id=123",
+      "rows": 36,
+      "bytes": 13558,
+      "disabled_ms": 2.189,
+      "miss_ms": 2.283,
+      "hit_ms": 1.809,
+      "speedup": 1.2
+    },
+    {
+      "read": "user history (actor 7)",
+      "rows": 979,
+      "bytes": 365615,
+      "disabled_ms": 8.351,
+      "miss_ms": 8.391,
+      "hit_ms": 1.874,
+      "speedup": 4.5
+    }
+  ],
+  "invalidation": [
+    {
+      "step": "first read",
+      "x_cache": "MISS",
+      "rows": 1649,
+      "ms": 13.748
+    },
+    {
+      "step": "same read again",
+      "x_cache": "HIT",
+      "rows": 1649,
+      "ms": 2.305
+    },
+    {
+      "step": "after one new login_failed event",
+      "x_cache": "MISS",
+      "rows": 1650,
+      "ms": 14.322
+    },
+    {
+      "step": "same read again",
+      "x_cache": "HIT",
+      "rows": 1650,
+      "ms": 2.308
+    }
+  ],
+  "mixed": {
+    "requests": 400,
+    "write_share": 0.05,
+    "cache_off_s": 10.883,
+    "cache_on_s": 3.794,
+    "stats": {
+      "enabled": true,
+      "entries": 4,
+      "bytes": 9184691,
+      "max_entries": 256,
+      "max_bytes": 67108864,
+      "data_version": 20031,
+      "hits": 280,
+      "misses": 105,
+      "hit_ratio": 0.727,
+      "invalidations": 14,
+      "evictions": 0
+    }
+  },
+  "insert_ms": {
+    "with version triggers": 4.336,
+    "without version triggers": 4.454
+  }
+}
