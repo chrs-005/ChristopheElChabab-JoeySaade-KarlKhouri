@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import health
 from .common import PREFIX, api_error_handler, current_user, db, error, init_db, now, queue_audit, require_role, row_dict, service_secret, token_secret
 
 ASSET_TYPES = ("Server", "Workstation", "Database", "Application", "Network Device", "Cloud Resource")
@@ -21,6 +22,21 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Joey Saade — Asset Management", lifespan=lifespan)
 api_error_handler(app, validation_status=400, database_unavailable_status=503)
+
+# Tables this service reads or writes; readiness fails while any is missing.
+REQUIRED_TABLES = ("users", "assets", "asset_history", "outbox")
+
+
+@app.get("/health", tags=["health"])
+def live():
+    """Liveness: the process answers. No database access and no authentication."""
+    return health.liveness("assets")
+
+
+@app.get("/ready", tags=["health"])
+def ready():
+    """Readiness: configuration, database, schema, disk and outbox checks; 503 with Retry-After when one fails."""
+    return health.readiness("assets", REQUIRED_TABLES)
 
 
 class AssetCreate(BaseModel):

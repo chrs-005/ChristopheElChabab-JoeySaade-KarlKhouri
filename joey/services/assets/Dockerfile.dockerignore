@@ -3,5 +3,6 @@
 !joey/__init__.py
 !joey/common.py
 !joey/schema.sql
+!joey/health.py
 !joey/assets.py
 !joey/services/assets/requirements.txt

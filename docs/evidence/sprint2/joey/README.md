@@ -180,3 +180,44 @@ Every counted answer carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X
 | `users-6-ratelimit-5-throttle-audit.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| general throttle and audit events | 125 `GET /users` from one address: 8 requests were already counted in the window, so 112 succeed and 13 are refused (8 + 112 = 120). The audit log (Karl Khouri's service, 8107) holds the `rate_limited` Warning events; the outbox shows one event per window, not one per refused request |
 | `users-6-ratelimit-6-restart-persistence.png` | Joey Saade \| Users and Identity Management \| Requirement 6: Rate Limiting and Throttling \| limit survives a restart | Five wrong passwords for `demo.analyst` (Remaining 1, 0), `docker compose restart users`, then the correct password is still 429 from the login limit (Limit 5, `Retry-After: 294`); the counter row is still in `rate_limits` |
 
+### Health and Readiness Checks (Asset Management)
+
+Recorded on 1 December 2026 against the Compose deployment, in Postman (folder `Enhancement - Health and readiness (Assets)`) and a console window. The faults were applied and reverted with `joey/services/deploy/faults.py`; afterwards `/ready` answered 200.
+
+**Design.** `joey/health.py` provides two unauthenticated routes outside the API prefix:
+
+- **`GET /health`** (liveness) answers 200 while the process runs and never opens the database. A database outage therefore cannot make an orchestrator restart a process that would recover by itself.
+- **`GET /ready`** (readiness) runs five checks:
+  - configuration: both secrets present and at least 32 characters;
+  - database: opens and answers `SELECT 1`, with the latency;
+  - schema: the four tables Assets uses exist;
+  - disk: at least `READY_MIN_FREE_MB` (default 50) free;
+  - outbox: undelivered events at most `READY_MAX_OUTBOX` (default 1000).
+
+  Any failed check gives 503 with `Retry-After: 5` and names every failed check. An outbox over the limit only gives `degraded`, which still answers 200, because requests are served and only audit delivery is delayed.
+
+**Safety.**
+- The probes open the database read-write but never create it, so a missing file stays missing.
+- The probes never write.
+- Answers carry `Cache-Control: no-store`.
+- A body never contains a path, SQL, a secret or exception text; tests check this.
+- The Assets Docker `HEALTHCHECK` now uses `/ready` instead of `/openapi.json`, so `docker compose up --wait` and the `depends_on: service_healthy` conditions wait for a really ready service.
+
+**Tests.** 19 tests in `joey/services/assets/tests/test_health.py`:
+- liveness without database access;
+- every check passing;
+- real failures: the database path pointing at a directory, a missing database file that must not be created, renamed tables with recovery, and short secrets whose values must not be shown;
+- simulated low disk and a configurable threshold;
+- two failures named together;
+- a degraded outbox that stays ready, while delivered events do not count;
+- a bad threshold setting, no writes, and API routes unaffected.
+
+| File | Caption | What it shows |
+|---|---|---|
+| `assets-6-health-1-liveness.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| liveness | Postman `GET /health` without authentication: 200 `{status: ok, service: assets, uptime_seconds}` |
+| `assets-6-health-2-ready.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| readiness, all checks pass | `GET /ready`: 200, `ready: true` and the five checks (configuration, database with latency, schema, outbox backlog, disk space) |
+| `assets-6-health-3-not-ready-database.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| readiness while the database is unreachable | Controlled fault (database file unreadable): 503 `Service not ready: database check failed` with Retry-After; the schema and outbox checks are skipped rather than reported twice; 4/4 checks |
+| `assets-6-health-4-live-during-outage.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| liveness during the same outage | `/health` still 200 while `/ready` is 503, so an orchestrator would stop routing traffic without killing the process |
+| `assets-6-health-5-not-ready-schema.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| readiness while a table is missing | Controlled fault (`asset_history` renamed): 503 `schema check failed`, `missing table(s): asset_history`; the database check itself passes |
+| `assets-6-health-6-docker-healthcheck.png` | Joey Saade \| Asset Management \| Requirement 6: Health and Readiness Checks \| Docker health check follows readiness | The image's `HEALTHCHECK` calls `/ready`. With the database broken the container becomes `unhealthy` after three failed probes (`/health` 200, `/ready` 503); after the repair it is `healthy` again with 0 restarts |
+

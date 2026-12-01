@@ -5,7 +5,10 @@
 # No secret is stored in the image: AUTH_SECRET, SERVICE_AUTH_SECRET and AUDIT_SERVICE_AUTH_SECRET are injected at run time.
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     PIP_NO_CACHE_DIR=1     PIP_DISABLE_PIP_VERSION_CHECK=1
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
@@ -17,12 +20,14 @@ RUN pip install -r requirements.txt
 COPY joey/__init__.py joey/common.py joey/schema.sql joey/outbox.py joey/ratelimit.py joey/users.py joey/bootstrap_admin.py ./joey/
 
 # Run as an unprivileged user. /data holds the shared SQLite database and is mounted as a volume.
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app     && mkdir /data && chown app:app /data
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
+    && mkdir /data && chown app:app /data
 USER app
 ENV DATABASE_PATH=/data/sprint2.db
 VOLUME ["/data"]
 
 EXPOSE 8001
-HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/openapi.json', timeout=2)"]
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/openapi.json', timeout=2)"]
 
 CMD ["python", "-m", "uvicorn", "joey.users:app", "--host", "0.0.0.0", "--port", "8001"]

@@ -29,7 +29,7 @@ default_task = ["publish"]
 
 # Only what this service imports: its own module, the shared auth/database helper and the schema.
 MODULES = {
-    "joey": ["__init__.py", "common.py", "assets.py", "schema.sql"],
+    "joey": ["__init__.py", "common.py", "health.py", "assets.py", "schema.sql"],
 }
 
 

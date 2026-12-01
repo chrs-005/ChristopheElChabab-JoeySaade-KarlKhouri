@@ -1,5 +1,9 @@
 # Contribution record
 
+## Joey Saade: Sprint II enhancement Health and Readiness Checks (Assets), 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), added liveness and readiness endpoints to Asset Management. Readiness covers configuration, database, schema, disk and outbox checks, answers 503 with Retry-After on failure, and drives the Docker health check. There are 19 tests. The evidence is Postman screenshots with controlled database faults and a console capture of Docker's health status going unhealthy and recovering. All results are actual output.
+
 ## Joey Saade: Sprint II enhancement Rate Limiting and Throttling (Users), 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), added database-backed rate limiting to the Users service: per-address-and-account login limits, per-address registration limits and a general API throttle, with 429, Retry-After, X-RateLimit headers and audit events. There are 22 tests. The evidence is Postman desktop screenshots (driven by the AI in Joey's Postman at Joey's request) and console screenshots of the throttle, the audit events and the lockout persisting across a container restart. A shared `tests/conftest.py` raises the limits for the repository-level integration suites. Full suite: 779 passed. All results are actual output.

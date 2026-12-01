@@ -180,3 +180,14 @@ Actual checks:
 For Karl: `tests/conftest.py` sets `RATE_LIMIT_*` to 100000/60 for everything under `tests/`. Nothing in his files changed.
 
 Next: Enhancement 2, Health/Readiness checks (Assets).
+
+## 2026-12-01 - Enhancement 2: Health and Readiness Checks (Assets)
+
+Added `joey/health.py`, plus `/health` and `/ready` on Assets (outside `/api/Joey-Saade`, no authentication). Readiness checks configuration, the database (with latency), the schema, disk space and the outbox backlog. A failure gives 503 with Retry-After; an outbox backlog only makes the service `degraded`, which is still ready. The probes never create or write the database. The Assets Docker HEALTHCHECK now uses `/ready`.
+
+Actual checks:
+- Assets suite 114 passed (95 existing + 19 new);
+- Postman: liveness, readiness, database fault (503, while `/health` stays 200) and missing-table fault (503);
+- console: Docker marks the container unhealthy after three failed probes and healthy again after the repair, with 0 restarts.
+
+Next: Enhancement 3, mock notification provider (Notifications).

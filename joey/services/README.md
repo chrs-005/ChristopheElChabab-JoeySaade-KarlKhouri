@@ -162,3 +162,7 @@ The `-e NAME` form passes each value from the shell environment by name, so it n
 ## Requirement 6: Rate Limiting and Throttling (Users)
 
 `joey/ratelimit.py` (packaged and copied into the Users image) limits logins per address and username (`RATE_LIMIT_LOGIN`, default 5/300), registrations per address (`RATE_LIMIT_REGISTER`, 3/60) and every other API request per address (`RATE_LIMIT_API`, 120/60). The counters are in the shared database table `rate_limits`. Refusals are `429` with `Retry-After`, and answers carry `X-RateLimit-*` headers. The Compose file sets the three variables explicitly. The repository-level integration suites in `tests/` raise the limits through `tests/conftest.py` because they register many accounts from one test client; the Users suite tests the real defaults. Details and evidence: [evidence README](../../docs/evidence/sprint2/joey/README.md#rate-limiting-and-throttling-users-and-identity-management).
+
+## Requirement 6: Health and Readiness Checks (Assets)
+
+`joey/health.py` (packaged and copied into the Assets image) adds `GET /health` (liveness, no database) and `GET /ready` (configuration, database, schema, disk and outbox checks; 503 with Retry-After when one fails). The Assets image's `HEALTHCHECK` now calls `/ready`. Thresholds: `READY_MIN_FREE_MB` (default 50) and `READY_MAX_OUTBOX` (default 1000). Details and evidence: [evidence README](../../docs/evidence/sprint2/joey/README.md#health-and-readiness-checks-asset-management).
