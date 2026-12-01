@@ -66,7 +66,7 @@ def parse_time(value, field, end_of_day=False):
         else:
             parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
-        shared.error(422, f"{field} must be an ISO-8601 date or datetime")
+        shared.error(400, f"{field} must be an ISO-8601 date or datetime")
     return (parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
 
 
@@ -74,7 +74,7 @@ def date_range(start_date, end_date):
     start = parse_time(start_date, "start_date") if start_date else None
     end = parse_time(end_date, "end_date", end_of_day=True) if end_date else None
     if start and end and start > end:
-        shared.error(422, "start_date must not be after end_date")
+        shared.error(400, "start_date must not be after end_date")
     return start, end
 
 

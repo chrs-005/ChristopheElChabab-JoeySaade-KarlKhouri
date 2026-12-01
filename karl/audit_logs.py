@@ -75,19 +75,19 @@ def get_log(conn, id):
 @app.post(f"{PREFIX}/logs", status_code=201)
 def create_log(data: LogCreate, response: Response, actor=Depends(principal)):
     if data.severity not in LOG_SEVERITIES:
-        error(422, "Invalid severity")
+        error(400, "Invalid severity")
     if actor.get("service"):
         if not data.event_id or not data.related_service:
-            error(422, "Service events require event_id and related_service")
+            error(400, "Service events require event_id and related_service")
         occurred = parse_time(data.occurred_at, "occurred_at") if data.occurred_at else datetime.now(timezone.utc)
         if occurred > datetime.now(timezone.utc) + timedelta(minutes=5):
-            error(422, "occurred_at cannot be in the future")
+            error(400, "occurred_at cannot be in the future")
         actor_id, label, source = data.actor_user_id, data.actor_label, "service"
     else:
         require_role(actor, "Security Administrator")
         # People cannot attribute entries to someone else or backdate them; both come from the token and the clock.
         if data.actor_user_id is not None or data.actor_label is not None or data.occurred_at is not None:
-            error(422, "Actor and time are derived from the authenticated request")
+            error(400, "Actor and time are derived from the authenticated request")
         occurred = datetime.now(timezone.utc)
         actor_id, label, source = actor["id"], actor["username"], "user"
     try:
@@ -116,7 +116,7 @@ def list_logs(actor=Depends(current_user)):
 def search_logs(actor_user_id: int | None = None, action: str | None = None, severity: str | None = None, related_service: str | None = None, subject_id: str | None = None, start_date: str | None = None, end_date: str | None = None, actor=Depends(current_user)):
     require_role(actor, *DETAIL_READERS)
     if severity is not None and severity not in LOG_SEVERITIES:
-        error(422, "Invalid severity")
+        error(400, "Invalid severity")
     start, end = date_range(start_date, end_date)
     clauses, args = [], []
     for column, value in (("original_actor_user_id", actor_user_id), ("action", action), ("severity", severity), ("related_service", related_service), ("subject_id", subject_id)):

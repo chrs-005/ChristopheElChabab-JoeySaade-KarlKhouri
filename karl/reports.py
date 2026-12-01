@@ -66,21 +66,21 @@ def fetch(source, authorization):
     if response.status_code in (401, 403):
         error(response.status_code, f"{source} service denied access to this report")
     if response.status_code != 200:
-        error(502, f"{source} service returned HTTP {response.status_code}")
+        error(503, f"{source} service returned HTTP {response.status_code}")
     try:
         body = response.json()
     except ValueError:
-        error(502, f"{source} service returned invalid JSON")
+        error(503, f"{source} service returned invalid JSON")
     records = body.get("items", body.get("data")) if isinstance(body, dict) else body
     if not isinstance(records, list) or not all(isinstance(x, dict) for x in records):
-        error(502, f"{source} service returned an unexpected format")
+        error(503, f"{source} service returned an unexpected format")
     return records
 
 
 def record_time(value):
     """A record's timestamp as an aware datetime, or None when it is unreadable. Same rules as common.parse_time.
 
-    parse_time is written for request parameters: it raises HTTPException (422) on bad input and normalises to UTC.
+    parse_time is written for request parameters: it raises HTTPException (400) on bad input and normalises to UTC.
     Called once per upstream record, that cost 71% of within(). Aware datetimes compare correctly in any offset, so
     no conversion is needed, and an unreadable value returns None without building an exception.
     """

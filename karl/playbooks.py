@@ -63,9 +63,9 @@ class StatusUpdate(BaseModel):
 def check_assignee(conn, user_id):
     user = conn.execute("SELECT role, status FROM users WHERE id=?", (user_id,)).fetchone()
     if not user:
-        error(422, f"Assignee {user_id} does not exist")
+        error(400, f"Assignee {user_id} does not exist")
     if user["role"] not in ASSIGNABLE or user["status"] != "Active":
-        error(422, f"Assignee {user_id} must be an active analyst or administrator")
+        error(400, f"Assignee {user_id} must be an active analyst or administrator")
 
 
 def notify_assignee(conn, playbook, order, title, user_id, event_id):
@@ -109,12 +109,12 @@ def deliver_later(background_tasks):
 def create_playbook(data: PlaybookCreate, background_tasks: BackgroundTasks, actor=Depends(current_user)):
     require_role(actor, "Security Administrator")  # the handout lists playbook creation for administrators only
     if data.category not in CATEGORIES:
-        error(422, "Invalid category")
+        error(400, "Invalid category")
     if data.severity not in SEVERITIES:
-        error(422, "Invalid severity")
+        error(400, "Invalid severity")
     orders = [s.step_order if s.step_order is not None else i for i, s in enumerate(data.steps, 1)]
     if orders != list(range(1, len(orders) + 1)):
-        error(422, "Steps must be numbered 1, 2, 3 ... in order without gaps or duplicates")
+        error(400, "Steps must be numbered 1, 2, 3 ... in order without gaps or duplicates")
     with db() as conn:
         stamp = now()
         try:
@@ -176,7 +176,7 @@ def add_action(id: int, data: ActionCreate, background_tasks: BackgroundTasks, a
         if order < next_order:
             error(409, f"Step {order} already exists; the next step is {next_order}")
         if order > next_order:
-            error(422, f"Steps must be added in order; the next step is {next_order}")
+            error(400, f"Steps must be added in order; the next step is {next_order}")
         action_id = insert_step(conn, playbook, data, order, actor)
         conn.execute("UPDATE playbooks SET updated_at=? WHERE id=?", (now(), id))
         result = row_dict(conn.execute("SELECT * FROM response_actions WHERE id=?", (action_id,)).fetchone())
@@ -189,11 +189,11 @@ def update_action_status(id: int, data: StatusUpdate, background_tasks: Backgrou
     # The handout lets Security Administrators and Security Analysts update response action status.
     require_role(actor, *EDITORS)
     if data.status is None and data.assigned_to is None:
-        error(422, "Provide status and/or assigned_to")
+        error(400, "Provide status and/or assigned_to")
     if data.status is not None and data.status not in STATUSES:
-        error(422, "Invalid status")
+        error(400, "Invalid status")
     if data.completion_date is not None and data.status != "Completed":
-        error(422, "completion_date can only be set when the status becomes Completed")
+        error(400, "completion_date can only be set when the status becomes Completed")
     with db() as conn:
         action = conn.execute("SELECT * FROM response_actions WHERE id=?", (id,)).fetchone()
         if not action:
@@ -218,9 +218,9 @@ def update_action_status(id: int, data: StatusUpdate, background_tasks: Backgrou
         if data.completion_date is not None:
             completed = parse_time(data.completion_date, "completion_date")
             if completed > datetime.now(timezone.utc) + timedelta(minutes=5):
-                error(422, "completion_date cannot be in the future")
+                error(400, "completion_date cannot be in the future")
             if action["started_at"] and completed < parse_time(action["started_at"], "started_at"):
-                error(422, "completion_date cannot be before the action started")
+                error(400, "completion_date cannot be before the action started")
             completed_at = completed.isoformat()
         history = "INSERT INTO action_history(action_id,original_action_id,playbook_id,original_playbook_id,from_status,to_status,changed_by,changed_by_label,changed_at,note) VALUES(?,?,?,?,?,?,?,?,?,?)"
         if data.assigned_to is not None and data.assigned_to != action["assigned_to"]:

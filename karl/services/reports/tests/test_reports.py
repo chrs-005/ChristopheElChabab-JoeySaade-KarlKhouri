@@ -113,11 +113,11 @@ def test_empty_sources_give_zero_counts_not_errors():
     (httpx.ReadTimeout("slow"), 503, "unavailable (ReadTimeout)"),
     (401, 401, "denied access"),
     (403, 403, "denied access"),
-    (404, 502, "returned HTTP 404"),
-    (500, 502, "returned HTTP 500"),
-    (httpx.Response(200, text="not json"), 502, "invalid JSON"),
-    ({"total": 3}, 502, "unexpected format"),
-    ([1, 2, 3], 502, "unexpected format"),
+    (404, 503, "returned HTTP 404"),
+    (500, 503, "returned HTTP 500"),
+    (httpx.Response(200, text="not json"), 503, "invalid JSON"),
+    ({"total": 3}, 503, "unexpected format"),
+    ([1, 2, 3], 503, "unexpected format"),
 ])
 def test_fetch_maps_upstream_failures(upstream, reply, status, text):
     upstream["threats"] = reply
@@ -162,7 +162,7 @@ def test_reports_require_a_token(client, upstream, report):
 @pytest.mark.parametrize("query", ["?start_date=2026-12-01&end_date=2026-01-01", "?start_date=yesterday", "?end_date=31/12/2026"])
 def test_invalid_periods_are_rejected_before_any_upstream_call(client, people, upstream, query):
     response = client.get(url(f"/reports/assets{query}"), headers=people["admin"]["headers"])
-    assert response.status_code == 422 and upstream.calls == []
+    assert response.status_code == 400 and upstream.calls == []
 
 
 def test_unknown_report_is_404(client, people):
@@ -185,7 +185,7 @@ def test_report_metadata_filters_and_audit_event(client, people, upstream):
     assert testkit.count("SELECT COUNT(*) FROM outbox WHERE destination='audit' AND payload_json LIKE '%report_generated%'") == 1
 
 
-@pytest.mark.parametrize("reply, status", [(httpx.ConnectError("down"), 503), (500, 502), (403, 403)])
+@pytest.mark.parametrize("reply, status", [(httpx.ConnectError("down"), 503), (500, 503), (403, 403)])
 def test_single_report_returns_the_upstream_failure(client, people, upstream, reply, status):
     upstream["vulnerabilities"] = reply
     response = client.get(url("/reports/vulnerabilities"), headers=people["admin"]["headers"])
@@ -199,7 +199,7 @@ def test_summary_marks_failed_sources_as_unavailable_never_zero(client, people, 
     upstream["incidents"] = 500
     body = client.get(url("/reports/summary"), headers=people["admin"]["headers"]).json()
     assert body["complete"] is False and body["threats"] is None and body["incidents"] is None
-    assert {(u["source"], u["status"]) for u in body["unavailable"]} == {("threats", 503), ("incidents", 502)}
+    assert {(u["source"], u["status"]) for u in body["unavailable"]} == {("threats", 503), ("incidents", 503)}
     assert body["assets"]["total"] == 1 and body["users"]["total"] == 0 and body["activity"]["total_events"] == 0
 
 

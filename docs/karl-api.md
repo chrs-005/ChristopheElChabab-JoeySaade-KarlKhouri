@@ -2,13 +2,13 @@
 
 Karl Khouri owns Security Audit Logging, Security Playbook and Response Automation, and Security Reports. Each runs as its own FastAPI process under `/api/Karl-Khouri`; OpenAPI is at each process's `/docs`. Code is in [`karl/`](../karl/), tables in [`karl/schema.sql`](../karl/schema.sql). The services use the team's bearer tokens and error format from [`joey/common.py`](../joey/common.py) and the same SQLite file (`DATABASE_PATH`) so foreign keys to `users(id)` hold. Run commands are in the [README](../README.md).
 
-Errors use `{status: "error", message: "..."}` like the other services. 401 missing/invalid token or service key, 403 forbidden role or object, 404 absent record, 409 conflict or invalid workflow transition, 422 invalid input, 502/503 upstream failure (reports only). Unknown body fields are rejected. Dates in filters accept `YYYY-MM-DD` or ISO-8601 datetimes; a bare `end_date` covers the whole day.
+Errors use `{status: "error", message: "..."}` like the other services. 401 missing/invalid token or service key, 403 forbidden role or object, 404 absent record, 409 conflict or invalid workflow transition, 400 invalid input (Sprint II; request-body and parameter type errors still return 422 until the shared handler's 400 switch is enabled), 503 upstream failure (reports only). Unknown body fields are rejected. Dates in filters accept `YYYY-MM-DD` or ISO-8601 datetimes; a bare `end_date` covers the whole day.
 
 ## Security Audit Logging (port 8007)
 
 | Method and suffix | Access | Body / behavior |
 |---|---|---|
-| `POST /logs` | Service key, or Administrator | Service: `event_id`, `action`, `related_service` required; optional `actor_user_id`, `actor_label`, `description`, `occurred_at`, `severity`, `subject_id`. Administrator: actor and time come from the token and clock; sending actor/time fields is rejected (422). 201 created; 200 with the original entry for a repeated `event_id` |
+| `POST /logs` | Service key, or Administrator | Service: `event_id`, `action`, `related_service` required; optional `actor_user_id`, `actor_label`, `description`, `occurred_at`, `severity`, `subject_id`. Administrator: actor and time come from the token and clock; sending actor/time fields is rejected (400). 201 created; 200 with the original entry for a repeated `event_id` |
 | `GET /logs` | Administrator, Auditor | All entries, newest first |
 | `GET /logs/{id}` | Administrator, Analyst, Auditor | One entry |
 | `GET /logs/search` | Administrator, Analyst, Auditor | `actor_user_id`, `action`, `severity`, `related_service`, `subject_id`, `start_date`, `end_date` (AND-combined) |
@@ -42,7 +42,7 @@ Categories: Malware, Phishing, Ransomware, Unauthorized Access, Data Breach, Den
 
 Response workflow:
 
-1. Steps are numbered 1, 2, 3 ... with no gaps or duplicates. A gap returns 422, an existing number returns 409. The database also enforces `UNIQUE(playbook_id, step_order)`.
+1. Steps are numbered 1, 2, 3 ... with no gaps or duplicates. A gap returns 400, an existing number returns 409. The database also enforces `UNIQUE(playbook_id, step_order)`.
 2. An assignee is optional when the step is created; when given (at creation or later through the status route) it must be an active Security Analyst or Security Administrator. An unassigned step cannot change status.
 3. Status moves only Pending → In Progress → Completed. Skipping or going back returns 409.
 4. A step cannot start until every earlier step is Completed (409 names the blocking step).
@@ -62,7 +62,7 @@ Response workflow:
 
 Only administrators and auditors can generate reports. Every report accepts `start_date` and `end_date`, applied to each record's `created_at` (`occurred_at` for activity); records without a readable timestamp are left out of a filtered period. Each report records a `report_generated` audit event.
 
-Aggregation rules: reports never read another service's tables. They call each service's list API with the caller's own token, so the upstream's permissions still apply (an upstream 401/403 is returned as is). An unreachable or unconfigured upstream gives 503; a non-200 reply or a body that is not a list of objects (or `{items: [...]}`) gives 502. Upstream list URLs are set by `ASSET_REPORT_SOURCE`, `INCIDENT_REPORT_SOURCE`, `THREAT_REPORT_SOURCE`, `VULNERABILITY_REPORT_SOURCE` and `AUDIT_REPORT_SOURCE` (see [.env.example](../.env.example)); `REPORT_UPSTREAM_TIMEOUT` defaults to 5 seconds. Upstream owners need to return the fields named above for their groupings to be filled; missing values are grouped as `Unspecified`.
+Aggregation rules: reports never read another service's tables. They call each service's list API with the caller's own token, so the upstream's permissions still apply (an upstream 401/403 is returned as is). An unreachable or unconfigured upstream, a non-200 reply, or a body that is not a list of objects (or `{items: [...]}`) gives 503, with a message naming the source and the cause. Upstream list URLs are set by `ASSET_REPORT_SOURCE`, `INCIDENT_REPORT_SOURCE`, `THREAT_REPORT_SOURCE`, `VULNERABILITY_REPORT_SOURCE` and `AUDIT_REPORT_SOURCE` (see [.env.example](../.env.example)); `REPORT_UPSTREAM_TIMEOUT` defaults to 5 seconds. Upstream owners need to return the fields named above for their groupings to be filled; missing values are grouped as `Unspecified`.
 
 ## Integration status
 

@@ -43,7 +43,7 @@ def test_parse_time_normalises_to_utc(value, end_of_day, expected):
 def test_parse_time_rejects_invalid_values(value):
     with pytest.raises(HTTPException) as caught:
         parse_time(value, "start_date")
-    assert caught.value.status_code == 422 and "start_date" in caught.value.detail
+    assert caught.value.status_code == 400 and "start_date" in caught.value.detail
 
 
 def test_date_range_accepts_open_ends_and_rejects_reversed_ranges():
@@ -52,7 +52,7 @@ def test_date_range_accepts_open_ends_and_rejects_reversed_ranges():
     assert end - start == timedelta(days=1, microseconds=-1)
     with pytest.raises(HTTPException) as caught:
         date_range("2026-10-05", "2026-10-01")
-    assert caught.value.status_code == 422
+    assert caught.value.status_code == 400
 
 
 def test_stored_time_is_utc_with_microseconds():
@@ -119,11 +119,11 @@ def test_creation_requires_valid_credentials(client, event, headers):
     {"occurred_at": "not-a-date"},
 ])
 def test_service_event_validation(client, service_headers, event, change):
-    assert client.post(url("/logs"), json={**event, **change}, headers=service_headers).status_code == 422
+    assert client.post(url("/logs"), json={**event, **change}, headers=service_headers).status_code == 400
     assert testkit.count("SELECT COUNT(*) FROM audit_logs") == 0
 
 
-@pytest.mark.parametrize("minutes, expected", [(4, 201), (6, 422)])
+@pytest.mark.parametrize("minutes, expected", [(4, 201), (6, 400)])
 def test_future_timestamp_tolerance_is_five_minutes(client, service_headers, event, minutes, expected):
     occurred = (datetime.now(UTC) + timedelta(minutes=minutes)).isoformat()
     assert client.post(url("/logs"), json={**event, "occurred_at": occurred}, headers=service_headers).status_code == expected
@@ -141,7 +141,7 @@ def test_manual_entry_takes_actor_and_time_from_the_token(client, people):
 @pytest.mark.parametrize("spoof", [{"actor_user_id": 99}, {"actor_label": "someone_else"}, {"occurred_at": "2026-01-01T00:00:00Z"}])
 def test_manual_entry_cannot_name_another_actor_or_time(client, people, spoof):
     response = client.post(url("/logs"), json={"action": "manual_note", **spoof}, headers=people["admin"]["headers"])
-    assert response.status_code == 422 and "derived" in response.json()["message"]
+    assert response.status_code == 400 and "derived" in response.json()["message"]
 
 
 @pytest.mark.parametrize("role", ["analyst", "auditor", "employee"])
@@ -217,10 +217,15 @@ def test_search_date_boundaries(client, people, seeded, query, count):
     assert len(client.get(url(f"/logs/search{query}"), headers=people["admin"]["headers"]).json()) == count
 
 
-@pytest.mark.parametrize("query", ["?severity=Loud", "?start_date=yesterday", "?start_date=2026-10-05&end_date=2026-10-01", "?actor_user_id=abc"])
-def test_search_rejects_invalid_filters(client, people, query):
+@pytest.mark.parametrize("query, expected", [
+    ("?severity=Loud", 400),
+    ("?start_date=yesterday", 400),
+    ("?start_date=2026-10-05&end_date=2026-10-01", 400),
+    ("?actor_user_id=abc", 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+])
+def test_search_rejects_invalid_filters(client, people, query, expected):
     response = client.get(url(f"/logs/search{query}"), headers=people["admin"]["headers"])
-    assert response.status_code == 422 and response.json()["status"] == "error"
+    assert response.status_code == expected and response.json()["status"] == "error"
 
 
 def test_search_returns_actor_history_after_seeded_events(client, people, seeded):

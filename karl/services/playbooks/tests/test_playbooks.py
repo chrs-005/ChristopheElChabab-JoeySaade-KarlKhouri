@@ -68,7 +68,7 @@ def test_check_assignee_accepts_only_active_analysts_and_administrators(people):
         for user_id in (people["employee"]["id"], people["auditor"]["id"], suspended["id"], 999999):
             with pytest.raises(HTTPException) as caught:
                 playbooks.check_assignee(conn, user_id)
-            assert caught.value.status_code == 422
+            assert caught.value.status_code == 400
 
 
 def test_playbook_detail_reports_execution_state(client, people, playbook, change):
@@ -107,25 +107,25 @@ def test_creator_steps_and_timestamps_come_from_the_server(client, people, playb
     assert all(a["status"] == "Pending" for a in playbook["actions"])
 
 
-@pytest.mark.parametrize("change", [
-    {"category": "Weather"},
-    {"severity": "Huge"},
-    {"name": ""},
-    {"steps": [{"description": "d", "step_order": 2}]},                              # gap: must start at 1
-    {"steps": [{"description": "a", "step_order": 1}, {"description": "b", "step_order": 1}]},  # duplicate number
-    {"steps": [{"description": "d", "assigned_to": 999999}]},                        # unknown assignee
-    {"steps": [{"description": "d"}] * 51},
-    {"created_by": 1},
+@pytest.mark.parametrize("change, expected", [
+    ({"category": "Weather"}, 400),
+    ({"severity": "Huge"}, 400),
+    ({"name": ""}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+    ({"steps": [{"description": "d", "step_order": 2}]}, 400),                              # gap: must start at 1
+    ({"steps": [{"description": "a", "step_order": 1}, {"description": "b", "step_order": 1}]}, 400),  # duplicate number
+    ({"steps": [{"description": "d", "assigned_to": 999999}]}, 400),                        # unknown assignee
+    ({"steps": [{"description": "d"}] * 51}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+    ({"created_by": 1}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
 ])
-def test_invalid_playbooks_are_rejected_and_nothing_is_stored(client, people, body, change):
+def test_invalid_playbooks_are_rejected_and_nothing_is_stored(client, people, body, change, expected):
     response = client.post(url("/playbooks"), json={**body, **change}, headers=people["admin"]["headers"])
-    assert response.status_code == 422 and response.json()["status"] == "error"
+    assert response.status_code == expected and response.json()["status"] == "error"
     assert testkit.count("SELECT COUNT(*) FROM playbooks") == 0 and testkit.count("SELECT COUNT(*) FROM response_actions") == 0
 
 
 def test_employee_cannot_be_assigned_at_creation(client, people, body):
     steps = [{"description": "d", "assigned_to": people["employee"]["id"]}]
-    assert client.post(url("/playbooks"), json={**body, "steps": steps}, headers=people["admin"]["headers"]).status_code == 422
+    assert client.post(url("/playbooks"), json={**body, "steps": steps}, headers=people["admin"]["headers"]).status_code == 400
 
 
 def test_names_are_unique_ignoring_case(client, people, body, playbook):
@@ -167,7 +167,7 @@ def test_add_action_permissions(client, people, playbook, role, expected):
     assert response.status_code == expected
 
 
-@pytest.mark.parametrize("order, expected", [(2, 409), (1, 409), (4, 422), (3, 201)])
+@pytest.mark.parametrize("order, expected", [(2, 409), (1, 409), (4, 400), (3, 201)])
 def test_actions_must_use_the_next_step_number(client, people, playbook, order, expected):
     response = client.post(url(f"/playbooks/{playbook['id']}/actions"), json={"description": "Warn staff", "step_order": order}, headers=people["analyst"]["headers"])
     assert response.status_code == expected
@@ -217,11 +217,11 @@ def test_status_update_permissions(client, people, playbook, change, role, expec
 
 
 @pytest.mark.parametrize("fields, expected", [
-    ({}, 422),                                                    # nothing to change
-    ({"status": "Done"}, 422),
-    ({"note": "only a note"}, 422),
-    ({"assigned_to": "x"}, 422),
-    ({"status": "In Progress", "completion_date": "2026-10-01T00:00:00Z"}, 422),  # date only with Completed
+    ({}, 400),                                                    # nothing to change
+    ({"status": "Done"}, 400),
+    ({"note": "only a note"}, 400),
+    ({"assigned_to": "x"}, 422),  # Pydantic validation: 422 until the shared handler's 400 switch
+    ({"status": "In Progress", "completion_date": "2026-10-01T00:00:00Z"}, 400),  # date only with Completed
 ])
 def test_invalid_status_requests(client, people, playbook, change, fields, expected):
     assert change(playbook["actions"][0]["id"], people["admin"], **fields).status_code == expected
@@ -241,8 +241,8 @@ def test_unassigned_action_cannot_change_status(client, people, playbook, change
 
 
 @pytest.mark.parametrize("offset, expected", [
-    (timedelta(days=-1), 422),        # before the step started
-    (timedelta(days=1), 422),         # in the future
+    (timedelta(days=-1), 400),        # before the step started
+    (timedelta(days=1), 400),         # in the future
     (timedelta(minutes=4), 200),      # within the five-minute clock tolerance
     (timedelta(0), 200),
 ])
@@ -269,7 +269,7 @@ def test_reassignment_records_history_notification_and_audit(client, people, pla
 
 def test_assignment_rules_on_update(client, people, playbook, change):
     first = playbook["actions"][0]["id"]
-    assert change(first, people["admin"], assigned_to=people["employee"]["id"]).status_code == 422
+    assert change(first, people["admin"], assigned_to=people["employee"]["id"]).status_code == 400
     change(first, people["analyst"], status="In Progress")
     change(first, people["analyst"], status="Completed")
     response = change(first, people["admin"], assigned_to=people["admin"]["id"])
