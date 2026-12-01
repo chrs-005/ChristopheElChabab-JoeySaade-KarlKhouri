@@ -1,0 +1,1021 @@
+{
+  "info": {
+    "name": "Karl Khouri - Sprint II (requirement 5 and enhancements)",
+    "description": "Security Audit Logging, Security Playbook and Response Automation, Security Reports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Requirement 5 - Security Audit Logging",
+      "description": "503 does not apply: Audit Logging calls no other service while answering a request.",
+      "item": [
+        {
+          "name": "400 invalid request body (action format)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auditUrl}}/logs",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"Bad Action\",\n  \"description\": \"Manual note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 invalid search filter (severity)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs/search?severity=Loud",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 missing token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 analyst cannot list all logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analystToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 log entry does not exist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs/999999",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "500 database unavailable (controlled fault)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs",
+            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs chmod 000 /data/sprint2.db`, and restored afterwards with `chmod 644`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('No internal details', () => pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Internal server error'}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requirement 5 - Security Playbooks",
+      "description": "503 does not apply: notifications and audit events go through the outbox, so no request waits for another service.",
+      "item": [
+        {
+          "name": "400 invalid category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{playbookUrl}}/playbooks",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Phishing response\",\n  \"description\": \"Contain a phishing campaign\",\n  \"category\": \"Weather\",\n  \"severity\": \"High\",\n  \"steps\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 missing required field (description)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{playbookUrl}}/playbooks",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Phishing response\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 missing token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{playbookUrl}}/playbooks",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 analyst cannot create playbooks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{playbookUrl}}/playbooks",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analystToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Phishing response\",\n  \"description\": \"Contain a phishing campaign\",\n  \"category\": \"Phishing\",\n  \"severity\": \"High\",\n  \"steps\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 playbook does not exist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{playbookUrl}}/playbooks/999999",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "500 database unavailable (controlled fault)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{playbookUrl}}/playbooks",
+            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs chmod 000 /data/sprint2.db`, and restored afterwards with `chmod 644`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('No internal details', () => pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Internal server error'}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Requirement 5 - Security Reports",
+      "description": "",
+      "item": [
+        {
+          "name": "400 invalid date filter",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/assets?start_date=yesterday",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 missing token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/summary",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 analyst cannot generate reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/summary",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analystToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 unknown report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/weather",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "500 database unavailable (controlled fault)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/summary",
+            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs chmod 000 /data/sprint2.db`, and restored afterwards with `chmod 644`.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('No internal details', () => pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Internal server error'}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 threats service unavailable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/threats",
+            "description": "Christophe's Threats container is not running in this deployment, so the upstream call fails.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enhancement - Circuit breaker (Reports)",
+      "description": "",
+      "item": [
+        {
+          "name": "Activity report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/activity",
+            "description": "Run while the audit-logs container is stopped (503, then circuit open), and again after it restarts (200).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Circuit breaker states",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/circuits",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enhancement - Caching (Audit Logging)",
+      "description": "",
+      "item": [
+        {
+          "name": "Search failed logins (administrator)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs/search?action=login_failed",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('X-Cache header present', () => pm.expect(pm.response.headers.get('X-Cache')).to.be.oneOf(['HIT', 'MISS']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search failed logins (auditor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs/search?action=login_failed",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Full listing (20,000 entries)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add a manual log entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{auditUrl}}/logs",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"login_failed\",\n  \"description\": \"Manual entry to show invalidation\",\n  \"severity\": \"Warning\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analyst still cannot list logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analystToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cache counters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs/cache",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enhancement - Incomplete workflow alerts (Playbooks)",
+      "description": "",
+      "item": [
+        {
+          "name": "Create playbook with a step for the analyst",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{playbookUrl}}/playbooks",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ransomware containment\",\n  \"description\": \"Isolate infected hosts\",\n  \"category\": \"Ransomware\",\n  \"severity\": \"Critical\",\n  \"steps\": [\n    {\n      \"title\": \"Isolate host\",\n      \"description\": \"Disconnect the infected laptop from the network\",\n      \"assigned_to\": {{analystId}}\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('actionId', pm.response.json().actions[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Run the overdue check",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{playbookUrl}}/actions/alerts/scan",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alerts sent",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{playbookUrl}}/actions/alerts",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auditorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Analyst's notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notificationUrl}}/notifications/user/{{analystId}}",
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{analystToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

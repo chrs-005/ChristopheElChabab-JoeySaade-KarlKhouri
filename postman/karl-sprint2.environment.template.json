@@ -1,0 +1,59 @@
+{
+  "name": "Karl Khouri - Sprint II (template)",
+  "values": [
+    {
+      "key": "auditUrl",
+      "value": "http://localhost:8107/api/Karl-Khouri",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "playbookUrl",
+      "value": "http://localhost:8108/api/Karl-Khouri",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "reportUrl",
+      "value": "http://localhost:8109/api/Karl-Khouri",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "notificationUrl",
+      "value": "http://localhost:8103/api/Joey-Saade",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "analystId",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "analystToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "auditorToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "employeeToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    }
+  ]
+}
