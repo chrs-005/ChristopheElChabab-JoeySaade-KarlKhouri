@@ -1,5 +1,9 @@
 # Contribution record
 
+## Joey Saade: Sprint II requirement 3 Docker and nine-service Compose, 2026-12-01
+
+Joey Saade, with AI assistance (Claude Code), added Dockerfiles and build-context allowlists for Users, Assets and Notifications, and the root `compose.yaml`, which includes Karl Khouri's `karl/services/compose.yaml` unchanged. The images were built without cache and the six containers were run on Joey's laptop with Docker Desktop. The screenshots in `docs/evidence/sprint2/joey/` show the build, image configuration, a fresh start, port mappings, a signed-in flow across containers, service-name DNS, logs, stop/start/restart and persistence. Secrets stayed in the git-ignored `.env`. Christophe El Chabab's three services are not in the file yet because their Dockerfiles do not exist. All results are actual output.
+
 ## Joey Saade: Sprint II Assets and Notifications requirements 1-2, 2026-12-01
 
 Joey Saade, with AI assistance (Claude Code), added PyBuilder/Makefile tooling for Assets and Notifications, plus pytest suites with 93 and 71 tests. Service code was not changed for this. All three services were rebuilt with `make clean` + `make package` (BUILD SUCCESSFUL), and `make test` was run for each. The screenshots, text transcripts and captions are in `docs/evidence/sprint2/joey/`; the Users captures were retaken to show its current 109-test suite. A defect-detection check broke six rules one at a time, and every one made a suite fail. All results are actual output from Joey's laptop.

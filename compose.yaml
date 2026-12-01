@@ -1,0 +1,90 @@
+# Joey Saade | Nine-service integration | Compose (Sprint II)
+#
+# The team deployment. Karl Khouri's three services (audit-logs, playbooks, reports) come in unchanged through
+# `include:`, so his environment variables, ports and health dependencies stay in his own file. Joey Saade's three
+# services are defined below. Christophe El Chabab's three services (threats, vulnerabilities, incidents) join the
+# same `security-net` network and `sprint2-data` volume once their Dockerfiles are on the branch.
+#
+# Run from the repository root:
+#   copy .env.example .env      (set AUTH_SECRET, SERVICE_AUTH_SECRET, AUDIT_SERVICE_AUTH_SECRET; .env is git-ignored)
+#   docker compose up -d --build --wait
+#   docker compose run --rm -e BOOTSTRAP_ADMIN_NAME -e BOOTSTRAP_ADMIN_USERNAME -e BOOTSTRAP_ADMIN_EMAIL \
+#     -e BOOTSTRAP_ADMIN_PASSWORD -e BOOTSTRAP_ADMIN_DEPARTMENT users python -m joey.bootstrap_admin   (once)
+#
+# Containers reach each other by service name and container port (http://notifications:8003). Host ports
+# 8101-8109 are only for clients on the host (Postman, browsers). Every container uses one SQLite database,
+# /data/sprint2.db on the shared sprint2-data volume, so data survives `docker compose down` and `up`.
+
+name: security-platform
+
+include:
+  - path: karl/services/compose.yaml
+    env_file: .env
+
+x-joey-secrets: &joey-secrets
+  DATABASE_PATH: /data/sprint2.db
+  AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in .env}
+  SERVICE_AUTH_SECRET: ${SERVICE_AUTH_SECRET:?set SERVICE_AUTH_SECRET in .env}
+  AUDIT_SERVICE_AUTH_SECRET: ${AUDIT_SERVICE_AUTH_SECRET:?set AUDIT_SERVICE_AUTH_SECRET in .env}
+  AUDIT_SERVICE_URL: http://audit-logs:8007
+
+services:
+  users:
+    build:
+      context: .
+      dockerfile: joey/services/users/Dockerfile
+    image: joey-saade/users:2.0.0
+    container_name: users
+    environment:
+      <<: *joey-secrets
+      NOTIFICATION_SERVICE_URL: http://notifications:8003
+    ports:
+      - "8101:8001"
+    volumes:
+      - sprint2-data:/data
+    networks:
+      - security-net
+    depends_on:
+      notifications:
+        condition: service_healthy
+      audit-logs:
+        condition: service_healthy
+    restart: unless-stopped
+
+  assets:
+    build:
+      context: .
+      dockerfile: joey/services/assets/Dockerfile
+    image: joey-saade/assets:2.0.0
+    container_name: assets
+    environment:
+      <<: *joey-secrets
+    ports:
+      - "8102:8002"
+    volumes:
+      - sprint2-data:/data
+    networks:
+      - security-net
+    depends_on:
+      audit-logs:
+        condition: service_healthy
+    restart: unless-stopped
+
+  notifications:
+    build:
+      context: .
+      dockerfile: joey/services/notifications/Dockerfile
+    image: joey-saade/notifications:2.0.0
+    container_name: notifications
+    environment:
+      <<: *joey-secrets
+    ports:
+      - "8103:8003"
+    volumes:
+      - sprint2-data:/data
+    networks:
+      - security-net
+    depends_on:
+      audit-logs:
+        condition: service_healthy
+    restart: unless-stopped

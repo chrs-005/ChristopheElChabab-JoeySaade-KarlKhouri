@@ -2,13 +2,15 @@
 
 Build, test and deployment files for Joey Saade's three services. The service code stays in the existing `joey/` package; nothing here is a copy of it.
 
-| Folder | Service | App | Local port | Status |
+| Folder | Service | App | Host / container port | Status |
 |---|---|---|---|---|
-| `users/` | Users and Identity Management | `joey.users:app` | 8101 | Requirements 1–2 in place |
-| `assets/` | Asset Management | `joey.assets:app` | 8102 | Requirements 1–2 in place |
-| `notifications/` | Notification and Alert Management | `joey.notifications:app` | 8103 | Requirements 1–2 in place |
+| `users/` | Users and Identity Management | `joey.users:app` | 8101 / 8001 | Requirements 1–3 in place |
+| `assets/` | Asset Management | `joey.assets:app` | 8102 / 8002 | Requirements 1–3 in place |
+| `notifications/` | Notification and Alert Management | `joey.notifications:app` | 8103 / 8003 | Requirements 1–3 in place |
 
-Each service folder holds `build.py` (PyBuilder configuration), `Makefile`, `requirements.txt` (runtime and wheel `install_requires`), `requirements-dev.txt` (test/packaging tools) and `tests/`.
+Each service folder holds `build.py` (PyBuilder configuration), `Makefile`, `requirements.txt` (runtime and wheel `install_requires`), `requirements-dev.txt` (test/packaging tools), `tests/`, and a `Dockerfile` with its `Dockerfile.dockerignore` build-context allowlist.
+
+`deploy/` holds the scripts used to record the requirement 3 evidence against the running deployment: `demo.ps1` (loads `.env` without printing values and echoes each command), `flow.py` (the signed-in flow across containers) and `api.py` (one request as the bootstrap administrator).
 
 Shared helpers:
 
@@ -123,3 +125,36 @@ API tests:
 - auditors marking notifications read.
 
 The source was restored after each one. See `docs/evidence/sprint2/joey/joey-2-defect-detection.txt`.
+
+## Requirement 3: Docker and nine-service Compose
+
+Each image is built from the repository root on `python:3.12-slim`:
+
+- runtime requirements are installed before the code is copied, so a code change does not reinstall them;
+- only the `joey/` modules the service imports are copied; `Dockerfile.dockerignore` is an allowlist, so the build context is 7–12 kB;
+- the service runs as the unprivileged user `app` (uid 10001) on `0.0.0.0` and its container port (8001/8002/8003);
+- `/data` is a volume holding the shared `sprint2.db`;
+- a `HEALTHCHECK` requests `/openapi.json` every 15 s;
+- no secret is in the image. `AUTH_SECRET`, `SERVICE_AUTH_SECRET` and `AUDIT_SERVICE_AUTH_SECRET` are injected by Compose from the git-ignored `.env`.
+
+The root `compose.yaml` is the team deployment. It pulls in Karl Khouri's `karl/services/compose.yaml` with `include:`, so his services and variables are not copied, and adds `users`, `assets` and `notifications`:
+
+| Service | Image | Host → container | Talks to |
+|---|---|---|---|
+| `users` | `joey-saade/users:2.0.0` | 8101 → 8001 | `http://notifications:8003` (welcome notifications), `http://audit-logs:8007` (audit events) |
+| `assets` | `joey-saade/assets:2.0.0` | 8102 → 8002 | audit events go through the shared outbox |
+| `notifications` | `joey-saade/notifications:2.0.0` | 8103 → 8003 | receives service-key deliveries from Users and Karl's Playbooks |
+
+All containers share the `security-net` network and the `sprint2-data` volume (`DATABASE_PATH=/data/sprint2.db`). Users waits for Notifications and Audit Logging to be healthy; Assets and Notifications wait for Audit Logging. Christophe El Chabab's `threats`, `vulnerabilities` and `incidents` join the same network and volume once their Dockerfiles are on the branch. Until then Karl's Reports marks those three sources as unavailable (503).
+
+From the repository root:
+
+```powershell
+copy .env.example .env        # set the three secrets and the BOOTSTRAP_ADMIN_* values
+docker compose up -d --build --wait
+docker compose run --rm -e BOOTSTRAP_ADMIN_NAME -e BOOTSTRAP_ADMIN_USERNAME -e BOOTSTRAP_ADMIN_EMAIL -e BOOTSTRAP_ADMIN_PASSWORD -e BOOTSTRAP_ADMIN_DEPARTMENT users python -m joey.bootstrap_admin
+docker compose ps
+docker compose down           # keeps the sprint2-data volume; add --volumes for a fresh database
+```
+
+The `-e NAME` form passes each value from the shell environment by name, so it never appears on the command line.

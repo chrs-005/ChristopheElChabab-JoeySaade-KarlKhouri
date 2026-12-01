@@ -1,0 +1,7 @@
+# Build context allowlist for this Dockerfile (BuildKit reads <Dockerfile>.dockerignore).
+*
+!joey/__init__.py
+!joey/common.py
+!joey/schema.sql
+!joey/notifications.py
+!joey/services/notifications/requirements.txt
