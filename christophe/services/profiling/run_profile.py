@@ -14,9 +14,12 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import tarfile
 import time
 
 ROOT = Path(__file__).resolve().parents[3]
+CODE = ROOT
+MEASURED_COMMIT = None
 sys.path.insert(0, str(ROOT))
 OUTPUT = ROOT / 'docs/evidence/sprint2/christophe/profiling'
 ROWS = 30000
@@ -100,15 +103,15 @@ def profile(service, label):
         with closing(sqlite3.connect(os.environ['DATABASE_PATH'])) as conn:
             plan = conn.execute('EXPLAIN QUERY PLAN ' + sql, args).fetchall()
         (out / 'query-plan.txt').write_text(sql + '\n' + repr(args) + '\n' + repr(plan) + '\n', encoding='utf-8')
-    suite = ROOT / 'christophe/services' / service / 'tests'
+    suite = CODE / 'christophe/services' / service / 'tests'
     data = out / 'coverage.db'
     command = [sys.executable, '-m', 'coverage', 'run', f'--data-file={data}', f'--source=christophe.{service}', '-m', 'pytest', str(suite), '-q']
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-    report = subprocess.run([sys.executable, '-m', 'coverage', 'report', f'--data-file={data}', '-m'], cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run(command, cwd=CODE, capture_output=True, text=True)
+    report = subprocess.run([sys.executable, '-m', 'coverage', 'report', f'--data-file={data}', '-m'], cwd=CODE, capture_output=True, text=True)
     (out / 'coverage.txt').write_text(result.stdout + result.stderr + report.stdout + report.stderr, encoding='utf-8')
     if result.returncode or report.returncode:
         raise SystemExit('Coverage/test run failed: inspect coverage.txt')
-    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    commit = MEASURED_COMMIT or subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     values = dict(owner='Christophe ElChabab', service=service, label=label, commit=commit,
         rows=ROWS, queries=REQUESTS, result_rows=count, seconds=timings, median_seconds=statistics.median(timings),
         rss_before_mib=baseline, peak_rss_mib=peak, python=sys.version, platform=platform.platform(),
@@ -127,11 +130,16 @@ def profile(service, label):
 
 
 def main():
+    global CODE, MEASURED_COMMIT
     parser = argparse.ArgumentParser()
     parser.add_argument('service', choices=('threats', 'vulnerabilities', 'incidents'))
-    parser.add_argument('--label', choices=('before', 'after'), default='before')
+    parser.add_argument('--label', default='before')
+    parser.add_argument('--commit', help='Replay a measured revision from a temporary Git export')
     parser.add_argument('--compare', action='store_true')
     args = parser.parse_args()
+    import re
+    if not re.fullmatch(r'[a-z][a-z0-9-]{0,49}', args.label):
+        parser.error('Use a short lowercase label without path separators')
     if args.compare:
         folder = OUTPUT / args.service
         a, b = (json.loads((folder / label / 'results.json').read_text()) for label in ('before', 'after'))
@@ -143,6 +151,15 @@ def main():
             'Same workload and row count; use the coverage and profiler outputs alongside these timings.\n')
         (folder / 'comparison.txt').write_text(text, encoding='utf-8')
         print(text)
+    elif args.commit:
+        MEASURED_COMMIT = subprocess.check_output(['git', 'rev-parse', args.commit + '^{commit}'], cwd=ROOT, text=True).strip()
+        archive = subprocess.check_output(['git', 'archive', MEASURED_COMMIT, 'joey', 'karl', 'christophe'], cwd=ROOT)
+        with tempfile.TemporaryDirectory(prefix='christophe-profile-source-') as folder:
+            CODE = Path(folder)
+            with tarfile.open(fileobj=io.BytesIO(archive)) as files:
+                files.extractall(CODE, filter='data')
+            sys.path.insert(0, str(CODE))
+            profile(args.service, args.label)
     else:
         profile(args.service, args.label)
 
