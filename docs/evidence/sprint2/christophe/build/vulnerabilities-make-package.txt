@@ -1,7 +1,7 @@
 Christophe ElChabab | vulnerabilities | requirements 1-2 | make package
 pyb publish
 PyBuilder version 0.13.25
-Build started at 2026-12-01 17:22:35
+Build started at 2026-12-02 11:37:40
 ------------------------------------------------------------
 [INFO]  Building christophe-elchabab-vulnerabilities version 2.0.0
 [INFO]  Executing build in c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\vulnerabilities
@@ -20,7 +20,7 @@ Build started at 2026-12-01 17:22:35
 [INFO]  Running the pytest suite: -m pytest tests -q -p no:cacheprovider --junitxml=c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\vulnerabilities\target\reports\pytest-junit.xml
 [INFO]  pytest: -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 [INFO]  pytest: - generated xml file: c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\vulnerabilities\target\reports\pytest-junit.xml -
-[INFO]  pytest: 26 passed, 15 warnings in 1.54s
+[INFO]  pytest: 31 passed, 15 warnings in 2.61s
 [INFO]  JUnit report written to c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\vulnerabilities\target\reports\pytest-junit.xml
 [INFO]  Building distribution in c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\vulnerabilities\target\dist\christophe-elchabab-vulnerabilities-2.0.0
 [INFO]  Copying scripts to c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\vulnerabilities\target\dist\christophe-elchabab-vulnerabilities-2.0.0\scripts
@@ -38,9 +38,9 @@ Build Summary
              Version: 2.0.0
       Base directory: c:\1christophe\aub\fall 2026-2027\eece 435l\final project\christopheelchabab-joeysaade-karlkhouri\christophe\services\vulnerabilities
         Environments: 
-               Tasks: prepare [8161 ms] compile_sources [0 ms] run_unit_tests [2299 ms] package [19 ms] run_integration_tests [0 ms] verify [0 ms] publish [7622 ms]
-Build finished at 2026-12-01 17:22:55
-Build took 19 seconds (19533 ms)
+               Tasks: prepare [9230 ms] compile_sources [0 ms] run_unit_tests [3676 ms] package [29 ms] run_integration_tests [0 ms] verify [0 ms] publish [7814 ms]
+Build finished at 2026-12-02 11:38:02
+Build took 22 seconds (22347 ms)
 could not migrate app data from C:\Users\chris\AppData\Local\pypa\virtualenv to C:\Users\chris\AppData\Local\pypa\virtualenv\Cache: Error("Cannot move a directory 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv' into itself 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv\\Cache'."), using old location
 could not migrate app data from C:\Users\chris\AppData\Local\pypa\virtualenv to C:\Users\chris\AppData\Local\pypa\virtualenv\Cache: Error("Cannot move a directory 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv' into itself 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv\\Cache'."), using old location
 could not migrate app data from C:\Users\chris\AppData\Local\pypa\virtualenv to C:\Users\chris\AppData\Local\pypa\virtualenv\Cache: Error("Cannot move a directory 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv' into itself 'C:\\Users\\chris\\AppData\\Local\\pypa\\virtualenv\\Cache'."), using old location

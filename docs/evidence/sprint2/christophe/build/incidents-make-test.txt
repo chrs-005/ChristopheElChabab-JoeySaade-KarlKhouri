@@ -5,23 +5,28 @@ platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\1Christophe\A
 cachedir: .pytest_cache
 rootdir: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\incidents
 plugins: anyio-4.16.0
-collecting ... collected 16 items
+collecting ... collected 21 items
 
-tests/test_incidents.py::test_analyst_cannot_access_other_assignment PASSED [  6%]
-tests/test_incidents.py::test_scoped_lists_notes_and_lifecycle PASSED    [ 12%]
-tests/test_incidents.py::test_missing_authentication PASSED              [ 18%]
-tests/test_incidents_errors.py::test_bad_request PASSED                  [ 25%]
-tests/test_incidents_errors.py::test_missing_resource PASSED             [ 31%]
-tests/test_incidents_errors.py::test_unexpected_error_is_safe PASSED     [ 37%]
-tests/test_incidents_errors.py::test_database_unavailable PASSED         [ 43%]
-tests/test_incidents_errors.py::test_openapi_matches_validation_status PASSED [ 50%]
-tests/test_incidents_validation.py::test_invalid_creation[change0] PASSED [ 56%]
-tests/test_incidents_validation.py::test_invalid_creation[change1] PASSED [ 62%]
-tests/test_incidents_validation.py::test_invalid_creation[change2] PASSED [ 68%]
-tests/test_incidents_validation.py::test_invalid_creation[change3] PASSED [ 75%]
-tests/test_incidents_validation.py::test_invalid_creation[change4] PASSED [ 81%]
-tests/test_incidents_validation.py::test_reporter_impersonation_and_assignment_validation PASSED [ 87%]
-tests/test_saved_incidents.py::test_save_list_remove_and_duplicate PASSED [ 93%]
+tests/test_incidents.py::test_analyst_cannot_access_other_assignment PASSED [  4%]
+tests/test_incidents.py::test_scoped_lists_notes_and_lifecycle PASSED    [  9%]
+tests/test_incidents.py::test_missing_authentication PASSED              [ 14%]
+tests/test_incidents_errors.py::test_bad_request PASSED                  [ 19%]
+tests/test_incidents_errors.py::test_missing_resource PASSED             [ 23%]
+tests/test_incidents_errors.py::test_unexpected_error_is_safe PASSED     [ 28%]
+tests/test_incidents_errors.py::test_database_unavailable PASSED         [ 33%]
+tests/test_incidents_errors.py::test_openapi_matches_validation_status PASSED [ 38%]
+tests/test_incidents_errors.py::test_temporary_database_failures_have_retry_header[database is locked] PASSED [ 42%]
+tests/test_incidents_errors.py::test_temporary_database_failures_have_retry_header[database is busy] PASSED [ 47%]
+tests/test_incidents_errors.py::test_temporary_database_failures_have_retry_header[disk I/O error] PASSED [ 52%]
+tests/test_incidents_errors.py::test_temporary_database_failures_have_retry_header[attempt to write a readonly database] PASSED [ 57%]
+tests/test_incidents_errors.py::test_schema_fault_is_500_not_temporary PASSED [ 61%]
+tests/test_incidents_validation.py::test_invalid_creation[change0] PASSED [ 66%]
+tests/test_incidents_validation.py::test_invalid_creation[change1] PASSED [ 71%]
+tests/test_incidents_validation.py::test_invalid_creation[change2] PASSED [ 76%]
+tests/test_incidents_validation.py::test_invalid_creation[change3] PASSED [ 80%]
+tests/test_incidents_validation.py::test_invalid_creation[change4] PASSED [ 85%]
+tests/test_incidents_validation.py::test_reporter_impersonation_and_assignment_validation PASSED [ 90%]
+tests/test_saved_incidents.py::test_save_list_remove_and_duplicate PASSED [ 95%]
 tests/test_saved_incidents.py::test_access_and_reassignment PASSED       [100%]
 
 ============================== warnings summary ===============================
@@ -34,4 +39,4 @@ tests/test_incidents_errors.py: 20 warnings
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 16 passed, 21 warnings in 1.21s =======================
+======================= 21 passed, 21 warnings in 2.36s =======================

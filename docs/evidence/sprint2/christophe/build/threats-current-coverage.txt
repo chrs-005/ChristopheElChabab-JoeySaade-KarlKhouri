@@ -1,4 +1,4 @@
-...........................                                              [100%]
+................................                                         [100%]
 ============================== warnings summary ===============================
 christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45
   C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
@@ -9,7 +9,7 @@ christophe/services/threats/tests/test_threats_errors.py: 16 warnings
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-27 passed, 17 warnings in 2.23s
+32 passed, 17 warnings in 2.22s
 Name                    Stmts   Miss  Cover   Missing
 -----------------------------------------------------
 christophe\threats.py     124      4    97%   114-117
