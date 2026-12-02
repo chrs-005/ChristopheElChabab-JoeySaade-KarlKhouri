@@ -1,0 +1,40 @@
+Christophe ElChabab | Sprint II | Postman evidence
+Pre-recording actual-request verification: 34 requests; 81 assertions; zero failures.
+Recording: Sprint2-Postman.mp4; 34 original frames selected locally.
+Frames show request method/URL, JSON body when applicable, response body and HTTP status.
+Recorded feed import was a repeat: imported 0, skipped 2. Normalized indicators and source are visible.
+
+Import configured mock threat feed | HTTP 200
+Verify normalized feed indicators and source | HTTP 200
+Retry feed without duplicates | HTTP 200
+Reject analyst feed import | HTTP 403
+Reject invalid external feed safely | HTTP 503
+Handle feed timeout | HTTP 503
+Handle unavailable external feed | HTTP 503
+Save assigned incident | HTTP 201
+Reject duplicate save | HTTP 409
+List own saved incidents | HTTP 200
+Another analyst has no saved incidents | HTTP 200
+Reject removing another analyst bookmark | HTTP 404
+Reassign saved incident | HTTP 200
+Hide saved incident after reassignment | HTTP 200
+Remove own bookmark after reassignment | HTTP 200
+Restore original incident assignee | HTTP 200
+threats HTTP 400 | HTTP 400
+threats HTTP 401 | HTTP 401
+threats HTTP 403 | HTTP 403
+threats HTTP 404 | HTTP 404
+threats HTTP 500 | HTTP 500
+threats HTTP 503 | HTTP 503
+vulnerabilities HTTP 400 | HTTP 400
+vulnerabilities HTTP 401 | HTTP 401
+vulnerabilities HTTP 403 | HTTP 403
+vulnerabilities HTTP 404 | HTTP 404
+vulnerabilities HTTP 500 | HTTP 500
+vulnerabilities HTTP 503 | HTTP 503
+incidents HTTP 400 | HTTP 400
+incidents HTTP 401 | HTTP 401
+incidents HTTP 403 | HTTP 403
+incidents HTTP 404 | HTTP 404
+incidents HTTP 500 | HTTP 500
+incidents HTTP 503 | HTTP 503
