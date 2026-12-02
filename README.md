@@ -1,5 +1,27 @@
 # Security Incident Detection and Response Management System Backend
 
+## Sprint II: current submission branch
+
+Use [`sprint2`](https://github.com/chrs-005/ChristopheElChabab-JoeySaade-KarlKhouri/tree/sprint2) for Sprint II. The `sprint1-final` tag preserves the original Sprint I submission, including its unchanged report. The development source remains in `joey/`, `karl/` and `christophe/`.
+
+The root `compose.yaml` includes all nine API services and the permitted mock notification provider. From the repository root, copy `.env.example` to a private `.env`, replace all three signing/service secrets and the notification-provider key, and fill the five `BOOTSTRAP_ADMIN_*` values. Docker Compose loads that file automatically:
+
+```text
+docker compose up -d --build --wait
+docker compose run --rm --env-from-file .env -e DATABASE_PATH=/data/sprint2.db users python -m joey.bootstrap_admin
+docker compose ps
+```
+
+Bootstrap is run once on a fresh database. Its database override ensures that it creates the administrator in the same persistent `/data/sprint2.db` used by the APIs. Host ports are 8101–8109, container ports 8001–8009, the network is `security-net`, and the shared persistent volume is `sprint2-data`. Secrets are supplied at runtime.
+
+For the permitted external threat-feed mock, start `python christophe/services/threats/mock_feed.py --port 8204 --mode valid` in a separate terminal. The example environment points Threats at `http://host.docker.internal:8204/` for Docker Desktop. Stop that mock and restart it with `--mode invalid`, `--mode timeout` or `--mode unavailable` to reproduce the feed failure cases. The service guides explain the controlled database faults used for safe 500/503 evidence.
+
+Each owner has build/test/Docker/profiling instructions: [Joey](joey/services/README.md), [Karl](karl/services/README.md), [Christophe](christophe/services/README.md). The [Sprint II work plan](docs/sprint2-plan.md) maps requirements and enhancements to owners; the [submission checklist](docs/submission-checklist.md) tracks the remaining deliverables. The latest complete team test run passed 862 tests. The combined deployment and cross-service checks are recorded under `docs/evidence/sprint2/`.
+
+The final combined Sprint II Word report is still pending. Standalone screenshots do not satisfy the handout: evidence must be embedded beside its explanation, with full-name/service/requirement/operation captions. The submission also requires an unchanged-content Sprint I Word report, a TXT with names and repository link, and both sprints' Git-history images inside the Sprint II report. One team member uploads once; no ZIP.
+
+## Original service setup and Sprint I background
+
 Sprint I backend for nine API services. The course brief (`Final Project Fall 2026-2027-Sprint 1.docx`, supplied separately) is authoritative. The submission includes the three owners' source code, database creation scripts, Postman collections and a common report with 180 API/database/Git captures. The repository link is provided in the submission package.
 
 | Owner | Services |
@@ -44,7 +66,7 @@ python -m uvicorn christophe.vulnerabilities:app --port 8005
 python -m uvicorn christophe.incidents:app --port 8006
 ```
 
-All 18 required routes use `/api/Christophe-ElChabab`. The three report source defaults and `.env.example` point to that prefix; update an existing private `.env` if it still uses `Christophe-El-Chabab`. No alias endpoints were added.
+The 18 Sprint I routes use `/api/Christophe-ElChabab`; Sprint II retains them and adds feed import and analyst saved-incident routes under that same prefix. The three report source defaults and `.env.example` point to that prefix; update an existing private `.env` if it still uses `Christophe-El-Chabab`. No alias endpoints were added.
 
 Run `python -m pytest tests -q` and `python tests/live_smoke_christophe.py`. The latter starts all nine services on ports 18001–18009 with a disposable database and stops them afterward. Import [Christophe's collection](postman/christophe.collection.json) and [environment template](postman/christophe.environment.template.json). Fill administrator credentials and `newUserPassword` locally; run folders in order and capture actual screenshots before Cleanup. See [Christophe API and evidence guide](docs/christophe-api.md) and the [strict review record](docs/christophe-review.md).
 
