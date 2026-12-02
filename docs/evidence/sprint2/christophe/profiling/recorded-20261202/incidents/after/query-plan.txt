@@ -1,0 +1,3 @@
+SELECT * FROM incidents WHERE assigned_to=? ORDER BY id
+(2,)
+[(4, 0, 61, 'SEARCH incidents USING INDEX incidents_assigned_to (assigned_to=?)')]

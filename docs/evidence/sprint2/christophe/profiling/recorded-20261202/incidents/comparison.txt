@@ -1,0 +1,23 @@
+Identical workload: 30000 rows, 100 calls, 3 timing runs.
+Returned rows in both runs: 29800
+Median seconds: 1.003314 -> 0.333383
+Before/after time ratio: 3.009
+Peak RSS MiB: 61.652 -> 61.461
+RSS samples every 0.01 s; short peaks may be missed. No general memory improvement claimed.
+Direct service functions and SQLite; HTTP, authentication and outbox excluded.
+BEFORE memory_profiler:
+Process RSS before workload: 59.602 MiB
+Peak workload RSS: 61.652 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+AFTER memory_profiler:
+Process RSS before workload: 60.426 MiB
+Peak workload RSS: 61.461 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+BEFORE query plan:
+SELECT * FROM incidents WHERE assigned_to=? ORDER BY id
+(2,)
+[(3, 0, 216, 'SCAN incidents')]
+AFTER query plan:
+SELECT * FROM incidents WHERE assigned_to=? ORDER BY id
+(2,)
+[(4, 0, 61, 'SEARCH incidents USING INDEX incidents_assigned_to (assigned_to=?)')]

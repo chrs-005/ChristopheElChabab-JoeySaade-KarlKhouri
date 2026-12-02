@@ -1,0 +1,15 @@
+Christophe ElChabab | incidents | Requirement 4 | after
+Commit: 8691bedbc54738e78c8e931269de74bc90269ee4
+Rows: 30000; identical deterministic seed; queries: 100; three unprofiled runs.
+Actual service search/list functions called directly with a controlled actor and real SQLite.
+HTTP, token decoding and outbox delivery are excluded from this workload; covered separately by pytest.
+Returned row total: 29800
+Times: [0.3470385000036913, 0.33338260000164155, 0.3285997999992105]
+Median: 0.333383 s
+Process RSS before workload: 60.426 MiB
+Peak workload RSS: 61.461 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+Query plan: [(4, 0, 61, 'SEARCH incidents USING INDEX incidents_assigned_to (assigned_to=?)')]
+Python: 3.12.10 | Windows-11-10.0.26200-SP0
+Memory samples can miss short peaks; profiler overhead is excluded from the timing comparison.
+See cprofile.txt, line-profile.txt, memory.txt, coverage.txt and results.json.

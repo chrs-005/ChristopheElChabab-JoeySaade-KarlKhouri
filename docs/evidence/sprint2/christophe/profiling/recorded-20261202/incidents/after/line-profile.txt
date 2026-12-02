@@ -1,0 +1,51 @@
+Timer unit: 1e-07 s
+
+Total time: 0.413146 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py
+Function: profile.<locals>.<lambda> at line 70
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    70       100    4131456.0  41314.6    100.0              query = lambda: module.list_incidents(actor={'id': 2, 'role': common.ANALYST})
+
+Total time: 0.416747 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py
+Function: profile.<locals>.work at line 73
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    73                                                   def work():
+    74         1          7.0      7.0      0.0              total = 0
+    75       101        920.0      9.1      0.0              for _ in range(REQUESTS):
+    76       100    4166538.0  41665.4    100.0                  total += len(query())
+    77         1          5.0      5.0      0.0              return total
+
+Total time: 0 s
+File: C:\Users\chris\AppData\Local\Temp\christophe-profile-source-h54ekbe8\christophe\common.py
+Function: filter_records at line 147
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   147                                           def filter_records(conn, table, filters):
+   148                                               selected = {key: value for key, value in filters.items() if value is not None}
+   149                                               where = ' WHERE ' + ' AND '.join(f'{key}=?' for key in selected) if selected else ''
+   150                                               return [row_dict(row) for row in conn.execute(f'SELECT * FROM {table}{where} ORDER BY id', list(selected.values()))]
+
+Total time: 0.412276 s
+File: C:\Users\chris\AppData\Local\Temp\christophe-profile-source-h54ekbe8\christophe\incidents.py
+Function: list_incidents at line 138
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   138                                           @app.get(f'{PREFIX}/incidents', response_model=list[IncidentRecord],
+   139                                                    summary='Retrieve All Incidents', description='Administrator or auditor sees all incidents. Analysts receive only incidents assigned to their authenticated user ID; employees receive only incidents they submitted. Query parameters cannot override the verified identity, role or access scope.')
+   140                                           def list_incidents(actor=Depends(current_user)):
+   141       100       3445.0     34.5      0.1      require_role(actor, ADMIN, AUDITOR, ANALYST, EMPLOYEE)
+   142       100        429.0      4.3      0.0      where, args = '', ()
+   143       100        374.0      3.7      0.0      if actor['role'] == ANALYST:
+   144       100        359.0      3.6      0.0          where, args = ' WHERE assigned_to=?', (actor['id'],)
+   145                                               elif actor['role'] == EMPLOYEE:
+   146                                                   where, args = ' WHERE reporter_id=?', (actor['id'],)
+   147       200     526257.0   2631.3     12.8      with db() as conn:
+   148       100    3591900.0  35919.0     87.1          return [row_dict(row) for row in conn.execute('SELECT * FROM incidents' + where + ' ORDER BY id', args)]
+

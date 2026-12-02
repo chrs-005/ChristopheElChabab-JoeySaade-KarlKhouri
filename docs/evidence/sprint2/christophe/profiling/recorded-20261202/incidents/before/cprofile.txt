@@ -1,0 +1,39 @@
+         63702 function calls in 1.337 seconds
+
+   Ordered by: cumulative time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.009    0.009    1.337    1.337 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py:73(work)
+      100    0.001    0.000    1.328    0.013 C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py:70(<lambda>)
+      100    1.009    0.010    1.327    0.013 C:\Users\chris\AppData\Local\Temp\christophe-profile-source-1tn_tj4z\christophe\incidents.py:94(list_incidents)
+    29800    0.097    0.000    0.122    0.000 C:\Users\chris\AppData\Local\Temp\christophe-profile-source-1tn_tj4z\joey\common.py:80(row_dict)
+      200    0.001    0.000    0.116    0.001 {built-in method builtins.next}
+      200    0.002    0.000    0.116    0.001 C:\Users\chris\AppData\Local\Temp\christophe-profile-source-1tn_tj4z\joey\common.py:43(db)
+      200    0.080    0.000    0.080    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+      100    0.000    0.000    0.063    0.001 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:132(__enter__)
+      100    0.053    0.001    0.057    0.001 {built-in method _sqlite3.connect}
+      100    0.001    0.000    0.054    0.001 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:141(__exit__)
+      100    0.052    0.001    0.052    0.001 {method 'close' of 'sqlite3.Connection' objects}
+    29800    0.024    0.000    0.024    0.000 {method 'keys' of 'sqlite3.Row' objects}
+      100    0.001    0.000    0.004    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\functools.py:521(decorating_function)
+      100    0.001    0.000    0.003    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\functools.py:35(update_wrapper)
+      100    0.001    0.000    0.002    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:299(helper)
+      900    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      100    0.000    0.000    0.001    0.000 <frozen os>:808(getenv)
+      100    0.000    0.000    0.001    0.000 <frozen _collections_abc>:804(get)
+      100    0.000    0.000    0.001    0.000 <frozen os>:709(__getitem__)
+      100    0.001    0.000    0.001    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\contextlib.py:104(__init__)
+      100    0.000    0.000    0.001    0.000 <frozen os>:783(encodekey)
+      100    0.000    0.000    0.000    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\functools.py:482(lru_cache)
+      200    0.000    0.000    0.000    0.000 {built-in method builtins.setattr}
+      100    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+      100    0.000    0.000    0.000    0.000 {method 'commit' of 'sqlite3.Connection' objects}
+      100    0.000    0.000    0.000    0.000 C:\Users\chris\AppData\Local\Temp\christophe-profile-source-1tn_tj4z\joey\common.py:158(require_role)
+      100    0.000    0.000    0.000    0.000 {method 'update' of 'dict' objects}
+      100    0.000    0.000    0.000    0.000 <frozen os>:777(check_str)
+      200    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+      100    0.000    0.000    0.000    0.000 {method 'upper' of 'str' objects}
+      100    0.000    0.000    0.000    0.000 C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:437(__str__)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+
+
