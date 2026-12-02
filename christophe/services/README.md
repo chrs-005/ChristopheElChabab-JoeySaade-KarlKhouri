@@ -121,3 +121,17 @@ Save genuine captures under `docs/evidence/sprint2/christophe/screenshots/`. Rep
 Use `Christophe ElChabab-Joey Saade-Karl Khouri-Sprint2.docx` for the combined report. Screenshots/report integration remain pending. Check all files before the single permitted Moodle submission.
 
 Tool documentation: [PyBuilder](https://pybuilder.io/documentation/), [Pytest](https://docs.pytest.org/), [Docker Compose](https://docs.docker.com/compose/), [coverage.py](https://coverage.readthedocs.io/), [line_profiler](https://github.com/pyutils/line_profiler), [memory_profiler](https://github.com/pythonprofilers/memory_profiler), [GNU Make](https://www.gnu.org/software/make/) and the [Windows Make port used locally](https://github.com/mbuilov/gnumake-windows).
+
+## Recorded terminal evidence, 2 December 2026
+
+The local recording produced 40 reviewed terminal frames under `docs/evidence/sprint2/christophe/screenshots/terminal/`. These images remain local for embedding in the Word report. They cover each service's build, generated files, current tests and coverage, CPU/line profiling before and after optimization, memory/query-plan comparisons, and the combined Docker build/status/configuration/log/persistence checks.
+
+The corresponding fresh profiler outputs are retained in `docs/evidence/sprint2/christophe/profiling/recorded-20261202/<service>/before`, `after` and `comparison.txt`. Use this recorded run's values beside its screenshots in the report; the earlier measured runs remain unchanged.
+
+| Recorded workload | Median before (s) | Median after (s) | Before/after ratio | Returned rows in both runs |
+|---|---:|---:|---:|---:|
+| Threats | 0.504101 | 0.079524 | 6.339 | 7400 |
+| Vulnerabilities | 0.504506 | 0.128510 | 3.926 | 10000 |
+| Incidents | 1.003314 | 0.333383 | 3.009 | 29800 |
+
+The replay uses the same preserved source tags and deterministic workload as the original measurements. These are direct service-function query timings. The three current service test suites separately passed 32, 31 and 21 tests, with 97%, 97% and 100% module coverage. RSS sampling and process variation limit memory conclusions. Postman evidence and both sprints' Git-history images still need to be placed in the report.

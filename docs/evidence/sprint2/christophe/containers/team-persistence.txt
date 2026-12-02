@@ -1,7 +1,7 @@
 Christophe ElChabab | requirement 3 | final team images, separate test database, persistent sprint2-data volume
 GET 8101/api/Joey-Saade/users: HTTP 200
 GET 8102/api/Joey-Saade/assets: HTTP 200
-GET 8106/api/Christophe-ElChabab/incidents: HTTP 200
+POST 8102/api/Joey-Saade/assets: HTTP 201
 POST 8104/api/Christophe-ElChabab/threats: HTTP 201
 docker compose stop threats: exit 0
 docker compose start threats: exit 0
