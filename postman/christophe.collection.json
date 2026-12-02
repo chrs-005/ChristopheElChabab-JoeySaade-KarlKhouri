@@ -91,7 +91,7 @@
               }
             ],
             "url": "{{userUrl}}/api/Joey-Saade/users/register",
-            "description": "Christophe ElChabab \u2014 Register analyst. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Register analyst. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates. Setup spaces registrations by 21 seconds to respect the deployed three-per-minute limit.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"full_name\": \"Christophe ElChabab analyst\",\n  \"username\": \"cc_analyst_{{runTag}}\",\n  \"email\": \"cc_analyst_{{runTag}}@example.test\",\n  \"password\": \"{{newUserPassword}}\",\n  \"department\": \"SOC\",\n  \"role\": \"Regular Employee\"\n}",
@@ -112,6 +112,17 @@
                   "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
                   "if (pm.response.code === 201) pm.environment.set('analystId', pm.response.json().id);",
                   "if (pm.response.code === 201) pm.environment.set('analystUsername', pm.response.json().username);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const previous = Number(pm.collectionVariables.get('lastRegistrationAt') || 0);",
+                  "const delay = Math.max(0, 21000 - (Date.now() - previous));",
+                  "setTimeout(() => pm.collectionVariables.set('lastRegistrationAt', String(Date.now())), delay);"
                 ]
               }
             }
@@ -203,7 +214,7 @@
               }
             ],
             "url": "{{userUrl}}/api/Joey-Saade/users/register",
-            "description": "Christophe ElChabab \u2014 Register auditor. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Register auditor. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates. Setup spaces registrations by 21 seconds to respect the deployed three-per-minute limit.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"full_name\": \"Christophe ElChabab auditor\",\n  \"username\": \"cc_auditor_{{runTag}}\",\n  \"email\": \"cc_auditor_{{runTag}}@example.test\",\n  \"password\": \"{{newUserPassword}}\",\n  \"department\": \"SOC\",\n  \"role\": \"Regular Employee\"\n}",
@@ -224,6 +235,17 @@
                   "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
                   "if (pm.response.code === 201) pm.environment.set('auditorId', pm.response.json().id);",
                   "if (pm.response.code === 201) pm.environment.set('auditorUsername', pm.response.json().username);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const previous = Number(pm.collectionVariables.get('lastRegistrationAt') || 0);",
+                  "const delay = Math.max(0, 21000 - (Date.now() - previous));",
+                  "setTimeout(() => pm.collectionVariables.set('lastRegistrationAt', String(Date.now())), delay);"
                 ]
               }
             }
@@ -315,7 +337,7 @@
               }
             ],
             "url": "{{userUrl}}/api/Joey-Saade/users/register",
-            "description": "Christophe ElChabab \u2014 Register employee. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Register employee. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates. Setup spaces registrations by 21 seconds to respect the deployed three-per-minute limit.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"full_name\": \"Christophe ElChabab employee\",\n  \"username\": \"cc_employee_{{runTag}}\",\n  \"email\": \"cc_employee_{{runTag}}@example.test\",\n  \"password\": \"{{newUserPassword}}\",\n  \"department\": \"SOC\",\n  \"role\": \"Regular Employee\"\n}",
@@ -336,6 +358,17 @@
                   "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
                   "if (pm.response.code === 201) pm.environment.set('employeeId', pm.response.json().id);",
                   "if (pm.response.code === 201) pm.environment.set('employeeUsername', pm.response.json().username);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const previous = Number(pm.collectionVariables.get('lastRegistrationAt') || 0);",
+                  "const delay = Math.max(0, 21000 - (Date.now() - previous));",
+                  "setTimeout(() => pm.collectionVariables.set('lastRegistrationAt', String(Date.now())), delay);"
                 ]
               }
             }
@@ -388,7 +421,7 @@
               }
             ],
             "url": "{{userUrl}}/api/Joey-Saade/users/register",
-            "description": "Christophe ElChabab \u2014 Register otherEmployee. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Register otherEmployee. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates. Setup spaces registrations by 21 seconds to respect the deployed three-per-minute limit.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"full_name\": \"Christophe ElChabab otherEmployee\",\n  \"username\": \"cc_otherEmployee_{{runTag}}\",\n  \"email\": \"cc_otherEmployee_{{runTag}}@example.test\",\n  \"password\": \"{{newUserPassword}}\",\n  \"department\": \"SOC\",\n  \"role\": \"Regular Employee\"\n}",
@@ -409,6 +442,17 @@
                   "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
                   "if (pm.response.code === 201) pm.environment.set('otherEmployeeId', pm.response.json().id);",
                   "if (pm.response.code === 201) pm.environment.set('otherEmployeeUsername', pm.response.json().username);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const previous = Number(pm.collectionVariables.get('lastRegistrationAt') || 0);",
+                  "const delay = Math.max(0, 21000 - (Date.now() - previous));",
+                  "setTimeout(() => pm.collectionVariables.set('lastRegistrationAt', String(Date.now())), delay);"
                 ]
               }
             }
@@ -461,7 +505,7 @@
               }
             ],
             "url": "{{userUrl}}/api/Joey-Saade/users/register",
-            "description": "Christophe ElChabab \u2014 Register otherAnalyst. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates.",
+            "description": "Christophe ElChabab \u2014 Register otherAnalyst. Expected HTTP 201. Capture the actual method, URL, request body (if any), status and response; caption with your full name and what the call demonstrates. Setup spaces registrations by 21 seconds to respect the deployed three-per-minute limit.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"full_name\": \"Christophe ElChabab otherAnalyst\",\n  \"username\": \"cc_otherAnalyst_{{runTag}}\",\n  \"email\": \"cc_otherAnalyst_{{runTag}}@example.test\",\n  \"password\": \"{{newUserPassword}}\",\n  \"department\": \"SOC\",\n  \"role\": \"Regular Employee\"\n}",
@@ -482,6 +526,17 @@
                   "pm.test('Response has expected JSON shape', () => pm.expect(pm.response.json()).to.be.an('object'));",
                   "if (pm.response.code === 201) pm.environment.set('otherAnalystId', pm.response.json().id);",
                   "if (pm.response.code === 201) pm.environment.set('otherAnalystUsername', pm.response.json().username);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const previous = Number(pm.collectionVariables.get('lastRegistrationAt') || 0);",
+                  "const delay = Math.max(0, 21000 - (Date.now() - previous));",
+                  "setTimeout(() => pm.collectionVariables.set('lastRegistrationAt', String(Date.now())), delay);"
                 ]
               }
             }

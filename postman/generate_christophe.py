@@ -38,8 +38,17 @@ def request(name, method, base, path, code=200, body=None, token='adminToken', s
     if save:
         for variable, field in save.items():
             script.append(f"if (pm.response.code === {code}) pm.environment.set('{variable}', pm.response.json().{field});")
+    if name == 'Database temporarily unavailable':
+        script.append("pm.test('Temporary database fault follows team retry rule', () => { pm.expect(pm.response.headers.get('Retry-After')).to.eql('5'); pm.expect(pm.response.json().message).to.eql('Service temporarily unavailable, please retry later'); });")
     script += list(tests)
     events = [dict(listen='test', script=dict(type='text/javascript', exec=script))]
+    if method == 'POST' and path == '/users/register':
+        events.append(dict(listen='prerequest', script=dict(type='text/javascript', exec=[
+            "const previous = Number(pm.collectionVariables.get('lastRegistrationAt') || 0);",
+            "const delay = Math.max(0, 21000 - (Date.now() - previous));",
+            "setTimeout(() => pm.collectionVariables.set('lastRegistrationAt', String(Date.now())), delay);",
+        ])))
+        req['description'] += ' Setup spaces registrations by 21 seconds to respect the deployed three-per-minute limit.'
     probes = {
         'Verify assignment notification': "r.type === 'Incident Assignment' && r.message.includes('Incident ' + pm.environment.get('incidentId') + ':')",
         'Verify threat audit entries': "r.action === 'threat_created' && String(r.subject_id) === String(pm.environment.get('threatId'))",
