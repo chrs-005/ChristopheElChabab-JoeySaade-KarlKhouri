@@ -1,14 +1,6 @@
-Karl Khouri | reports | Sprint II requirements 1-2
-Recorded: 2026-11-30 19:38:29 +02:00
-Folder: karl/services/reports
-Python: Python 3.12.10
-PyBuilder: Version: 0.13.25
-OS: Windows 11, PowerShell 5.1.26100.9818, GNU Make 4.4.1
-
-PS> make package   (clean start: creates venvs, stages modules, runs tests, builds sdist + wheel, checks the wheel)
-pyb publish
+﻿pyb publish
 PyBuilder version 0.13.25
-Build started at 2026-11-30 19:38:30
+Build started at 2026-12-03 00:10:13
 ------------------------------------------------------------
 [INFO]  Building karl-khouri-reports version 2.0.0
 [INFO]  Executing build in c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports
@@ -27,7 +19,7 @@ Build started at 2026-11-30 19:38:30
 [INFO]  Running the pytest suite: -m pytest tests -q -p no:cacheprovider --junitxml=c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\reports\pytest-junit.xml
 [INFO]  pytest: -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 [INFO]  pytest: - generated xml file: c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\reports\pytest-junit.xml -
-[INFO]  pytest: 73 passed, 1 warning in 2.15s
+[INFO]  pytest: 112 passed, 1 warning in 5.95s
 [INFO]  JUnit report written to c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\reports\pytest-junit.xml
 [INFO]  Building distribution in c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\dist\karl-khouri-reports-2.0.0
 [INFO]  Copying scripts to c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\dist\karl-khouri-reports-2.0.0\scripts
@@ -37,10 +29,11 @@ Build started at 2026-11-30 19:38:30
 [INFO]  Running Twine check for generated artifacts
 [INFO]  Installed karl_khouri_reports-2.0.0-py3-none-any.whl into the clean test venv
 [INFO]  wheel check: module c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports\target\venv\test\cpython-3.12.10.final.0\Lib\site-packages\karl\reports.py
-[INFO]  wheel check: tables action_history, asset_history, assets, audit_logs, notifications, outbox, playbooks, response_actions, sqlite_sequence, user_id_allocations, users
-[INFO]  wheel check: routes 6
+[INFO]  wheel check: tables action_alerts, action_history, asset_history, assets, audit_log_version, audit_logs, notification_deliveries, notifications, outbox, playbooks, rate_limits, response_actions, sqlite_sequence, user_id_allocations, users
+[INFO]  wheel check: routes 7
 [INFO]  wheel check:    GET /api/Karl-Khouri/reports/activity
 [INFO]  wheel check:    GET /api/Karl-Khouri/reports/assets
+[INFO]  wheel check:    GET /api/Karl-Khouri/reports/circuits
 [INFO]  wheel check:    GET /api/Karl-Khouri/reports/incidents
 [INFO]  wheel check:    GET /api/Karl-Khouri/reports/summary
 [INFO]  wheel check:    GET /api/Karl-Khouri/reports/threats
@@ -53,6 +46,6 @@ Build Summary
              Version: 2.0.0
       Base directory: c:\users\user\desktop\435l\christopheelchabab-joeysaade-karlkhouri\karl\services\reports
         Environments: 
-               Tasks: prepare [44649 ms] compile_sources [0 ms] run_unit_tests [3510 ms] package [6 ms] run_integration_tests [0 ms] verify [0 ms] publish [13102 ms]
-Build finished at 2026-11-30 19:39:33
-Build took 62 seconds (62935 ms)
+               Tasks: prepare [50202 ms] compile_sources [0 ms] run_unit_tests [7694 ms] package [7 ms] run_integration_tests [0 ms] verify [0 ms] publish [14620 ms]
+Build finished at 2026-12-03 00:11:28
+Build took 74 seconds (74457 ms)

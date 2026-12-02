@@ -4,12 +4,12 @@ Screenshots and recorded terminal output for Karl Khouri's three services (requi
 
 ## How the evidence was recorded
 
-Recorded on 30 November 2026 on Windows 11 with Python 3.12.10, PyBuilder 0.13.25 and GNU Make 4.4.1, from the `sprint2` branch.
+Requirements 1 and 2 were recorded again on 3 December 2026 with the final code (only the generated `setup.py` screenshots are from 30 November; `build.py` and `requirements.txt` have not changed since). Windows 11, Python 3.12.10, PyBuilder 0.13.25 and GNU Make 4.4.1, from the `sprint2` branch.
 
 - **Terminal:** each command ran in a new Windows Terminal window. The service folder was the working directory and the Python 3.12 virtual environment was active.
 - **Clean start:** before each `make package`, `make clean` deleted `target/`. Each build therefore created its virtual environments from scratch, which explains the longer `prepare` times.
 - **Two-part screenshots:** long outputs are captured twice, once scrolled to the top (`-start`) and once at the end (`-end`).
-- **Text copies:** the `.txt` files hold the full text output of the same commands from an earlier run.
+- **Text copies:** the `.txt` files hold the full text output of the same commands, from a second clean run on 3 December.
 
 ## Requirement 1: PyBuilder and Makefile
 
@@ -18,9 +18,9 @@ Recorded on 30 November 2026 on Windows 11 with Python 3.12.10, PyBuilder 0.13.2
 | File | Caption | What it shows |
 |---|---|---|
 | `audit-logs-1-make-help.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| make help | The Makefile targets and what each one does |
-| `audit-logs-1-make-package-start.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| make package (build start) | `pyb publish` creating the build and test venvs, staging only the modules this service imports, then running the suite inside the build (95 passed) |
-| `audit-logs-1-make-package-end.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| make package (build result) | Distribution, wheel and Twine check, then the wheel installed in the clean test venv and started from there: schema created, 6 API routes, BUILD SUCCESSFUL |
-| `audit-logs-1-generated-packages.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| generated sdist, wheel and JUnit report | The generated `.tar.gz` and `.whl`, the files packed in the wheel, and the JUnit summary (95 tests, 0 failures) |
+| `audit-logs-1-make-package-start.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| make package (build start) | `pyb publish` creating the build and test venvs, staging only the modules this service imports, then running the suite inside the build (120 passed) |
+| `audit-logs-1-make-package-end.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| make package (build result) | Distribution, wheel and Twine check, then the wheel installed in the clean test venv and started from there: the tables it creates and the 7 API routes, BUILD SUCCESSFUL |
+| `audit-logs-1-generated-packages.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| generated sdist, wheel and JUnit report | The generated `.tar.gz` and `.whl`, the files packed in the wheel, and the JUnit summary (120 tests, 0 failures) |
 | `audit-logs-1-generated-setup-py.png` | Karl Khouri \| Security Audit Logging \| Requirement 1: PyBuilder and Makefile \| generated setup.py | The `setup()` call PyBuilder generated from `build.py` and `requirements.txt` (blank lines omitted) |
 
 ### Security Playbook and Response Automation
@@ -28,9 +28,9 @@ Recorded on 30 November 2026 on Windows 11 with Python 3.12.10, PyBuilder 0.13.2
 | File | Caption | What it shows |
 |---|---|---|
 | `playbooks-1-make-help.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| make help | The Makefile targets and what each one does |
-| `playbooks-1-make-package-start.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| make package (build start) | Venv creation, module staging (including the shared outbox helper) and the suite run inside the build (79 passed) |
-| `playbooks-1-make-package-end.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| make package (build result) | Distribution, wheel, Twine check and the installed-wheel check (7 API routes), BUILD SUCCESSFUL |
-| `playbooks-1-generated-packages.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| generated sdist, wheel and JUnit report | Generated archives, wheel contents and JUnit summary (79 tests, 0 failures) |
+| `playbooks-1-make-package-start.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| make package (build start) | Venv creation, module staging (including the shared outbox helper) and the suite run inside the build (105 passed) |
+| `playbooks-1-make-package-end.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| make package (build result) | Distribution, wheel, Twine check and the installed-wheel check (9 API routes), BUILD SUCCESSFUL |
+| `playbooks-1-generated-packages.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| generated sdist, wheel and JUnit report | Generated archives, wheel contents and JUnit summary (105 tests, 0 failures) |
 | `playbooks-1-generated-setup-py.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 1: PyBuilder and Makefile \| generated setup.py | The generated `setup()` call, including `httpx` as a runtime dependency |
 
 ### Security Reports
@@ -38,21 +38,21 @@ Recorded on 30 November 2026 on Windows 11 with Python 3.12.10, PyBuilder 0.13.2
 | File | Caption | What it shows |
 |---|---|---|
 | `reports-1-make-help.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| make help | The Makefile targets and what each one does |
-| `reports-1-make-package-start.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| make package (build start) | Venv creation, module staging and the suite run inside the build (73 passed) |
-| `reports-1-make-package-end.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| make package (build result) | Distribution, wheel, Twine check and the installed-wheel check (6 report routes), BUILD SUCCESSFUL |
-| `reports-1-generated-packages.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| generated sdist, wheel and JUnit report | Generated archives, wheel contents and JUnit summary (73 tests, 0 failures) |
+| `reports-1-make-package-start.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| make package (build start) | Venv creation, module staging and the suite run inside the build (112 passed) |
+| `reports-1-make-package-end.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| make package (build result) | Distribution, wheel, Twine check and the installed-wheel check (7 report routes), BUILD SUCCESSFUL |
+| `reports-1-generated-packages.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| generated sdist, wheel and JUnit report | Generated archives, wheel contents and JUnit summary (112 tests, 0 failures) |
 | `reports-1-generated-setup-py.png` | Karl Khouri \| Security Reports \| Requirement 1: PyBuilder and Makefile \| generated setup.py | The generated `setup()` call, including `httpx` as a runtime dependency |
 
 ## Requirement 2: Pytest
 
 | File | Caption | What it shows |
 |---|---|---|
-| `audit-logs-2-make-test-start.png` | Karl Khouri \| Security Audit Logging \| Requirement 2: Pytest \| make test (collection and unit tests) | 95 tests collected; time parsing, secret validation, request-model boundaries and the credential checks |
-| `audit-logs-2-make-test-end.png` | Karl Khouri \| Security Audit Logging \| Requirement 2: Pytest \| make test (API tests and result) | Role matrix, search filters and date boundaries, deletion records, immutability and outbox retry; 95 passed |
-| `playbooks-2-make-test-start.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 2: Pytest \| make test (collection and unit tests) | 79 tests collected; request models, forward-only status changes, assignee rules and the create/read permission matrices |
-| `playbooks-2-make-test-end.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 2: Pytest \| make test (API tests and result) | Next-step-number rule, ordered execution, completion dates, reassignment history, delete rules and the old-schema upgrade; 79 passed |
-| `reports-2-make-test-start.png` | Karl Khouri \| Security Reports \| Requirement 2: Pytest \| make test (collection and unit tests) | 73 tests collected; grouping, period filters, CVSS average and the nine upstream-failure mappings (503/502/401/403) |
-| `reports-2-make-test-end.png` | Karl Khouri \| Security Reports \| Requirement 2: Pytest \| make test (API tests and result) | Role matrix, invalid periods, 404, audit events, failed sources marked unavailable and reconciliation with the real services; 73 passed |
+| `audit-logs-2-make-test-start.png` | Karl Khouri \| Security Audit Logging \| Requirement 2: Pytest \| make test (collection and unit tests) | 120 tests collected; time parsing, secret validation, request-model boundaries and the credential checks |
+| `audit-logs-2-make-test-end.png` | Karl Khouri \| Security Audit Logging \| Requirement 2: Pytest \| make test (API tests and result) | Role matrix, search filters and date boundaries, deletion records, immutability and outbox retry; 120 passed |
+| `playbooks-2-make-test-start.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 2: Pytest \| make test (collection and unit tests) | 105 tests collected; request models, forward-only status changes, assignee rules and the create/read permission matrices |
+| `playbooks-2-make-test-end.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 2: Pytest \| make test (API tests and result) | Next-step-number rule, ordered execution, completion dates, reassignment history, delete rules and the old-schema upgrade; 105 passed |
+| `reports-2-make-test-start.png` | Karl Khouri \| Security Reports \| Requirement 2: Pytest \| make test (collection and unit tests) | 112 tests collected; grouping, period filters, CVSS average and the nine upstream-failure mappings (503/502/401/403) |
+| `reports-2-make-test-end.png` | Karl Khouri \| Security Reports \| Requirement 2: Pytest \| make test (API tests and result) | Role matrix, invalid periods, 404, audit events, failed sources marked unavailable and reconciliation with the real services; 112 passed |
 
 The single warning in every run is a deprecation notice from `starlette`'s test client, not from the service code.
 
@@ -96,6 +96,8 @@ The screenshots display those recorded files in a terminal; `make compare` regen
 | `audit-logs-4-query-plans.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| SQLite query plans before and after | Three searches go from `SCAN` (whole table) to `SEARCH … USING INDEX` on the new indexes; the other three plans are unchanged |
 | `audit-logs-4-after-summary.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| measurements after optimisation | The same workload and procedure on the optimised code |
 | `audit-logs-4-compare.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| before vs after | List 3.5x, search 3.8x and user history 3.0x faster, total 1.9x. Indexed searches are 6–330x faster in SQL; unchanged plans stay flat. Create is +2% (index upkeep); listing memory falls from 35.0 to 22.5 MiB |
+| `audit-logs-4-memory.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| memory_profiler before vs after | Peak and growth of process memory per phase, then line-by-line memory of one full listing. Before: one `row_dict` call per row (20,501). After: `fetch_rows` adds 14.1 MiB and `json_response` 7.7 MiB. Listing growth falls from 35.0 to 22.5 MiB and the peak from 110.8 to 99.7 MiB |
+| `audit-logs-4-coverage-final.png` | Karl Khouri \| Security Audit Logging \| Requirement 4: Profiling \| pytest-cov coverage of the final code | Recorded 3 December on the final code (with the cache): 120 tests, 186 statements, 1 missed, 99%. Line 205 re-raises a database integrity error that is not a duplicate event, which no test provokes |
 
 ### Security Playbook and Response Automation
 
@@ -106,6 +108,8 @@ The screenshots display those recorded files in a terminal; `make compare` regen
 | `playbooks-4-before-line-profile.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| line_profiler of list, detail and history | 98% of the listing is the per-playbook detail call (two queries each); the history query line is 65.9% of `get_history` |
 | `playbooks-4-after-summary.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| measurements after optimisation | The same workload and procedure on the optimised code |
 | `playbooks-4-compare.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| before vs after and history query plan | List 6.2x, filtered list 3.3x and history 1.3x faster, total 1.3x; the history query is 3.3x faster in SQL. The plan goes from `SCAN action_history` to `SEARCH … USING INDEX action_history_playbook` |
+| `playbooks-4-memory.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| memory_profiler before vs after | Line-by-line memory of one full listing (440 playbooks). Before: 441 `playbook_detail` calls on one line, memory flat at 72.2 MiB. After: two queries in one read transaction; encoding the response adds 2.5 MiB. Per-phase memory (in the summaries) stays within 0.5 MiB |
+| `playbooks-4-coverage-final.png` | Karl Khouri \| Security Playbook and Response Automation \| Requirement 4: Profiling \| pytest-cov coverage of the final code | Recorded 3 December on the final code (with overdue alerts): 105 tests, 283 statements, 1 missed, 99%. Line 103 logs an unexpected failure inside the background alert loop |
 
 ### Security Reports
 
@@ -117,6 +121,8 @@ The screenshots display those recorded files in a terminal; `make compare` regen
 | `reports-4-before-line-profile-within-build.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| line_profiler of the period filter and figures | The `parse_time` line is 70.3% of `within`; the activity report sorts all timestamps and all events (lines 103–104) |
 | `reports-4-after-summary.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| measurements after optimisation | The same workload and procedure on the optimised code |
 | `reports-4-compare.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| before vs after | Summaries 2.6x faster (parallel fetches), total 1.8x. The period filter is 1.4x and activity figures 1.6x faster in isolation; single reports gain only 4% because the upstream wait dominates; the unchanged figures stay flat |
+| `reports-4-memory.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| memory_profiler before vs after | Line-by-line memory of one summary request. Before: the six sources fetched one after another. After: the parallel fetch adds about 1 MiB while the six results are held at once. Per-phase growth (in the summaries) is unchanged: 6.4 → 6.2 MiB for summaries |
+| `reports-4-coverage-final.png` | Karl Khouri \| Security Reports \| Requirement 4: Profiling \| pytest-cov coverage of the final code | Recorded 3 December on the final code (with the circuit breaker): 112 tests, 212 statements, 8 missed, 96%. Lines 54–58 create the real HTTP client, which the tests replace; lines 176–178 are the breaker's branch for an unexpected exception type |
 
 ## Requirement 5: Error handling and status codes (Postman)
 
@@ -179,6 +185,7 @@ The audit-logs container was stopped with `docker compose stop audit-logs` and s
 | `reports-6-breaker-4-recovered.png` | Karl Khouri \| Security Reports \| Enhancement: Circuit breaker \| recovery | Audit Logging is running again and the reset time has passed: the trial request succeeds and the activity report returns 200 with 20,006 events |
 | `reports-6-breaker-5-states-closed.png` | Karl Khouri \| Security Reports \| Enhancement: Circuit breaker \| circuit closed again | `activity` is back to `closed` with 0 failures and no last error |
 | `reports-6-breaker-6-log.png` | Karl Khouri \| Security Reports \| Enhancement: Circuit breaker \| state changes in the container log | closed → open after 3 failures, open → half_open → open when the trial failed, then open → half_open → closed when it succeeded |
+| `reports-6-breaker-7-summary-fallback.png` | Karl Khouri \| Security Reports \| Enhancement: Circuit breaker \| summary fallback while five sources are down | Recorded 3 December with only Karl's three containers running. Four `GET /reports/summary` calls as the auditor all return 200: the first three take about 4 s (4094, 3905, 3916 ms) while each failing source is tried, the fourth takes 230 ms because the five circuits are open. `complete` is False, the activity section is filled from Audit Logging, and users, assets, threats, vulnerabilities and incidents are listed as unavailable with 503 `circuit open, retry in 30.0 s`. `GET /reports/circuits` shows those five open with 3 failures and activity closed |
 
 ## Enhancement: Caching on Security Audit Logging
 

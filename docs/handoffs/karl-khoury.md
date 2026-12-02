@@ -73,3 +73,14 @@ No other owner's service code was changed.
 Checks (2 December): Karl's suites 120 + 105 + 112 = 346 passed; the repository suite 847 passed. The 500 and 503 Postman requests were rerun against the running containers. Afterwards the database file was back to mode 644 and every renamed table was restored. The report was opened in Word: the table of contents was built, the PDF export was checked page by page and every screenshot is placed once.
 
 Remaining: the final nine-service check (root `compose.yaml` and all Postman collections) once the team agrees on a time. The requirement 3 screenshots show Karl's three containers alone; signed-in requests appear in the Postman screenshots.
+
+## 2026-12-03 — Karl Khouri: Sprint II report check against the handout
+
+Checked Karl's services, evidence and report against the Sprint II handout and fixed the gaps:
+
+- Report `report/sprint2/karl-khouri-sprint2.docx` rebuilt in the handout's order: title page (project, Sprint II, course/term, all three names), automatic contents, Sprint II overview, requirements 1–5, Professional Enhancements 1–3 (owner, target service, design, implementation, demonstration, results), Limitations and Lessons Learned, References. 71 pages, 99 figures, 4 configuration listings (`build.py`, Dockerfile, `.dockerignore`, `compose.yaml`).
+- Requirements 1–2 evidence retaken with the final code (120, 105 and 112 tests); `make help` retaken, since the 30 November screenshots did not show the `profile` and `compare` targets; full text outputs regenerated.
+- Requirement 4: line-by-line memory (before vs after) and pytest-cov of the final code added per service (99%, 99%, 96%; `profiling/coverage-final-20261203.txt`), with a per-tool table (CPU, line, memory, coverage) for each service.
+- Circuit breaker: new `reports-6-breaker-7-summary-fallback.png` showing the summary's fallback while five upstreams are down (200, `complete=False`, 4.1 s → 230 ms once the circuits open).
+
+Still for the team (see `docs/submission-checklist.md`): assemble the combined report, the GitHub-history screenshots for Sprint I and Sprint II, the Word copy of the Sprint I report and TA access.

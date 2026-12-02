@@ -1,0 +1,13 @@
+Karl Khouri | Requirement 4: coverage of the final code (3 December 2026), pytest-cov over each service's suite
+Name                                                                                    Stmts   Miss  Cover   Missing
+karl\audit_logs.py     186      1    99%   205
+TOTAL                                                                                     186      1    99%
+120 passed, 1 warning in 10.72s
+Name                                                                                   Stmts   Miss  Cover   Missing
+karl\playbooks.py     283      1    99%   103
+TOTAL                                                                                    283      1    99%
+105 passed, 1 warning in 10.89s
+Name                                                                                 Stmts   Miss  Cover   Missing
+karl\reports.py     212      8    96%   54-58, 176-178
+TOTAL                                                                                  212      8    96%
+112 passed, 1 warning in 5.49s
