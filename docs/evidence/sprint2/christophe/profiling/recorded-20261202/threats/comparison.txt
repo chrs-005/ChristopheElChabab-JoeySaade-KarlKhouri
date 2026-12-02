@@ -1,0 +1,23 @@
+Identical workload: 30000 rows, 100 calls, 3 timing runs.
+Returned rows in both runs: 7400
+Median seconds: 0.504101 -> 0.079524
+Before/after time ratio: 6.339
+Peak RSS MiB: 61.102 -> 59.785
+RSS samples every 0.01 s; short peaks may be missed. No general memory improvement claimed.
+Direct service functions and SQLite; HTTP, authentication and outbox excluded.
+BEFORE memory_profiler:
+Process RSS before workload: 58.805 MiB
+Peak workload RSS: 61.102 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+AFTER memory_profiler:
+Process RSS before workload: 58.941 MiB
+Peak workload RSS: 59.785 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+BEFORE query plan:
+SELECT * FROM threats WHERE severity=? AND source=? ORDER BY id
+('High', 'Feed 3')
+[(3, 0, 216, 'SCAN threats')]
+AFTER query plan:
+SELECT * FROM threats WHERE severity=? AND source=? ORDER BY id
+('High', 'Feed 3')
+[(4, 0, 61, 'SEARCH threats USING INDEX threats_severity_source (severity=? AND source=?)')]

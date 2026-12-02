@@ -1,0 +1,15 @@
+Christophe ElChabab | threats | Requirement 4 | after
+Commit: 8691bedbc54738e78c8e931269de74bc90269ee4
+Rows: 30000; identical deterministic seed; queries: 100; three unprofiled runs.
+Actual service search/list functions called directly with a controlled actor and real SQLite.
+HTTP, token decoding and outbox delivery are excluded from this workload; covered separately by pytest.
+Returned row total: 7400
+Times: [0.07952359999762848, 0.06886439999652794, 0.09687500000291038]
+Median: 0.079524 s
+Process RSS before workload: 58.941 MiB
+Peak workload RSS: 59.785 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+Query plan: [(4, 0, 61, 'SEARCH threats USING INDEX threats_severity_source (severity=? AND source=?)')]
+Python: 3.12.10 | Windows-11-10.0.26200-SP0
+Memory samples can miss short peaks; profiler overhead is excluded from the timing comparison.
+See cprofile.txt, line-profile.txt, memory.txt, coverage.txt and results.json.
