@@ -70,7 +70,7 @@ Changed, on `sprint2`, for Security Audit Logging, Security Playbook and Respons
 
 No other owner's service code was changed.
 
-Checks (2 December): Karl's suites 120 + 105 + 112 = 346 passed; the repository suite 847 passed. The 500 and 503 Postman requests were rerun against the running containers. Afterwards the database file was back to mode 644 and every renamed table was restored. The report was opened in Word: the table of contents was built, the PDF export was checked page by page and every screenshot is placed once.
+Checks (2 December): Karl's suites 120 + 105 + 112 = 337 passed; the repository suite 847 passed. The 500 and 503 Postman requests were rerun against the running containers. Afterwards the database file was back to mode 644 and every renamed table was restored. The report was opened in Word: the table of contents was built, the PDF export was checked page by page and every screenshot is placed once.
 
 Remaining: the final nine-service check (root `compose.yaml` and all Postman collections) once the team agrees on a time. The requirement 3 screenshots show Karl's three containers alone; signed-in requests appear in the Postman screenshots.
 
