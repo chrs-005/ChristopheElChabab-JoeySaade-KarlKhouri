@@ -1,0 +1,46 @@
+Timer unit: 1e-07 s
+
+Total time: 0.589419 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py
+Function: profile.<locals>.<lambda> at line 67
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    67       100    5894186.0  58941.9    100.0              query = lambda: module.search_vulnerabilities(cve_id='CVE-2026-0102', severity=None, asset_id=None, status=None, actor=admin)
+
+Total time: 0.590696 s
+File: C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\profiling\run_profile.py
+Function: profile.<locals>.work at line 73
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    73                                                   def work():
+    74         1          9.0      9.0      0.0              total = 0
+    75       101        533.0      5.3      0.0              for _ in range(REQUESTS):
+    76       100    5906413.0  59064.1    100.0                  total += len(query())
+    77         1          4.0      4.0      0.0              return total
+
+Total time: 0.531906 s
+File: C:\Users\chris\AppData\Local\Temp\christophe-profile-source-ikwfox2o\christophe\common.py
+Function: filter_records at line 120
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   120                                           def filter_records(conn, table, filters):
+   121       100       2647.0     26.5      0.0      selected = {key: value for key, value in filters.items() if value is not None}
+   122       100       5775.0     57.8      0.1      where = ' WHERE ' + ' AND '.join(f'{key}=?' for key in selected) if selected else ''
+   123       100    5310641.0  53106.4     99.8      return [row_dict(row) for row in conn.execute(f'SELECT * FROM {table}{where} ORDER BY id', list(selected.values()))]
+
+Total time: 0.588925 s
+File: C:\Users\chris\AppData\Local\Temp\christophe-profile-source-ikwfox2o\christophe\vulnerabilities.py
+Function: search_vulnerabilities at line 60
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    60                                           @app.get(f'{PREFIX}/vulnerabilities/search', response_model=list[VulnerabilityRecord],
+    61                                                    summary='Search Vulnerabilities', description='Administrator, analyst or auditor searches by CVE identifier, severity, asset and status. Filters use AND; no matches returns an empty list.')
+    62                                           def search_vulnerabilities(cve_id: str | None = None, severity: Severity | None = None, asset_id: int | None = None, status: VulnerabilityStatus | None = None, actor=Depends(current_user)):
+    63       100       2764.0     27.6      0.0      require_role(actor, ADMIN, ANALYST, AUDITOR)
+    64       200     562271.0   2811.4      9.5      with db() as conn:
+    65       100    5324212.0  53242.1     90.4          return filter_records(conn, 'vulnerabilities', dict(cve_id=cve_id, severity=severity, asset_id=asset_id, status=status))
+

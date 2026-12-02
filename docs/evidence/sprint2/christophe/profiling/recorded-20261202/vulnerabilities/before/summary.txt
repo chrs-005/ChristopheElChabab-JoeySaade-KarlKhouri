@@ -1,0 +1,15 @@
+Christophe ElChabab | vulnerabilities | Requirement 4 | before
+Commit: ea0ebe31e7d931d75e9c55c252f6e77fd9d001fb
+Rows: 30000; identical deterministic seed; queries: 100; three unprofiled runs.
+Actual service search/list functions called directly with a controlled actor and real SQLite.
+HTTP, token decoding and outbox delivery are excluded from this workload; covered separately by pytest.
+Returned row total: 10000
+Times: [0.48458360000222456, 0.5704460999986622, 0.5045055000009597]
+Median: 0.504506 s
+Process RSS before workload: 59.961 MiB
+Peak workload RSS: 61.605 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+Query plan: [(3, 0, 216, 'SCAN vulnerabilities')]
+Python: 3.12.10 | Windows-11-10.0.26200-SP0
+Memory samples can miss short peaks; profiler overhead is excluded from the timing comparison.
+See cprofile.txt, line-profile.txt, memory.txt, coverage.txt and results.json.

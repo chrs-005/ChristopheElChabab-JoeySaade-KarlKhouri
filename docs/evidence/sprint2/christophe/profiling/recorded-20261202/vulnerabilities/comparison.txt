@@ -1,0 +1,23 @@
+Identical workload: 30000 rows, 100 calls, 3 timing runs.
+Returned rows in both runs: 10000
+Median seconds: 0.504506 -> 0.128510
+Before/after time ratio: 3.926
+Peak RSS MiB: 61.605 -> 60.281
+RSS samples every 0.01 s; short peaks may be missed. No general memory improvement claimed.
+Direct service functions and SQLite; HTTP, authentication and outbox excluded.
+BEFORE memory_profiler:
+Process RSS before workload: 59.961 MiB
+Peak workload RSS: 61.605 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+AFTER memory_profiler:
+Process RSS before workload: 59.766 MiB
+Peak workload RSS: 60.281 MiB
+Sampling interval: 0.01 seconds; child process memory excluded.
+BEFORE query plan:
+SELECT * FROM vulnerabilities WHERE cve_id=? ORDER BY id
+('CVE-2026-0102',)
+[(3, 0, 216, 'SCAN vulnerabilities')]
+AFTER query plan:
+SELECT * FROM vulnerabilities WHERE cve_id=? ORDER BY id
+('CVE-2026-0102',)
+[(4, 0, 61, 'SEARCH vulnerabilities USING INDEX vulnerabilities_cve (cve_id=?)')]
