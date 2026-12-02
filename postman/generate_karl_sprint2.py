@@ -35,8 +35,18 @@ def folder(name, items, description=""):
 
 
 SAFE_500 = "pm.test('No internal details', () => pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Internal server error'}));"
-FAULT = ("Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with "
-         "`docker exec -u root audit-logs chmod 000 /data/sprint2.db`, and restored afterwards with `chmod 644`.")
+SAFE_503 = ("pm.test('Retry-After 5 and no internal details', () => { pm.expect(pm.response.headers.get('Retry-After')).to.eql('5'); "
+            "pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Service temporarily unavailable, please retry later'}); });")
+UNAVAILABLE = ("Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with "
+               "`docker exec -u root audit-logs sh -c 'chmod 000 /data/sprint2.db'`, and restored afterwards with `chmod 644`. "
+               "Team rule: a database that cannot be reached is temporary, so the answer is 503 with Retry-After.")
+
+
+def schema_fault(table):
+    return ("Controlled fault that retrying cannot fix, not a debug endpoint: before sending, a table this request needs is renamed with "
+            f"`docker exec audit-logs python -c \"import sqlite3; c=sqlite3.connect('/data/sprint2.db'); c.execute('ALTER TABLE {table} RENAME TO {table}_hidden'); c.commit()\"`, "
+            "and renamed back afterwards. The answer is a generic 500; the detail goes only to the server log.")
+
 
 audit = folder("Requirement 5 - Security Audit Logging", [
     request("400 invalid request body (action format)", "POST", "auditUrl", "/logs", "adminToken", {"action": "Bad Action", "description": "Manual note"}, 400),
@@ -44,8 +54,9 @@ audit = folder("Requirement 5 - Security Audit Logging", [
     request("401 missing token", "GET", "auditUrl", "/logs", expect=401),
     request("403 analyst cannot list all logs", "GET", "auditUrl", "/logs", "analystToken", expect=403),
     request("404 log entry does not exist", "GET", "auditUrl", "/logs/999999", "adminToken", expect=404),
-    request("500 database unavailable (controlled fault)", "GET", "auditUrl", "/logs", "adminToken", expect=500, description=FAULT, checks=[SAFE_500]),
-], "503 does not apply: Audit Logging calls no other service while answering a request.")
+    request("500 unexpected error (controlled schema fault)", "GET", "auditUrl", "/logs/1", "adminToken", expect=500, description=schema_fault("audit_logs"), checks=[SAFE_500]),
+    request("503 database unavailable (controlled fault)", "GET", "auditUrl", "/logs", "adminToken", expect=503, description=UNAVAILABLE, checks=[SAFE_503]),
+])
 
 playbooks = folder("Requirement 5 - Security Playbooks", [
     request("400 invalid category", "POST", "playbookUrl", "/playbooks", "adminToken",
@@ -56,16 +67,18 @@ playbooks = folder("Requirement 5 - Security Playbooks", [
     request("403 analyst cannot create playbooks", "POST", "playbookUrl", "/playbooks", "analystToken",
             {"name": "Phishing response", "description": "Contain a phishing campaign", "category": "Phishing", "severity": "High", "steps": []}, 403),
     request("404 playbook does not exist", "GET", "playbookUrl", "/playbooks/999999", "adminToken", expect=404),
-    request("500 database unavailable (controlled fault)", "GET", "playbookUrl", "/playbooks", "adminToken", expect=500, description=FAULT, checks=[SAFE_500]),
-], "503 does not apply: notifications and audit events go through the outbox, so no request waits for another service.")
+    request("500 unexpected error (controlled schema fault)", "GET", "playbookUrl", "/playbooks", "adminToken", expect=500, description=schema_fault("playbooks"), checks=[SAFE_500]),
+    request("503 database unavailable (controlled fault)", "GET", "playbookUrl", "/playbooks", "adminToken", expect=503, description=UNAVAILABLE, checks=[SAFE_503]),
+])
 
 reports = folder("Requirement 5 - Security Reports", [
     request("400 invalid date filter", "GET", "reportUrl", "/reports/assets?start_date=yesterday", "adminToken", expect=400),
     request("401 missing token", "GET", "reportUrl", "/reports/summary", expect=401),
     request("403 analyst cannot generate reports", "GET", "reportUrl", "/reports/summary", "analystToken", expect=403),
     request("404 unknown report", "GET", "reportUrl", "/reports/weather", "adminToken", expect=404),
-    request("500 database unavailable (controlled fault)", "GET", "reportUrl", "/reports/summary", "adminToken", expect=500, description=FAULT, checks=[SAFE_500]),
-    request("503 threats service unavailable", "GET", "reportUrl", "/reports/threats", "adminToken", expect=503,
+    request("500 unexpected error (controlled schema fault)", "GET", "reportUrl", "/reports/activity", "adminToken", expect=500, description=schema_fault("outbox"), checks=[SAFE_500]),
+    request("503 database unavailable (controlled fault)", "GET", "reportUrl", "/reports/summary", "adminToken", expect=503, description=UNAVAILABLE, checks=[SAFE_503]),
+    request("503 threats service unavailable (upstream)", "GET", "reportUrl", "/reports/threats", "adminToken", expect=503,
             description="Christophe's Threats container is not running in this deployment, so the upstream call fails."),
 ])
 

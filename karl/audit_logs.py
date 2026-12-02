@@ -44,7 +44,7 @@ def write_log(conn, action, actor_user_id=None, actor_label=None, related_servic
     return cur.lastrowid
 
 
-api_error_handler(app, record_denial=write_log, validation_status=400)
+api_error_handler(app, record_denial=write_log, validation_status=400, database_unavailable_status=503)
 
 
 class LogCreate(BaseModel):

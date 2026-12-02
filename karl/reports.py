@@ -12,7 +12,7 @@ from datetime import datetime, time as day_time, timezone
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
 
-from joey.common import api_error_handler, current_user, db, error, now, queue_audit, require_role, token_secret
+from joey.common import api_error_handler, current_user, db, error, now, queue_audit, require_role, service_secret, token_secret
 
 from .common import PREFIX, date_range, init_db
 
@@ -26,18 +26,21 @@ SOURCES = {
     "incidents": ("INCIDENT_REPORT_SOURCE", "http://127.0.0.1:8006/api/Christophe-ElChabab/incidents", "created_at"),
     "activity": ("AUDIT_REPORT_SOURCE", "http://127.0.0.1:8007/api/Karl-Khouri/logs", "occurred_at"),
 }
+# Joey Saade's services skip their general API throttle for callers that send the shared X-Service-Key; the
+# user's bearer token is still sent and checked. The key goes only to these two sources.
+PEER_KEY_SOURCES = ("users", "assets")
 CLOSED_INCIDENT = ("Resolved", "Closed")
 CLOSED_VULNERABILITY = ("Resolved", "Closed")
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    token_secret(); breaker_settings(); init_db()
+    token_secret(); service_secret(); breaker_settings(); init_db()
     yield
 
 
 app = FastAPI(title="Karl Khouri — Security Reports", lifespan=lifespan)
-api_error_handler(app, validation_status=400)
+api_error_handler(app, validation_status=400, database_unavailable_status=503)
 
 
 _client = None
@@ -179,7 +182,10 @@ def fetch(source, authorization):
 
 def call_upstream(source, url, authorization):
     try:
-        response = http_get(url, {"Authorization": authorization})
+        headers = {"Authorization": authorization}
+        if source in PEER_KEY_SOURCES:
+            headers["X-Service-Key"] = service_secret()
+        response = http_get(url, headers)
     except httpx.HTTPError as exc:
         error(503, f"{source} service is unavailable ({type(exc).__name__})")
     if response.status_code in (401, 403):

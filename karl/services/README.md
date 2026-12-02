@@ -92,9 +92,9 @@ Each recipe is a single `python` or `pyb` command, so the targets behave the sam
 
 | Service | Tests | Representative cases |
 |---|---|---|
-| Audit Logging | 119 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (400); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down; read-cache hits, invalidation by any writer and access rules |
-| Playbooks | 104 | Next-step-number rule (409/400); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration; overdue-action alerts, recipients and duplicate prevention |
-| Reports | 110 | Grouping with `Unspecified`; record timestamps parsed exactly like request dates; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/401/403; circuit breaker states, transitions and fallback; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
+| Audit Logging | 120 | Event deduplication; forged or notification keys rejected; 5-minute clock tolerance at 4 min (201) and 6 min (400); full read-permission matrix including the caller's own history; inclusive search date boundaries; permanent deletion records; immutability trigger; outbox retry after the audit service was down; read-cache hits, invalidation by any writer and access rules |
+| Playbooks | 105 | Next-step-number rule (409/400); Pending → In Progress → Completed only, earlier steps first; completion-date limits; reassignment history, notification and audit event; delete blocked while a step is in progress; IDs never reused; old-schema migration; overdue-action alerts, recipients and duplicate prevention |
+| Reports | 112 | Grouping with `Unspecified`; record timestamps parsed exactly like request dates; inclusive period filters and unreadable timestamps; CVSS average from numeric scores only; nine upstream failure shapes mapped to 503/401/403; circuit breaker states, transitions and fallback; summary marks failed sources `null`, never zero; reconciliation against the real Users and Audit Logging apps |
 
 To check that the tests catch real defects, six rules were broken one at a time in the service code. Each break made its suite fail:
 
@@ -133,7 +133,7 @@ The code was then restored.
 
 - **Network and storage:** all three join the `security-net` bridge network and mount the `sprint2-data` volume at `/data`. Both have fixed names so the other owners' containers can join them.
 - **Container addresses:** containers call each other by service name and container port, for example `AUDIT_SERVICE_URL=http://audit-logs:8007`.
-- **Report sources:** Reports reads its upstream data from the other owners' planned addresses (`http://users:8001/...`, `http://threats:8004/...`). Until those containers join, those sources answer 503.
+- **Report sources:** Reports reads its upstream data from the other owners' addresses (`http://users:8001/...`, `http://threats:8004/...`). The root `compose.yaml` runs all nine services; with only these three containers, those sources answer 503.
 - **Restarts:** every container uses `restart: unless-stopped`.
 
 ```powershell
@@ -183,6 +183,26 @@ make compare
 ```
 
 Results, the three optimisations per service and their limitations are in [`docs/evidence/sprint2/karl/profiling/`](../../docs/evidence/sprint2/karl/profiling/).
+
+## Requirement 5: Status codes
+
+All three services return errors as `{"status": "error", "message": "..."}` through the shared `api_error_handler` (`joey/common.py`):
+
+| Code | When |
+|---|---|
+| 400 | Invalid input: request-body and parameter validation (`validation_status=400`), unknown fields, bad dates or filters |
+| 401 | Missing, invalid or expired token; wrong service key |
+| 403 | The caller's role may not perform the operation |
+| 404 | The record or route does not exist |
+| 409 | Conflict or invalid workflow transition (Playbooks) |
+| 500 | Unexpected error that retrying cannot fix, for example a table the request needs is missing. Generic message; the detail goes only to the server log |
+| 503 | Temporarily unavailable, with `Retry-After: 5`: the database cannot be reached ("unable to open", locked, busy, disk I/O or read-only; `database_unavailable_status=503`). Reports also answers 503 when an upstream service fails or its circuit is open |
+
+The 503 rule for an unreachable database is the team's rule for all nine services (agreed with Joey Saade and Christophe El Chabab on 2 December 2026).
+
+Each suite tests both server-side cases with controlled faults: the database path pointing at a folder gives 503 with `Retry-After`, and a renamed table gives the generic 500. Neither response contains a path, a SQLite message or a traceback.
+
+**Users throttle.** Reports sends the shared `X-Service-Key` with its calls to the Users and Assets lists, next to the user's token. Joey Saade's Users service then leaves those calls out of its per-address API limit (120 requests per minute), which would otherwise count every report against one limit, because all Reports calls come from one container.
 
 ## Enhancement: Circuit breaker on Security Reports
 

@@ -7,7 +7,7 @@
   "item": [
     {
       "name": "Requirement 5 - Security Audit Logging",
-      "description": "503 does not apply: Audit Logging calls no other service while answering a request.",
+      "description": "",
       "item": [
         {
           "name": "400 invalid request body (action format)",
@@ -172,12 +172,12 @@
           ]
         },
         {
-          "name": "500 database unavailable (controlled fault)",
+          "name": "500 unexpected error (controlled schema fault)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{auditUrl}}/logs",
-            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs chmod 000 /data/sprint2.db`, and restored afterwards with `chmod 644`.",
+            "url": "{{auditUrl}}/logs/1",
+            "description": "Controlled fault that retrying cannot fix, not a debug endpoint: before sending, a table this request needs is renamed with `docker exec audit-logs python -c \"import sqlite3; c=sqlite3.connect('/data/sprint2.db'); c.execute('ALTER TABLE audit_logs RENAME TO audit_logs_hidden'); c.commit()\"`, and renamed back afterwards. The answer is a generic 500; the detail goes only to the server log.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -202,12 +202,44 @@
               }
             }
           ]
+        },
+        {
+          "name": "503 database unavailable (controlled fault)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{auditUrl}}/logs",
+            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs sh -c 'chmod 000 /data/sprint2.db'`, and restored afterwards with `chmod 644`. Team rule: a database that cannot be reached is temporary, so the answer is 503 with Retry-After.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('Retry-After 5 and no internal details', () => { pm.expect(pm.response.headers.get('Retry-After')).to.eql('5'); pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Service temporarily unavailable, please retry later'}); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
       "name": "Requirement 5 - Security Playbooks",
-      "description": "503 does not apply: notifications and audit events go through the outbox, so no request waits for another service.",
+      "description": "",
       "item": [
         {
           "name": "400 invalid category",
@@ -400,12 +432,12 @@
           ]
         },
         {
-          "name": "500 database unavailable (controlled fault)",
+          "name": "500 unexpected error (controlled schema fault)",
           "request": {
             "method": "GET",
             "header": [],
             "url": "{{playbookUrl}}/playbooks",
-            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs chmod 000 /data/sprint2.db`, and restored afterwards with `chmod 644`.",
+            "description": "Controlled fault that retrying cannot fix, not a debug endpoint: before sending, a table this request needs is renamed with `docker exec audit-logs python -c \"import sqlite3; c=sqlite3.connect('/data/sprint2.db'); c.execute('ALTER TABLE playbooks RENAME TO playbooks_hidden'); c.commit()\"`, and renamed back afterwards. The answer is a generic 500; the detail goes only to the server log.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -426,6 +458,38 @@
                   "pm.test('Status 500', () => pm.response.to.have.status(500));",
                   "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
                   "pm.test('No internal details', () => pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Internal server error'}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 database unavailable (controlled fault)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{playbookUrl}}/playbooks",
+            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs sh -c 'chmod 000 /data/sprint2.db'`, and restored afterwards with `chmod 644`. Team rule: a database that cannot be reached is temporary, so the answer is 503 with Retry-After.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('Retry-After 5 and no internal details', () => { pm.expect(pm.response.headers.get('Retry-After')).to.eql('5'); pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Service temporarily unavailable, please retry later'}); });"
                 ]
               }
             }
@@ -555,12 +619,12 @@
           ]
         },
         {
-          "name": "500 database unavailable (controlled fault)",
+          "name": "500 unexpected error (controlled schema fault)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{reportUrl}}/reports/summary",
-            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs chmod 000 /data/sprint2.db`, and restored afterwards with `chmod 644`.",
+            "url": "{{reportUrl}}/reports/activity",
+            "description": "Controlled fault that retrying cannot fix, not a debug endpoint: before sending, a table this request needs is renamed with `docker exec audit-logs python -c \"import sqlite3; c=sqlite3.connect('/data/sprint2.db'); c.execute('ALTER TABLE outbox RENAME TO outbox_hidden'); c.commit()\"`, and renamed back afterwards. The answer is a generic 500; the detail goes only to the server log.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -587,7 +651,39 @@
           ]
         },
         {
-          "name": "503 threats service unavailable",
+          "name": "503 database unavailable (controlled fault)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportUrl}}/reports/summary",
+            "description": "Controlled fault, not a debug endpoint: before sending, the shared database file is made unreadable with `docker exec -u root audit-logs sh -c 'chmod 000 /data/sprint2.db'`, and restored afterwards with `chmod 644`. Team rule: a database that cannot be reached is temporary, so the answer is 503 with Retry-After.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Error body has status and message', () => { const b = pm.response.json(); pm.expect(b.status).to.eql('error'); pm.expect(b.message).to.be.a('string'); });",
+                  "pm.test('Retry-After 5 and no internal details', () => { pm.expect(pm.response.headers.get('Retry-After')).to.eql('5'); pm.expect(pm.response.json()).to.eql({status: 'error', message: 'Service temporarily unavailable, please retry later'}); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "503 threats service unavailable (upstream)",
           "request": {
             "method": "GET",
             "header": [],

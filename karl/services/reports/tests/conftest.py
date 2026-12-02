@@ -57,6 +57,8 @@ class Upstream:
 
 @pytest.fixture
 def upstream(monkeypatch):
+    # Reports sends the shared service key to Users and Assets, so direct fetch() tests need it even without an app.
+    monkeypatch.setenv("SERVICE_AUTH_SECRET", testkit.SERVICE_SECRET)
     fake = Upstream()
     monkeypatch.setattr(reports, "http_get", fake.get)
     return fake

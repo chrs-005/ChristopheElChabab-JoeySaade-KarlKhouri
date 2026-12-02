@@ -135,7 +135,8 @@ def test_fetch_accepts_lists_and_wrapped_lists(upstream, body):
 def test_fetch_uses_configured_url_and_forwards_the_callers_token(upstream, monkeypatch):
     monkeypatch.setenv("ASSET_REPORT_SOURCE", "http://assets.internal:9000/api/Joey-Saade/assets")
     reports.fetch("assets", "Bearer caller-token")
-    assert upstream.calls == [("http://assets.internal:9000/api/Joey-Saade/assets", {"Authorization": "Bearer caller-token"})]
+    assert upstream.calls == [("http://assets.internal:9000/api/Joey-Saade/assets",
+                               {"Authorization": "Bearer caller-token", "X-Service-Key": testkit.SERVICE_SECRET})]
 
 
 def test_unconfigured_source_is_unavailable(upstream, monkeypatch):
@@ -393,14 +394,52 @@ def test_invalid_breaker_settings_stop_startup(monkeypatch, variable, value):
         reports.breaker_settings()
 
 
-# ---------------------------------------------------------------- requirement 5: unexpected server error
+# ---------------------------------------------------------------- requirement 5: database unavailable (503) and unexpected error (500)
 
-def test_database_fault_returns_a_safe_500(people, tmp_path, monkeypatch):
-    """Controlled fault: the database path becomes a folder, so SQLite cannot open it while the service runs."""
+def test_unreachable_database_returns_503_with_retry_after(people, tmp_path, monkeypatch):
+    """Controlled fault: the database path becomes a folder, so SQLite cannot open it. Team rule: a database that cannot
+    be reached is temporary, so the answer is 503 with Retry-After, and no internal detail."""
     from fastapi.testclient import TestClient
     with TestClient(reports.app, raise_server_exceptions=False) as faulty:
         monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
         response = faulty.get(url("/reports/summary"), headers=people["admin"]["headers"])
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "5"
+    assert response.json() == {"status": "error", "message": "Service temporarily unavailable, please retry later"}
+    assert str(tmp_path) not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text
+
+
+def test_schema_fault_returns_a_safe_500(people, upstream, monkeypatch):
+    """Controlled fault that retrying cannot fix: a table the request needs is renamed away, so the answer is a
+    generic 500 with no internal detail."""
+    import os
+    import sqlite3
+    from fastapi.testclient import TestClient
+    with TestClient(reports.app, raise_server_exceptions=False) as faulty:
+        conn = sqlite3.connect(os.environ["DATABASE_PATH"])
+        conn.execute("ALTER TABLE outbox RENAME TO outbox_hidden")
+        conn.commit()
+        conn.close()
+        response = faulty.get(url("/reports/summary"), headers=people["admin"]["headers"])
     assert response.status_code == 500
     assert response.json() == {"status": "error", "message": "Internal server error"}
-    assert str(tmp_path) not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text
+    assert "outbox" not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text
+
+
+# ---------------------------------------------------------------- Users API throttle exemption for peer services
+
+def test_users_and_assets_calls_carry_the_service_key_and_the_user_token(client, people, upstream):
+    """Joey Saade's Users service skips its per-address API throttle for callers with the shared X-Service-Key; every
+    Reports call comes from one container, so Reports sends the key to Users and Assets only, next to the user's token."""
+    import testkit
+    response = client.get(url("/reports/summary"), headers=people["admin"]["headers"])
+    assert response.status_code == 200
+    sent = {source: headers for called, headers in upstream.calls
+            for source, (_, default, _) in reports.SOURCES.items() if called.endswith(default.split("/api/", 1)[1])}
+    assert set(sent) == set(reports.SOURCES)
+    for source, headers in sent.items():
+        assert headers["Authorization"] == people["admin"]["headers"]["Authorization"]
+        if source in ("users", "assets"):
+            assert headers["X-Service-Key"] == testkit.SERVICE_SECRET
+        else:
+            assert "X-Service-Key" not in headers

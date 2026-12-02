@@ -448,14 +448,33 @@ def test_replaced_database_with_the_same_counter_is_not_served_from_cache(client
     assert response.headers["X-Cache"] == "MISS" and response.json() == [] and first.json() != []
 
 
-# ---------------------------------------------------------------- requirement 5: unexpected server error
+# ---------------------------------------------------------------- requirement 5: database unavailable (503) and unexpected error (500)
 
-def test_database_fault_returns_a_safe_500(people, tmp_path, monkeypatch):
-    """Controlled fault: the database path becomes a folder, so SQLite cannot open it while the service runs."""
+def test_unreachable_database_returns_503_with_retry_after(people, tmp_path, monkeypatch):
+    """Controlled fault: the database path becomes a folder, so SQLite cannot open it. Team rule: a database that cannot
+    be reached is temporary, so the answer is 503 with Retry-After, and no internal detail."""
     from fastapi.testclient import TestClient
     with TestClient(audit_logs.app, raise_server_exceptions=False) as faulty:
         monkeypatch.setenv("DATABASE_PATH", str(tmp_path))
         response = faulty.get(url("/logs"), headers=people["admin"]["headers"])
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == "5"
+    assert response.json() == {"status": "error", "message": "Service temporarily unavailable, please retry later"}
+    assert str(tmp_path) not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text
+
+
+def test_schema_fault_returns_a_safe_500(people, monkeypatch):
+    """Controlled fault that retrying cannot fix: a table the request needs is renamed away, so the answer is a
+    generic 500 with no internal detail."""
+    import os
+    import sqlite3
+    from fastapi.testclient import TestClient
+    with TestClient(audit_logs.app, raise_server_exceptions=False) as faulty:
+        conn = sqlite3.connect(os.environ["DATABASE_PATH"])
+        conn.execute("ALTER TABLE audit_logs RENAME TO audit_logs_hidden")
+        conn.commit()
+        conn.close()
+        response = faulty.get(url("/logs"), headers=people["admin"]["headers"])
     assert response.status_code == 500
     assert response.json() == {"status": "error", "message": "Internal server error"}
-    assert str(tmp_path) not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text
+    assert "audit_logs" not in response.text and "sqlite" not in response.text.lower() and "Traceback" not in response.text
