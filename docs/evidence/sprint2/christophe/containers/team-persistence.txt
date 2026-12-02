@@ -1,0 +1,26 @@
+Christophe ElChabab | requirement 3 | final team images, separate test database, persistent sprint2-data volume
+GET 8101/api/Joey-Saade/users: HTTP 200
+GET 8102/api/Joey-Saade/assets: HTTP 200
+GET 8106/api/Christophe-ElChabab/incidents: HTTP 200
+POST 8104/api/Christophe-ElChabab/threats: HTTP 201
+docker compose stop threats: exit 0
+docker compose start threats: exit 0
+docker compose restart threats: exit 0
+GET 8104/api/Christophe-ElChabab/threats/5: HTTP 200
+PASS threats: the same record and values survived stop/start/restart.
+DELETE 8104/api/Christophe-ElChabab/threats/5: HTTP 200
+POST 8105/api/Christophe-ElChabab/vulnerabilities: HTTP 201
+docker compose stop vulnerabilities: exit 0
+docker compose start vulnerabilities: exit 0
+docker compose restart vulnerabilities: exit 0
+GET 8105/api/Christophe-ElChabab/vulnerabilities/1: HTTP 200
+PASS vulnerabilities: the same record and values survived stop/start/restart.
+DELETE 8105/api/Christophe-ElChabab/vulnerabilities/1: HTTP 200
+POST 8106/api/Christophe-ElChabab/incidents: HTTP 201
+docker compose stop incidents: exit 0
+docker compose start incidents: exit 0
+docker compose restart incidents: exit 0
+GET 8106/api/Christophe-ElChabab/incidents/4: HTTP 200
+PASS incidents: the same record and values survived stop/start/restart.
+Removed only the disposable incident fixture directly from the controlled test database; the API has no incident DELETE route.
+DELETE 8102/api/Joey-Saade/assets/2: HTTP 200

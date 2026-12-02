@@ -1,0 +1,37 @@
+Actual nine-service team Compose, separate controlled database.
+Peer source/collection files unchanged; faults applied only to disposable test data and restored after each case.
+joey | requirement 5: normal 400/401/403/404 cases: 17 requests, 35 assertions, 0 failures
+joey | Users 500 schema fault (controlled): 1 requests, 3 assertions, 0 failures
+joey | Users 503 database unavailable (controlled): 1 requests, 3 assertions, 0 failures
+joey | Assets 500 schema fault (controlled): 1 requests, 3 assertions, 0 failures
+joey | Assets 503 database unavailable (controlled): 1 requests, 3 assertions, 0 failures
+joey | Notifications 500 schema fault (controlled): 1 requests, 3 assertions, 0 failures
+joey | Notifications 503 database unavailable (controlled): 1 requests, 3 assertions, 0 failures
+karl | requirement 5: normal 400/401/403/404 cases: 14 requests, 28 assertions, 0 failures
+karl | 500 unexpected error (controlled schema fault): 1 requests, 3 assertions, 0 failures
+karl | 503 database unavailable (controlled fault): 1 requests, 3 assertions, 0 failures
+karl | 500 unexpected error (controlled schema fault): 1 requests, 3 assertions, 0 failures
+karl | 503 database unavailable (controlled fault): 1 requests, 3 assertions, 0 failures
+karl | 500 unexpected error (controlled schema fault): 1 requests, 3 assertions, 0 failures
+karl | 503 database unavailable (controlled fault): 1 requests, 3 assertions, 0 failures
+karl | 503 threats service unavailable (upstream): 1 requests, 2 assertions, 0 failures
+karl | Enhancement - Caching (Audit Logging) endpoint flow (no artificial ageing): 6 requests, 8 assertions, 0 failures
+karl | Enhancement - Incomplete workflow alerts (Playbooks) endpoint flow (no artificial ageing): 4 requests, 4 assertions, 0 failures
+joey | health and readiness: healthy: 2 requests, 5 assertions, 0 failures
+joey | readiness 503, liveness 200 while database inaccessible: 2 requests, 5 assertions, 0 failures
+joey | readiness 503 for missing schema: 1 requests, 3 assertions, 0 failures
+joey | provider delivery succeeds: 2 requests, 4 assertions, 0 failures
+joey | provider outage: notification stored, delivery pending: 2 requests, 4 assertions, 2 failures
+
+Provider timing follow-up: the first immediate GET observed the valid in-flight state "sending". The provider call has a three-second timeout. Repeated the scenario, waited for the send to settle, then ran the original pending/recovery assertions unchanged.
+joey | provider delivery succeeds: 2 requests, 4 assertions, 0 failures
+joey | provider outage: creation still succeeds: 1 requests, 2 assertions, 0 failures
+joey | provider outage: pending delivery after in-flight send finishes: 2 requests, 3 assertions, 0 failures
+joey | provider recovery and retry: 2 requests, 4 assertions, 0 failures
+
+Final checks with production rate limits restored:
+joey | rate limit: five wrong logins, blocked correct password, registration flood: 10 requests, 17 assertions, 0 failures
+Production limits confirmed: login 401,401,401,401,401,429; registration 201,201,201,429.
+Reports circuit breaker: healthy 200, three upstream failures 503, then immediate circuit-open 503.
+Reports recovery after reset: trial request 200; normal activity report restored.
+karl | original circuit-breaker collection requests after recovery: 2 requests, 1 assertions, 0 failures

@@ -1,8 +1,8 @@
 Christophe ElChabab | requirement 5 | controlled database failures on the actual applications
 GET /api/Christophe-ElChabab/threats: HTTP 500 | {"status":"error","message":"Internal server error"}
-GET /api/Christophe-ElChabab/threats: HTTP 503 | {"status":"error","message":"Database temporarily unavailable"}
+GET /api/Christophe-ElChabab/threats: HTTP 503 | {"status":"error","message":"Service temporarily unavailable, please retry later"}
 GET /api/Christophe-ElChabab/vulnerabilities: HTTP 500 | {"status":"error","message":"Internal server error"}
-GET /api/Christophe-ElChabab/vulnerabilities: HTTP 503 | {"status":"error","message":"Database temporarily unavailable"}
+GET /api/Christophe-ElChabab/vulnerabilities: HTTP 503 | {"status":"error","message":"Service temporarily unavailable, please retry later"}
 GET /api/Christophe-ElChabab/incidents: HTTP 500 | {"status":"error","message":"Internal server error"}
-GET /api/Christophe-ElChabab/incidents: HTTP 503 | {"status":"error","message":"Database temporarily unavailable"}
+GET /api/Christophe-ElChabab/incidents: HTTP 503 | {"status":"error","message":"Service temporarily unavailable, please retry later"}
 PASS: all six controlled server/database failures returned safe JSON and passed their Postman assertions.

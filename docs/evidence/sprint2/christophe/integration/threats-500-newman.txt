@@ -1,10 +1,10 @@
-(node:40288) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:13968) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Sprint II - Christophe controlled database faults
 
 □ HTTP 500
 └ Unexpected database schema error
-  GET http://127.0.0.1:8200/api/Christophe-ElChabab/threats [500 Internal Server Error, 196B, 41ms]
+  GET http://127.0.0.1:8200/api/Christophe-ElChabab/threats [500 Internal Server Error, 196B, 46ms]
   √  Expected HTTP 500
   √  Clear error response
 
@@ -21,9 +21,9 @@ Sprint II - Christophe controlled database faults
 ├─────────────────────────┼──────────────────┼──────────────────┤
 │              assertions │                2 │                0 │
 ├─────────────────────────┴──────────────────┴──────────────────┤
-│ total run duration: 78ms                                      │
+│ total run duration: 86ms                                      │
 ├───────────────────────────────────────────────────────────────┤
 │ total data received: 52B (approx)                             │
 ├───────────────────────────────────────────────────────────────┤
-│ average response time: 41ms [min: 41ms, max: 41ms, s.d.: 0µs] │
+│ average response time: 46ms [min: 46ms, max: 46ms, s.d.: 0µs] │
 └───────────────────────────────────────────────────────────────┘

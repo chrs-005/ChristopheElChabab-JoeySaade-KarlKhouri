@@ -1,12 +1,13 @@
-(node:43472) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:30852) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Sprint II - Christophe controlled database faults
 
 □ HTTP 503
 └ Database temporarily unavailable
-  GET http://127.0.0.1:8200/api/Christophe-ElChabab/incidents [503 Service Unavailable, 205B, 28ms]
+  GET http://127.0.0.1:8200/api/Christophe-ElChabab/incidents [503 Service Unavailable, 240B, 24ms]
   √  Expected HTTP 503
   √  Clear error response
+  √  Temporary database fault follows team retry rule
 
 ┌─────────────────────────┬──────────────────┬──────────────────┐
 │                         │         executed │           failed │
@@ -19,11 +20,11 @@ Sprint II - Christophe controlled database faults
 ├─────────────────────────┼──────────────────┼──────────────────┤
 │      prerequest-scripts │                0 │                0 │
 ├─────────────────────────┼──────────────────┼──────────────────┤
-│              assertions │                2 │                0 │
+│              assertions │                3 │                0 │
 ├─────────────────────────┴──────────────────┴──────────────────┤
-│ total run duration: 54ms                                      │
+│ total run duration: 60ms                                      │
 ├───────────────────────────────────────────────────────────────┤
-│ total data received: 63B (approx)                             │
+│ total data received: 82B (approx)                             │
 ├───────────────────────────────────────────────────────────────┤
-│ average response time: 28ms [min: 28ms, max: 28ms, s.d.: 0µs] │
+│ average response time: 24ms [min: 24ms, max: 24ms, s.d.: 0µs] │
 └───────────────────────────────────────────────────────────────┘

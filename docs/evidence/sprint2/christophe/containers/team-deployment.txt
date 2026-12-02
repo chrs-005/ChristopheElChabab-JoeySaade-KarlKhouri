@@ -1,0 +1,138 @@
+[
+  {
+    "service": "threats",
+    "image": "christophe-elchabab/threats:2.0.0",
+    "image_id": "sha256:71fadafd16d26022ab2f8881ae34e115c8db58ffaa6ce56320bc159ec424cf33",
+    "command": [
+      "python",
+      "-m",
+      "uvicorn",
+      "christophe.threats:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8004"
+    ],
+    "user": "app",
+    "ports": {
+      "8004/tcp": [
+        {
+          "HostIp": "0.0.0.0",
+          "HostPort": "8104"
+        },
+        {
+          "HostIp": "::",
+          "HostPort": "8104"
+        }
+      ]
+    },
+    "networks": [
+      "security-net"
+    ],
+    "volumes": [
+      {
+        "name": "sprint2-data",
+        "destination": "/data",
+        "rw": true
+      }
+    ],
+    "state": "running",
+    "health": "healthy",
+    "nonsecret_settings": {
+      "NOTIFICATION_SERVICE_URL": "http://notifications:8003",
+      "AUDIT_SERVICE_URL": "http://audit-logs:8007",
+      "THREAT_FEED_URL": "http://host.docker.internal:8204/",
+      "DATABASE_PATH": "/data/christophe-team-finalcheck-20261202.db"
+    }
+  },
+  {
+    "service": "vulnerabilities",
+    "image": "christophe-elchabab/vulnerabilities:2.0.0",
+    "image_id": "sha256:f309b809bf17c07e68a2c5c1c84523fd1498232cad85f934745b03ca0c20db73",
+    "command": [
+      "python",
+      "-m",
+      "uvicorn",
+      "christophe.vulnerabilities:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8005"
+    ],
+    "user": "app",
+    "ports": {
+      "8005/tcp": [
+        {
+          "HostIp": "0.0.0.0",
+          "HostPort": "8105"
+        },
+        {
+          "HostIp": "::",
+          "HostPort": "8105"
+        }
+      ]
+    },
+    "networks": [
+      "security-net"
+    ],
+    "volumes": [
+      {
+        "name": "sprint2-data",
+        "destination": "/data",
+        "rw": true
+      }
+    ],
+    "state": "running",
+    "health": "healthy",
+    "nonsecret_settings": {
+      "DATABASE_PATH": "/data/christophe-team-finalcheck-20261202.db",
+      "NOTIFICATION_SERVICE_URL": "http://notifications:8003",
+      "AUDIT_SERVICE_URL": "http://audit-logs:8007"
+    }
+  },
+  {
+    "service": "incidents",
+    "image": "christophe-elchabab/incidents:2.0.0",
+    "image_id": "sha256:5c6ad56fac91b110c2dda416b50bfd3bdabe1b0e5e1cba1dc341eeadc1c4e73a",
+    "command": [
+      "python",
+      "-m",
+      "uvicorn",
+      "christophe.incidents:app",
+      "--host",
+      "0.0.0.0",
+      "--port",
+      "8006"
+    ],
+    "user": "app",
+    "ports": {
+      "8006/tcp": [
+        {
+          "HostIp": "0.0.0.0",
+          "HostPort": "8106"
+        },
+        {
+          "HostIp": "::",
+          "HostPort": "8106"
+        }
+      ]
+    },
+    "networks": [
+      "security-net"
+    ],
+    "volumes": [
+      {
+        "name": "sprint2-data",
+        "destination": "/data",
+        "rw": true
+      }
+    ],
+    "state": "running",
+    "health": "starting",
+    "nonsecret_settings": {
+      "AUDIT_SERVICE_URL": "http://audit-logs:8007",
+      "DATABASE_PATH": "/data/christophe-team-finalcheck-20261202.db",
+      "NOTIFICATION_SERVICE_URL": "http://notifications:8003"
+    }
+  }
+]

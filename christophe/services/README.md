@@ -19,7 +19,7 @@ PyBuilder metadata identifies Christophe ElChabab, version 2.0.0 and the service
 
 Generated files include `target/dist/<package>-2.0.0/setup.py`, its `dist/` wheel/source archive, and `target/reports/pytest-junit.xml` and `pytest-output.txt`. Inspect these alongside successful commands when taking the required generated-file screenshots.
 
-Current focused suites: Threats 27, Vulnerabilities 26, Incidents 16 tests; all 69 passed with no failures/skips. Fixtures use disposable databases, test-only credentials and controlled actors. They cover valid/invalid inputs, roles, missing resources, lifecycle rules, ownership, feed limits/failures and bookmark isolation. `pytest.raises` checks model/business exceptions. Real peer delivery is checked separately over HTTP and Docker.
+Current focused suites: Threats 32, Vulnerabilities 31, Incidents 21 tests; all 84 passed with no failures/skips. Fixtures use disposable databases, test-only credentials and controlled actors. They cover valid/invalid inputs, roles, missing resources, lifecycle rules, ownership, feed limits/failures and bookmark isolation. `pytest.raises` checks model/business exceptions. Real peer delivery is checked separately over HTTP and Docker.
 
 ## Containers and integration
 
@@ -35,15 +35,15 @@ docker compose --env-file .env start threats
 docker compose --env-file .env restart incidents
 ```
 
-Joey integrates these three entries into the team deployment. Images are `christophe-elchabab/<service>:2.0.0`; host/container ports are 8104/8004, 8105/8005 and 8106/8006. Containers use `security-net`, the persistent `sprint2-data` volume and `/data/sprint2.db`. Runtime UID 10001 matches Karl's images. Secrets are supplied at runtime and excluded from build contexts.
+The root `compose.yaml` now includes these three entries and Karl's fragment for the complete team deployment. Images are `christophe-elchabab/<service>:2.0.0`; host/container ports are 8104/8004, 8105/8005 and 8106/8006. Containers use `security-net`, the persistent `sprint2-data` volume and `/data/sprint2.db`. Runtime UID 10001 matches Karl's images. Secrets are supplied at runtime and excluded from build contexts.
 
 The audit and notification URLs are `http://audit-logs:8007` and `http://notifications:8003`. Events retain the original field names; missing peers leave them queued. Reports continue receiving JSON lists, original fields and ISO timestamps. Administrator/auditor list access and analyst/employee incident scope are preserved.
 
-The container verification used the three built images and ran the existing peer implementations from read-only mounts. It did not supply replacement implementations for Joey or Karl. Its separate database was `/data/christophe-container-check.db`, preserving demonstration data. Actual network, persistence, port, status and log outputs are in [container evidence](../../docs/evidence/sprint2/christophe/containers/).
+The earlier container verification used the three built images and ran the existing peer implementations from read-only mounts. It did not supply replacement implementations for Joey or Karl. Its separate database was `/data/christophe-container-check.db`, preserving demonstration data. Actual network, persistence, port, status and log outputs are in [container evidence](../../docs/evidence/sprint2/christophe/containers/).
 
 ## HTTP error handling
 
-All services return consistent JSON error bodies. Invalid/missing fields and invalid references return 400; missing/invalid credentials return 401; role/ownership denial returns 403; unknown resources return 404. Unexpected errors return a safe 500; unavailable database/dependency failures return 503. Existing duplicate and lifecycle conflicts retain 409. OpenAPI documents the implemented 400 validation response.
+All services return consistent JSON error bodies. Invalid/missing fields and invalid references return 400; missing/invalid credentials return 401; role/ownership denial returns 403; unknown resources return 404. Unexpected errors return a safe 500; unavailable database/dependency failures return 503. All nine services now opt in to the shared temporary-database rule: an unreachable, locked, busy, read-only or I/O-failed database returns `503`, `Retry-After: 5` and `Service temporarily unavailable, please retry later`. A missing table remains a safe `500`. Christophe's previous validation opt-in already returned `400`; it was retained. Existing duplicate and lifecycle conflicts retain 409. OpenAPI documents the implemented 400 validation response.
 
 The normal Postman collection demonstrates 400/401/403/404 on all three services. For reproducible 500/503 cases, run from the repository root:
 
@@ -97,9 +97,26 @@ Replay uses a temporary Git export outside the repository. Complete labels canno
 
 Import `postman/christophe.collection.json` and its environment template. Fill administrator credentials and `newUserPassword` privately; select that environment. URLs default to ports 8101-8109. Run folders in order, with Cleanup last. Setup calls Joey's existing APIs to obtain real users, roles, tokens and an asset. The enhancements and error-distinction folders exercise Christophe's implementation; peer integration calls verify actual delivery/reports.
 
-The container-backed run completed 128 requests and 293 assertions with zero failures. Six separate controlled database-fault runs also passed. Those are execution checks, not substitutes for the required screenshots.
+The earlier container-backed run completed 128 requests and 293 assertions with zero failures. After the latest teammate integration, the actual root Compose deployment passed 122 requests and 281 assertions with Cleanup deferred to retain users/assets for peer checks. The final complete collection, including Cleanup, then passed 128 requests and 293 assertions at production limits on the fresh `/data/christophe-team-finalcheck-20261202.db` database. Setup now spaces registrations by 21 seconds; the waiting time respects the three-per-minute rule. The complete current Pytest run passed 862 tests with no failures/skips. Current module coverage is Threats 97%, Vulnerabilities 97% and Incidents 100%. Six separate controlled database-fault runs also passed. Those are execution checks, not substitutes for the required screenshots. The current combined-deployment and peer-check outputs are in `docs/evidence/sprint2/christophe/integration/team-*.txt`. Peer checks use `/data/christophe-team-check-20261202.db`; the final complete run and current deployment use `/data/christophe-team-finalcheck-20261202.db`. Both are separate from earlier demonstration databases. Users limits were raised only during the high-volume automated collection run, then restored to their production defaults. An immediate provider status query observed `sending`; after its three-second timeout, the original pending/recovery assertions passed. Do not interpret an in-flight send as a completed failure.
 
 For each service, capture build/test execution and generated-file contents; container build/status/logs/ports/stop-restart/persistence; CPU/line/memory/coverage and before/after analysis; the six HTTP status cases; and its assigned enhancement's success/failure behaviour. Captions identify `Christophe ElChabab | service | requirement | operation`. Put screenshots beside their explanations in the Word report, including both sprints' Git-history images. No fixed screenshot count is prescribed.
+
+For the first capture, open PowerShell and run:
+
+```powershell
+Set-Location 'C:\1Christophe\AUB\FALL 2026-2027\EECE 435L\Final Project\ChristopheElChabab-JoeySaade-KarlKhouri\christophe\services\threats'
+$env:PATH = "$env:LOCALAPPDATA\Sprint2-Tools\make;$PWD\..\.venv\Scripts;$env:PATH"
+make help
+```
+
+Capture the command and the Threat Intelligence targets. Then run `make package` and capture its start and successful end: 32 tests passed, wheel/source distributions, installed-wheel check and `BUILD SUCCESSFUL`. Run `make test` for the detailed test names and result. For generated-file evidence, inspect:
+
+```powershell
+Get-Content .\target\dist\christophe-elchabab-threats-2.0.0\setup.py
+Get-ChildItem .\target\dist\christophe-elchabab-threats-2.0.0\dist
+```
+
+Save genuine captures under `docs/evidence/sprint2/christophe/screenshots/`. Repeat the build/test/generated-file sequence from `../vulnerabilities` (31 tests) and `../incidents` (21 tests), substituting each package name. Later capture Docker, profiling, Postman and the three enhancements, then both sprints' Git history. Finish the report only after placing those captures beside the matching explanations. Source-code images alone are not execution evidence.
 
 Use `Christophe ElChabab-Joey Saade-Karl Khouri-Sprint2.docx` for the combined report. Screenshots/report integration remain pending. Check all files before the single permitted Moodle submission.
 

@@ -1,0 +1,45 @@
+vulnerabilities-1  | INFO:     Waiting for application shutdown.
+incidents-1        | INFO:     172.24.0.1:51490 - "POST /api/Christophe-ElChabab/incidents HTTP/1.1" 201 Created
+vulnerabilities-1  | INFO:     Application shutdown complete.
+incidents-1        | INFO:     Shutting down
+incidents-1        | INFO:     Waiting for application shutdown.
+incidents-1        | INFO:     Application shutdown complete.
+vulnerabilities-1  | INFO:     Finished server process [1]
+incidents-1        | INFO:     Finished server process [1]
+incidents-1        | INFO:     Started server process [1]
+incidents-1        | INFO:     Waiting for application startup.
+incidents-1        | INFO:     Application startup complete.
+incidents-1        | INFO:     Uvicorn running on http://0.0.0.0:8006 (Press CTRL+C to quit)
+incidents-1        | INFO:     127.0.0.1:52538 - "GET /openapi.json HTTP/1.1" 200 OK
+incidents-1        | INFO:     Started server process [1]
+vulnerabilities-1  | INFO:     Started server process [1]
+incidents-1        | INFO:     Waiting for application startup.
+vulnerabilities-1  | INFO:     Waiting for application startup.
+vulnerabilities-1  | INFO:     Application startup complete.
+incidents-1        | INFO:     Application startup complete.
+incidents-1        | INFO:     Uvicorn running on http://0.0.0.0:8006 (Press CTRL+C to quit)
+incidents-1        | INFO:     172.24.0.1:53422 - "GET /api/Christophe-ElChabab/incidents/4 HTTP/1.1" 200 OK
+vulnerabilities-1  | INFO:     Uvicorn running on http://0.0.0.0:8005 (Press CTRL+C to quit)
+vulnerabilities-1  | INFO:     127.0.0.1:53678 - "GET /openapi.json HTTP/1.1" 200 OK
+vulnerabilities-1  | INFO:     Started server process [1]
+vulnerabilities-1  | INFO:     Waiting for application startup.
+vulnerabilities-1  | INFO:     Application startup complete.
+vulnerabilities-1  | INFO:     Uvicorn running on http://0.0.0.0:8005 (Press CTRL+C to quit)
+vulnerabilities-1  | INFO:     172.24.0.1:37682 - "GET /api/Christophe-ElChabab/vulnerabilities/1 HTTP/1.1" 200 OK
+vulnerabilities-1  | INFO:     172.24.0.1:37690 - "DELETE /api/Christophe-ElChabab/vulnerabilities/1 HTTP/1.1" 200 OK
+vulnerabilities-1  | INFO:     127.0.0.1:56358 - "GET /openapi.json HTTP/1.1" 200 OK
+threats-1          | INFO:     Application shutdown complete.
+threats-1          | INFO:     Finished server process [1]
+threats-1          | INFO:     Started server process [1]
+threats-1          | INFO:     Waiting for application startup.
+threats-1          | INFO:     Application startup complete.
+threats-1          | INFO:     Uvicorn running on http://0.0.0.0:8004 (Press CTRL+C to quit)
+threats-1          | INFO:     127.0.0.1:53680 - "GET /openapi.json HTTP/1.1" 200 OK
+threats-1          | INFO:     Started server process [1]
+threats-1          | INFO:     Waiting for application startup.
+threats-1          | INFO:     Application startup complete.
+threats-1          | INFO:     Uvicorn running on http://0.0.0.0:8004 (Press CTRL+C to quit)
+threats-1          | INFO:     172.24.0.1:52528 - "GET /api/Christophe-ElChabab/threats/5 HTTP/1.1" 200 OK
+threats-1          | INFO:     172.24.0.1:52532 - "DELETE /api/Christophe-ElChabab/threats/5 HTTP/1.1" 200 OK
+threats-1          | INFO:     127.0.0.1:41202 - "GET /openapi.json HTTP/1.1" 200 OK
+threats-1          | INFO:     127.0.0.1:56410 - "GET /openapi.json HTTP/1.1" 200 OK
