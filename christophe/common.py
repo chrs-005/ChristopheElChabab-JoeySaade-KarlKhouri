@@ -1,6 +1,4 @@
 import json
-import logging
-import sqlite3
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -79,7 +77,7 @@ def application(title):
         503: 'Required dependency temporarily unavailable',
     }.items()}
     app = FastAPI(title=f'Christophe ElChabab — {title}', lifespan=lifespan, responses=responses)
-    api_error_handler(app, validation_status=400)
+    api_error_handler(app, validation_status=400, database_unavailable_status=503)
     previous_http_handler = app.exception_handlers[HTTPException]
     original_openapi = app.openapi
 
@@ -101,16 +99,7 @@ def application(title):
 
     @app.middleware('http')
     async def deliver_denied_audit(request, call_next):
-        try:
-            response = await call_next(request)
-        except sqlite3.OperationalError as exc:
-            unavailable = any(word in str(exc).lower() for word in ('unable to open', 'locked', 'busy', 'disk i/o', 'readonly'))
-            logging.getLogger(__name__).exception('Database request failed')
-            return JSONResponse(status_code=503 if unavailable else 500, content={
-                'status': 'error', 'message': 'Database temporarily unavailable' if unavailable else 'Internal server error'})
-        except Exception:
-            logging.getLogger(__name__).exception('Unexpected request failure')
-            return JSONResponse(status_code=500, content={'status': 'error', 'message': 'Internal server error'})
+        response = await call_next(request)
         if response.status_code == 403:
             response.background = BackgroundTask(deliver_pending)
         return response

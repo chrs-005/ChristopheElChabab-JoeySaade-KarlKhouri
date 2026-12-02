@@ -59,7 +59,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Expected HTTP 503', () => pm.response.to.have.status(503));",
-                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });"
+                  "pm.test('Clear error response', () => { const r = pm.response.json(); pm.expect(r.status).to.eql('error'); pm.expect(r.message).to.be.a('string').and.not.empty; });",
+                  "pm.test('Temporary database fault follows team retry rule', () => { pm.expect(pm.response.headers.get('Retry-After')).to.eql('5'); pm.expect(pm.response.json().message).to.eql('Service temporarily unavailable, please retry later'); });"
                 ]
               }
             }
